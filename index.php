@@ -8,19 +8,21 @@ if (isset($_POST['login'])) {
     // For Demo: we check against the STAFF or CUSTOMER table
     // First check Staff with Role join
     $staff_sql = "
-        SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id
+        SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id, b.Brnch_Name as branch_name
         FROM STAFF s 
         JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID 
+        LEFT JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID
         WHERE s.Staff_Email = '$email'
     ";
     $result = executeQuery($staff_sql);
 
     if ($row = $result->fetch_assoc()) {
-        if ($password === $row['pass']) { // For demo, we are comparing direct strings as per seed data
+        if ($password === $row['pass']) {
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['role'] = $row['role'];
             $_SESSION['name'] = $row['name'];
             $_SESSION['branch_id'] = $row['branch_id'];
+            $_SESSION['branch_name'] = $row['branch_name'];
             header("Location: dashboard_router.php");
             exit();
         }
@@ -85,8 +87,11 @@ if (isset($_POST['login'])) {
                 </button>
             </form>
             
-            <div class="mt-8 text-center">
+            <div class="mt-8 text-center space-y-2">
                 <p class="text-sm text-gray-400 font-medium italic">Demo: Use <span class="text-gray-900 font-bold">admin@kfc.ph</span> / <span class="text-gray-900 font-bold">password123</span></p>
+                <div class="pt-4 border-t border-gray-100">
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">New Customer? <a href="register.php" class="text-[#E4002B] hover:underline">Register Here</a></p>
+                </div>
             </div>
         </div>
     </div>

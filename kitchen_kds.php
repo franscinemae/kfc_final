@@ -2,15 +2,32 @@
 require_once __DIR__ . '/auth.php';
 checkRole(['Kitchen', 'Admin', 'Branch Manager']);
 
-// Simple simulation of order status updates
-if (isset($_GET['bump'])) {
-    $order_id = $_GET['bump'];
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
+$branch_id = $_SESSION['branch_id'];
+
+// Handle Status Updates
+if (isset($_GET['prepare'])) {
+    $order_id = $_GET['prepare'];
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Preparing' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
     header("Location: kitchen_kds.php");
     exit();
 }
 
-$kds_orders = executeQuery("SELECT * FROM `ORDER` WHERE Order_Status IN ('Received', 'Preparing') ORDER BY Order_DateTime ASC");
+if (isset($_GET['ready'])) {
+    $order_id = $_GET['ready'];
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
+    header("Location: kitchen_kds.php");
+    exit();
+}
+
+$kds_orders = executeQuery("
+    SELECT o.*, GROUP_CONCAT(CONCAT(oi.OItem_Qty, 'x ', m.Item_Name) SEPARATOR '<br>') as items
+    FROM `ORDER` o 
+    JOIN ORDER_ITEM oi ON o.Order_ID = oi.OItem_Order_ID
+    JOIN MENU_ITEM m ON oi.OItem_Item_ID = m.Item_ID
+    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status IN ('Received', 'Preparing') 
+    GROUP BY o.Order_ID
+    ORDER BY o.Order_DateTime ASC
+");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -52,25 +69,21 @@ $kds_orders = executeQuery("SELECT * FROM `ORDER` WHERE Order_Status IN ('Receiv
                 <div class="bg-zinc-800 px-3 py-1 rounded-full text-[10px] font-black text-yellow-500">12:00m</div>
             </div>
 
-            <div class="flex-1 space-y-4 mb-8">
-                <!-- In a real app, join with ORDER_ITEM -->
-                <div class="flex items-center justify-between group/item">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 bg-zinc-800 rounded-lg flex items-center justify-center font-black text-red-500">2x</div>
-                        <span class="font-bold text-zinc-300">Zinger Burger</span>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between group/item">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 bg-zinc-800 rounded-lg flex items-center justify-center font-black text-red-500">1x</div>
-                        <span class="font-bold text-zinc-300">6pc Bucket</span>
-                    </div>
+            <div class="flex-1 space-y-4 mb-8 text-sm">
+                <div class="font-bold text-zinc-300 leading-relaxed">
+                    <?php echo $order['items']; ?>
                 </div>
             </div>
 
-            <a href="?bump=<?php echo $order['Order_ID']; ?>" class="w-full bg-yellow-500 text-black py-4 rounded-2xl font-black text-xl tracking-tighter text-center hover:bg-yellow-400 active:scale-95 transition-all shadow-xl shadow-yellow-900/10">
-                BUMP TICKET
+            <?php if($order['Order_Status'] == 'Received'): ?>
+            <a href="?prepare=<?php echo $order['Order_ID']; ?>" class="w-full bg-zinc-800 text-zinc-300 py-4 rounded-2xl font-black text-xl tracking-tighter text-center hover:bg-[#E4002B] hover:text-white transition-all shadow-xl">
+                START PREPARING
             </a>
+            <?php else: ?>
+            <a href="?ready=<?php echo $order['Order_ID']; ?>" class="w-full bg-yellow-500 text-black py-4 rounded-2xl font-black text-xl tracking-tighter text-center hover:bg-yellow-400 transition-all shadow-xl">
+                READY FOR PICKUP
+            </a>
+            <?php endif; ?>
             
             <div class="absolute -right-4 -bottom-4 opacity-10 rotate-12 group-hover:rotate-0 transition-transform">
                 <span class="text-8xl">🍔</span>

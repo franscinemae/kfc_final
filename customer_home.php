@@ -7,11 +7,58 @@ $cust_id = $_SESSION['user_id'];
 $cust_q = executeQuery("SELECT Cust_LoyaltyPoints FROM CUSTOMER WHERE Cust_ID = $cust_id");
 $points = $cust_q->fetch_assoc()['Cust_LoyaltyPoints'] ?? 0;
 
-// Fetch items
-$items_result = executeQuery("SELECT * FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
+// Fetch categories
+$categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
+$active_categ = $_GET['categ'] ?? 'All';
+
+// Fetch items with filtering
+$item_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
+if ($active_categ != 'All') {
+    $item_sql .= " AND Item_Categ = '$active_categ'";
+}
+$items_result = executeQuery($item_sql);
+
+// Handle Address Addition
+if (isset($_POST['add_address'])) {
+    $label = safeEscape($_POST['label']);
+    $street = safeEscape($_POST['street']);
+    $brgy = safeEscape($_POST['brgy']);
+    $city = safeEscape($_POST['city']);
+    $is_default = isset($_POST['is_default']) ? 'Y' : 'N';
+    
+    if ($is_default == 'Y') {
+        executeQuery("UPDATE CUSTOMER_ADDRESS SET Addr_IsDflt = 'N' WHERE Addr_Cust_ID = $cust_id");
+    }
+    
+    $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
+            VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
+    executeQuery($sql);
+    header("Location: customer_home.php?tab=profile&success=1");
+    exit();
+}
+
+// Fetch Addresses
+$addr_result = executeQuery("SELECT * FROM CUSTOMER_ADDRESS WHERE Addr_Cust_ID = $cust_id");
+
+// Handle Feedback Submission
+if (isset($_POST['submit_feedback'])) {
+    $order_id = (int)$_POST['order_id'];
+    $rating = (int)$_POST['rating'];
+    $desc = safeEscape($_POST['desc']);
+    $type = "General";
+    
+    $sql = "INSERT INTO FEEDBACK (Fdbk_Order_ID, Fdbk_Cust_ID, Fdbk_Type, Fdbk_Rating, Fdbk_Desc, Fdbk_Status) 
+            VALUES ($order_id, $cust_id, '$type', $rating, '$desc', 'Pending')";
+    executeQuery($sql);
+    header("Location: customer_home.php?tab=history&feedback_saved=1");
+    exit();
+}
 
 // Fetch active orders for tracking
 $active_orders = executeQuery("SELECT o.*, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status NOT IN ('Delivered', 'Cancelled') ORDER BY o.Order_DateTime DESC");
+
+// Fetch order history for feedback
+$order_history = executeQuery("SELECT o.*, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status = 'Delivered' ORDER BY o.Order_DateTime DESC");
 
 $tab = $_GET['tab'] ?? 'menu';
 ?>
@@ -42,7 +89,8 @@ $tab = $_GET['tab'] ?? 'menu';
                 <div class="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Main Menu</div>
                 <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">🍗</span> Bucket Menu</a>
                 <a href="?tab=track" class="flex items-center px-6 py-4 <?php echo $tab == 'track' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📍</span> Tracking</a>
-                <a href="#" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50"><span class="mr-3">⭐</span> Rewards</a>
+                <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">👤</span> My Addresses</a>
+                <a href="?tab=history" class="flex items-center px-6 py-4 <?php echo $tab == 'history' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📜</span> Order History</a>
             </nav>
             <div class="p-6 border-t border-gray-100 flex items-center gap-3">
                 <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-xs"><?php echo strtoupper($_SESSION['name'][0]); ?></div>
@@ -66,8 +114,19 @@ $tab = $_GET['tab'] ?? 'menu';
                                 <p class="font-black text-gray-900"><?php echo number_format($points); ?></p>
                             </div>
                         </div>
+                        <a href="checkout.php" class="bg-black text-white p-3 rounded-2xl flex items-center gap-2 hover:bg-[#E4002B] transition-all">
+                            <span class="text-xl">🛒</span>
+                            <span class="text-xs font-black uppercase tracking-widest">Order Now</span>
+                        </a>
                     </div>
                 </header>
+
+                <div class="flex flex-wrap gap-4 mb-10">
+                    <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == 'All' ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>">All</a>
+                    <?php while($c = $categ_result->fetch_assoc()): ?>
+                        <a href="?tab=menu&categ=<?php echo $c['Item_Categ']; ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $c['Item_Categ'] ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
+                    <?php endwhile; ?>
+                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     <?php while($item = $items_result->fetch_assoc()): ?>
@@ -135,6 +194,108 @@ $tab = $_GET['tab'] ?? 'menu';
                         </div>
                     <?php endif; ?>
                  </div>
+            <?php elseif($tab == 'profile'): ?>
+                <header class="mb-10 flex justify-between items-center">
+                    <h1 class="kfc-font text-4xl text-gray-900 italic">MY DELIVERY ADDRESSES</h1>
+                    <button onclick="document.getElementById('addr-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest">Add New Address</button>
+                </header>
+
+                <div id="addr-modal" class="hidden mb-12 bg-white p-8 rounded-[3rem] border border-gray-100 shadow-xl overflow-hidden relative">
+                    <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
+                    <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <input type="hidden" name="add_address" value="1">
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Address Label (Home/Office)</label>
+                            <input type="text" name="label" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Street / House No.</label>
+                            <input type="text" name="street" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Barangay</label>
+                            <input type="text" name="brgy" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">City</label>
+                            <input type="text" name="city" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
+                        </div>
+                        <div class="md:col-span-2 flex items-center gap-3">
+                            <input type="checkbox" name="is_default" value="Y" class="w-5 h-5 accent-[#E4002B]">
+                            <label class="text-xs font-bold text-gray-600 uppercase">Set as Default Delivery Address</label>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="bg-black text-white w-full py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all">Save Address</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <?php while($addr = $addr_result->fetch_assoc()): ?>
+                    <div class="bg-white p-8 rounded-[2.5rem] border <?php echo $addr['Addr_IsDflt'] == 'Y' ? 'border-[#E4002B] ring-4 ring-[#E4002B]/5' : 'border-gray-100'; ?> relative">
+                        <?php if($addr['Addr_IsDflt'] == 'Y'): ?>
+                            <span class="absolute top-6 right-6 bg-[#E4002B] text-white text-[8px] font-black px-2 py-1 rounded uppercase">Default</span>
+                        <?php endif; ?>
+                        <h3 class="kfc-font text-xl mb-1"><?php echo $addr['Addr_Label']; ?></h3>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            <?php echo $addr['Addr_Street']; ?>, <?php echo $addr['Addr_Brgy']; ?><br>
+                            <?php echo $addr['Addr_City']; ?>
+                        </p>
+                        <div class="flex gap-4">
+                            <button class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500">Edit</button>
+                            <button class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500">Delete</button>
+                        </div>
+                    </div>
+                    <?php endwhile; ?>
+                </div>
+            <?php elseif($tab == 'history'): ?>
+                <header class="mb-10">
+                    <h1 class="kfc-font text-4xl text-gray-900 italic uppercase">Order history</h1>
+                </header>
+                <div class="grid grid-cols-1 gap-6">
+                    <?php while($h = $order_history->fetch_assoc()): ?>
+                    <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h3 class="kfc-font text-2xl text-gray-900">#<?php echo $h['Order_Num']; ?></h3>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest"><?php echo $h['Order_DateTime']; ?> • <?php echo $h['Brnch_Name']; ?></p>
+                            </div>
+                            <p class="text-xl font-black text-gray-900">₱<?php echo number_format($h['Order_TotalAmt'], 2); ?></p>
+                        </div>
+                        
+                        <!-- Check if already gave feedback -->
+                        <?php 
+                        $f_check = executeQuery("SELECT * FROM FEEDBACK WHERE Fdbk_Order_ID = {$h['Order_ID']}");
+                        if($f_check->num_rows == 0): 
+                        ?>
+                        <div class="mt-8 border-t border-gray-50 pt-8">
+                            <button onclick="document.getElementById('fdbk-<?php echo $h['Order_ID']; ?>').classList.toggle('hidden')" class="text-[#E4002B] text-xs font-black uppercase tracking-widest hover:underline italic">How was your chicken? Rate it! →</button>
+                            <form id="fdbk-<?php echo $h['Order_ID']; ?>" method="POST" class="hidden mt-6 bg-red-50/50 p-8 rounded-[2rem] border border-red-100">
+                                <input type="hidden" name="submit_feedback" value="1">
+                                <input type="hidden" name="order_id" value="<?php echo $h['Order_ID']; ?>">
+                                <div class="mb-6">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-3">Your Rating (1-5 Buckets)</label>
+                                    <select name="rating" required class="bg-white border border-red-100 rounded-xl px-4 py-2 font-bold">
+                                        <option value="5">⭐⭐⭐⭐⭐ Outstanding</option>
+                                        <option value="4">⭐⭐⭐⭐ Great</option>
+                                        <option value="3">⭐⭐⭐ Good</option>
+                                        <option value="2">⭐⭐ Fair</option>
+                                        <option value="1">⭐ Poor</option>
+                                    </select>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Detailed bucket review</label>
+                                    <textarea name="desc" rows="3" required class="w-full bg-white border border-red-100 rounded-2xl px-6 py-4 text-sm" placeholder="Tell us about the crunch..."></textarea>
+                                </div>
+                                <button type="submit" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl kfc-font text-xl uppercase italic tracking-widest shadow-lg shadow-red-100">Submit Review</button>
+                            </form>
+                        </div>
+                        <?php else: ?>
+                            <p class="text-[10px] text-green-500 font-bold uppercase mt-4 italic">✓ Feedback Submitted</p>
+                        <?php endif; ?>
+                    </div>
+                    <?php endwhile; ?>
+                </div>
             <?php endif; ?>
         </main>
     </div>

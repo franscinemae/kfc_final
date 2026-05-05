@@ -21,6 +21,55 @@ if (isset($_POST['add_branch'])) {
     exit();
 }
 
+// Handle Manager Onboarding
+if (isset($_POST['onboard_manager'])) {
+    $fname = safeEscape($_POST['fname']);
+    $lname = safeEscape($_POST['lname']);
+    $email = safeEscape($_POST['email']);
+    $phone = safeEscape($_POST['phone']);
+    $password = safeEscape($_POST['password']);
+    $branch_id = (int)$_POST['branch_id'];
+    $date = date('Y-m-d');
+    
+    // Role 2 is Branch Manager
+    $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) 
+            VALUES ($branch_id, 2, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
+    executeQuery($sql);
+    header("Location: admin_settings.php?tab=staff&onboarded=1");
+    exit();
+}
+
+// Handle Add Menu Item
+if (isset($_POST['add_menu_item'])) {
+    $name = safeEscape($_POST['name']);
+    $category = safeEscape($_POST['category']);
+    $desc = safeEscape($_POST['desc']);
+    $price = (float)$_POST['price'];
+    $image = safeEscape($_POST['image'] ?? '🍗');
+    
+    $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image) 
+            VALUES ('$name', '$category', '$desc', $price, 'Y', '$image')";
+    executeQuery($sql);
+    header("Location: admin_settings.php?tab=menu");
+    exit();
+}
+
+// Handle Add Promotion
+if (isset($_POST['add_promo'])) {
+    $code = safeEscape($_POST['code']);
+    $type = safeEscape($_POST['type']);
+    $val = (float)$_POST['val'];
+    $minAmt = (float)$_POST['min_amt'];
+    $start = $_POST['start'];
+    $end = $_POST['end'];
+    
+    $sql = "INSERT INTO PROMOTION (Promo_Code, Promo_DiscType, Promo_DiscVal, Promo_MinAmt, Promo_StartDate, Promo_EndDate) 
+            VALUES ('$code', '$type', $val, $minAmt, '$start', '$end')";
+    executeQuery($sql);
+    header("Location: admin_settings.php?tab=promos");
+    exit();
+}
+
 $tab = $_GET['tab'] ?? 'staff';
 ?>
 <!DOCTYPE html>
@@ -47,6 +96,7 @@ $tab = $_GET['tab'] ?? 'staff';
             <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🏪 Global Branches</a>
             <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🛠️ Item Catalog</a>
             <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🔥 Promotions</a>
+            <a href="?tab=reports" class="flex items-center px-6 py-4 <?php echo $tab == 'reports' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📈 Reports</a>
         </nav>
         <div class="p-6 border-t border-gray-100 flex items-center gap-3">
              <a href="logout.php" class="bg-gray-50 p-2 rounded-xl text-xs font-bold w-full text-center hover:bg-gray-100 transition-all">Sign Out</a>
@@ -57,8 +107,49 @@ $tab = $_GET['tab'] ?? 'staff';
         <?php if($tab == 'staff'): ?>
             <header class="flex justify-between items-center mb-10">
                 <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Personnel Directory</h1>
-                <button class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Employee</button>
+                <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Manager</button>
             </header>
+
+            <div id="manager-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden relative">
+                <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
+                <h3 class="kfc-font text-xl mb-6 uppercase tracking-tight">Onboard Branch Manager</h3>
+                <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input type="hidden" name="onboard_manager" value="1">
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">First Name</label>
+                        <input type="text" name="fname" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Last Name</label>
+                        <input type="text" name="lname" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Work Email</label>
+                        <input type="email" name="email" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Contact Phone</label>
+                        <input type="text" name="phone" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Assigned Branch</label>
+                        <select name="branch_id" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold">
+                            <?php 
+                            $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
+                            while($br = $brs->fetch_assoc()) echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
+                            ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">System Password</label>
+                        <input type="text" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 font-mono">
+                    </div>
+                    <div class="md:col-span-2 pt-4">
+                        <button type="submit" class="bg-zinc-900 text-white w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all">Authorize Manager Account</button>
+                    </div>
+                </form>
+            </div>
+
             <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
                 <table class="w-full text-left">
                     <thead>
@@ -130,8 +221,45 @@ $tab = $_GET['tab'] ?? 'staff';
         <?php elseif($tab == 'menu'): ?>
             <header class="flex justify-between items-center mb-10">
                 <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">KFC Catalog</h1>
-                <button class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
+                <button onclick="document.getElementById('menu-modal').classList.toggle('hidden')" class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
             </header>
+
+            <div id="menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden">
+                <h3 class="kfc-font text-xl mb-6 uppercase">New Item Registration</h3>
+                <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <input type="hidden" name="add_menu_item" value="1">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
+                        <input type="text" name="name" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
+                        <select name="category" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
+                            <option>Chicken</option>
+                            <option>Burgers</option>
+                            <option>Fixins</option>
+                            <option>Drinks</option>
+                            <option>Buckets</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
+                        <textarea name="desc" rows="2" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
+                        <input type="number" step="0.01" name="price" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Placeholder Emoji/Icon</label>
+                        <input type="text" name="image" placeholder="🍗" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="bg-[#E4002B] text-white w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-widest">Register Item</button>
+                    </div>
+                </form>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
                 <?php while($item = $menu_result->fetch_assoc()): ?>
                 <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
@@ -148,8 +276,46 @@ $tab = $_GET['tab'] ?? 'staff';
         <?php elseif($tab == 'promos'): ?>
             <header class="flex justify-between items-center mb-10">
                 <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Global Campaigns</h1>
-                <button class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest">New Code</button>
+                <button onclick="document.getElementById('promo-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest">New Code</button>
             </header>
+
+            <div id="promo-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl">
+                 <h3 class="kfc-font text-xl mb-6 uppercase">Commercial Promotion Setup</h3>
+                 <form method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                     <input type="hidden" name="add_promo" value="1">
+                     <div>
+                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Code</label>
+                         <input type="text" name="code" required placeholder="CHICKEN70" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 font-bold">
+                     </div>
+                     <div>
+                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Discount Type</label>
+                         <select name="type" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-black">
+                             <option>Percentage</option>
+                             <option>Fixed Amount</option>
+                         </select>
+                     </div>
+                     <div>
+                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Value</label>
+                         <input type="number" step="0.01" name="val" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                     </div>
+                     <div>
+                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Min. Order (₱)</label>
+                         <input type="number" step="0.01" name="min_amt" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                     </div>
+                     <div>
+                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Start Date</label>
+                         <input type="date" name="start" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                     </div>
+                     <div>
+                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">End Date</label>
+                         <input type="date" name="end" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                     </div>
+                     <div class="md:col-span-2 flex items-end">
+                         <button type="submit" class="bg-black text-white w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest">Launch Promotion</button>
+                     </div>
+                 </form>
+            </div>
+
             <div class="space-y-4">
                  <?php while($p = $promos_result->fetch_assoc()): ?>
                  <div class="bg-white p-6 rounded-2xl flex items-center justify-between border border-gray-100 shadow-sm">
@@ -163,6 +329,67 @@ $tab = $_GET['tab'] ?? 'staff';
                      <button class="text-gray-400 hover:text-red-500">🗑️</button>
                  </div>
                  <?php endwhile; ?>
+            </div>
+
+        <?php elseif($tab == 'reports'): ?>
+            <header class="mb-10 text-center">
+                <h1 class="kfc-font text-5xl text-zinc-900 uppercase italic tracking-tighter leading-none">Global Performance Intelligence</h1>
+                <p class="text-[10px] text-gray-400 font-black uppercase tracking-[0.3em] mt-3">Bucket Analytics • Real-Time Data</p>
+            </header>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <?php 
+                $total_rev = executeQuery("SELECT SUM(Order_TotalAmt) as total FROM `ORDER` WHERE Order_Status != 'Cancelled'")->fetch_assoc()['total'] ?? 0;
+                $total_orders = executeQuery("SELECT COUNT(*) as count FROM `ORDER`")->fetch_assoc()['count'] ?? 0;
+                $total_custs = executeQuery("SELECT COUNT(*) as count FROM CUSTOMER")->fetch_assoc()['count'] ?? 0;
+                ?>
+                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-[#E4002B]"></div>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Network Revenue</p>
+                    <p class="text-3xl font-black text-[#E4002B]">₱<?php echo number_format($total_rev, 2); ?></p>
+                </div>
+                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Total Tickets</p>
+                    <p class="text-3xl font-black text-gray-900"><?php echo number_format($total_orders); ?></p>
+                </div>
+                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Active Customers</p>
+                    <p class="text-3xl font-black text-gray-900"><?php echo number_format($total_custs); ?></p>
+                </div>
+                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">System Health</p>
+                    <p class="text-3xl font-black text-green-500 italic uppercase">Optimal</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-10 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
+                    <h3 class="kfc-font text-2xl uppercase italic">Branch Performance Matrix</h3>
+                    <div class="bg-green-100 text-green-700 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Live Updates</div>
+                </div>
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                            <th class="px-10 py-6">Branch Location</th>
+                            <th class="px-10 py-6">Total Revenue</th>
+                            <th class="px-10 py-6">Order Vol.</th>
+                            <th class="px-10 py-6">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 italic">
+                        <?php 
+                        $br_rep = executeQuery("SELECT b.Brnch_Name, SUM(o.Order_TotalAmt) as rev, COUNT(o.Order_ID) as vol FROM BRANCH b LEFT JOIN `ORDER` o ON b.Brnch_ID = o.Order_Brnch_ID GROUP BY b.Brnch_ID");
+                        while($row = $br_rep->fetch_assoc()):
+                        ?>
+                        <tr class="hover:bg-gray-50/50 transition-colors">
+                            <td class="px-10 py-6 font-bold text-gray-900"><?php echo $row['Brnch_Name']; ?></td>
+                            <td class="px-10 py-6 font-black text-[#E4002B]">₱<?php echo number_format($row['rev'] ?? 0, 2); ?></td>
+                            <td class="px-10 py-6 text-gray-600 font-bold"><?php echo $row['vol'] ?? 0; ?></td>
+                            <td class="px-10 py-6"><span class="w-2 h-2 bg-green-500 rounded-full inline-block mr-2 ring-4 ring-green-100"></span> Online</td>
+                        </tr>
+                        <?php endwhile; ?>
+                    </tbody>
+                </table>
             </div>
 
         <?php endif; ?>
