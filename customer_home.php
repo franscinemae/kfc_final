@@ -4,6 +4,46 @@ checkRole(['Customer']);
 
 // Fetch customer details for points
 $cust_id = $_SESSION['user_id'];
+
+// Handle Cart Logic
+if (isset($_POST['add_to_cart'])) {
+    $item_id = (int)$_POST['item_id'];
+    $item_name = $_POST['item_name'];
+    $item_price = (float)$_POST['item_price'];
+    $item_image = $_POST['item_image'];
+    
+    if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
+    
+    if (isset($_SESSION['cart'][$item_id])) {
+        $_SESSION['cart'][$item_id]['qty']++;
+    } else {
+        $_SESSION['cart'][$item_id] = [
+            'name' => $item_name,
+            'price' => $item_price,
+            'image' => $item_image,
+            'qty' => 1
+        ];
+    }
+    // Stay on current tab and categ
+    header("Location: customer_home.php?tab=" . ($_GET['tab'] ?? 'menu') . "&categ=" . ($_GET['categ'] ?? 'All') . "&added=1");
+    exit();
+}
+
+if (isset($_GET['clear_cart'])) {
+    unset($_SESSION['cart']);
+    header("Location: customer_home.php");
+    exit();
+}
+
+// Handle Branch Selection
+if (isset($_POST['select_branch'])) {
+    $_SESSION['selected_branch_id'] = (int)$_POST['branch_id'];
+    $b_q = executeQuery("SELECT Brnch_Name FROM BRANCH WHERE Brnch_ID = " . $_SESSION['selected_branch_id']);
+    $_SESSION['selected_branch_name'] = $b_q->fetch_assoc()['Brnch_Name'] ?? 'Unknown';
+    header("Location: customer_home.php");
+    exit();
+}
+
 $cust_q = executeQuery("SELECT Cust_LoyaltyPoints FROM CUSTOMER WHERE Cust_ID = $cust_id");
 $points = $cust_q->fetch_assoc()['Cust_LoyaltyPoints'] ?? 0;
 
@@ -108,15 +148,32 @@ $tab = $_GET['tab'] ?? 'menu';
                     <h1 class="kfc-font text-4xl text-gray-900 italic">Finger Lickin' Good™ Deals</h1>
                     <div class="flex items-center gap-4">
                         <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
+                            <span class="text-red-500 text-xl">🏪</span>
+                            <div class="leading-none">
+                                <p class="text-[10px] font-black text-gray-400 uppercase">Branch</p>
+                                <p class="font-black text-gray-900 text-xs"><?php echo $_SESSION['selected_branch_name'] ?? 'Not Set'; ?></p>
+                                <button onclick="document.getElementById('branch-modal').classList.remove('hidden')" class="text-[9px] text-[#E4002B] font-bold uppercase hover:underline">Change</button>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
                             <span class="text-amber-500 text-xl">⭐</span>
                             <div class="leading-none">
                                 <p class="text-[10px] font-black text-gray-400 uppercase">Points</p>
                                 <p class="font-black text-gray-900"><?php echo number_format($points); ?></p>
                             </div>
                         </div>
-                        <a href="checkout.php" class="bg-black text-white p-3 rounded-2xl flex items-center gap-2 hover:bg-[#E4002B] transition-all">
+                        <?php 
+                        $cart_count = 0;
+                        if (isset($_SESSION['cart'])) {
+                            foreach($_SESSION['cart'] as $i) $cart_count += $i['qty'];
+                        }
+                        ?>
+                        <a href="checkout.php" class="bg-black text-white p-3 rounded-2xl flex items-center gap-2 hover:bg-[#E4002B] transition-all relative">
                             <span class="text-xl">🛒</span>
-                            <span class="text-xs font-black uppercase tracking-widest">Order Now</span>
+                            <?php if($cart_count > 0): ?>
+                                <span class="absolute -top-2 -right-2 bg-[#E4002B] text-white text-[10px] font-black w-6 h-6 rounded-full flex items-center justify-center ring-4 ring-white"><?php echo $cart_count; ?></span>
+                            <?php endif; ?>
+                            <span class="text-xs font-black uppercase tracking-widest ml-2"><?php echo $cart_count > 0 ? 'Checkout' : 'Cart Empty'; ?></span>
                         </a>
                     </div>
                 </header>
@@ -139,9 +196,17 @@ $tab = $_GET['tab'] ?? 'menu';
                             <p class="text-gray-400 text-xs font-medium mb-6 flex-1"><?php echo $item['Item_Desc']; ?></p>
                             <div class="flex items-center justify-between">
                                 <span class="text-2xl font-black text-[#E4002B]">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
-                                <button class="bg-[#E4002B] text-white p-3 rounded-2xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                                </button>
+                                <form method="POST">
+                                    <input type="hidden" name="add_to_cart" value="1">
+                                    <input type="hidden" name="item_id" value="<?php echo $item['Item_ID']; ?>">
+                                    <input type="hidden" name="item_name" value="<?php echo $item['Item_Name']; ?>">
+                                    <input type="hidden" name="item_price" value="<?php echo $item['Item_Price']; ?>">
+                                    <input type="hidden" name="item_image" value="<?php echo $item['Item_Image']; ?>">
+                                    <button type="submit" class="bg-[#E4002B] text-white px-4 py-2 rounded-xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center gap-2">
+                                        <span class="text-xs font-black uppercase">Add to Cart</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -298,6 +363,45 @@ $tab = $_GET['tab'] ?? 'menu';
                 </div>
             <?php endif; ?>
         </main>
+    </div>
+
+    <!-- Branch Selection Modal -->
+    <div id="branch-modal" class="<?php echo isset($_SESSION['selected_branch_id']) ? 'hidden' : ''; ?> fixed inset-0 bg-black/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-6">
+        <div class="bg-white rounded-[3rem] w-full max-w-xl overflow-hidden shadow-2xl relative">
+            <div class="h-4 bg-[#E4002B] w-full"></div>
+            <div class="p-10">
+                <h2 class="kfc-font text-4xl italic uppercase mb-2">Find Your Bucket</h2>
+                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-10">Select the nearest KFC store for delivery</p>
+                
+                <form method="POST" class="space-y-6">
+                    <input type="hidden" name="select_branch" value="1">
+                    <div class="space-y-4">
+                        <?php 
+                        $branches_q = executeQuery("SELECT * FROM BRANCH WHERE Brnch_Status = 'Y'");
+                        while($br = $branches_q->fetch_assoc()):
+                        ?>
+                        <label class="block relative group cursor-pointer">
+                            <input type="radio" name="branch_id" value="<?php echo $br['Brnch_ID']; ?>" required class="peer sr-only">
+                            <div class="bg-gray-50 border-2 border-transparent p-6 rounded-2xl peer-checked:border-[#E4002B] peer-checked:bg-red-50/50 group-hover:bg-gray-100 transition-all flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-black text-gray-900"><?php echo $br['Brnch_Name']; ?></h4>
+                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest"><?php echo $br['Brnch_City']; ?></p>
+                                </div>
+                                <span class="bg-white w-8 h-8 rounded-full border border-gray-200 peer-checked:bg-[#E4002B] peer-checked:border-[#E4002B] flex items-center justify-center text-white font-bold opacity-0 peer-checked:opacity-100 transition-all">✓</span>
+                            </div>
+                        </label>
+                        <?php endwhile; ?>
+                    </div>
+                    
+                    <div class="pt-6">
+                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Secure My Branch</button>
+                         <?php if(isset($_SESSION['selected_branch_id'])): ?>
+                            <button type="button" onclick="document.getElementById('branch-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 font-bold text-xs uppercase hover:underline">Keep Current Branch</button>
+                         <?php endif; ?>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </body>
 </html>
