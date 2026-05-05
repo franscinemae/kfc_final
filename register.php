@@ -12,7 +12,7 @@ if (isset($_POST['register'])) {
 
     // Basic check if user exists
     $check = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
-    if ($check->num_rows > 0) {
+    if ($check && $check->num_rows > 0) {
         $error = "Email already registered.";
     } else {
         $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 

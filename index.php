@@ -15,6 +15,7 @@ if (isset($_POST['login'])) {
         WHERE s.Staff_Email = '$email'
     ";
     $result = executeQuery($staff_sql);
+    $row = $result ? $result->fetch_assoc() : null;
 
     if ($row && isset($row['pass'])) {
         if ($password === $row['pass']) {
@@ -31,6 +32,7 @@ if (isset($_POST['login'])) {
     // Then check Customers
     $cust_sql = "SELECT Cust_ID as id, Cust_PassHash as pass, 'Customer' as role, Cust_Fname as name FROM CUSTOMER WHERE Cust_Email = '$email'";
     $result = executeQuery($cust_sql);
+    $row = $result ? $result->fetch_assoc() : null;
 
     if ($row && isset($row['pass'])) {
         if ($password === $row['pass']) {
