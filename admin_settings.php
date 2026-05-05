@@ -70,6 +70,40 @@ if (isset($_POST['add_promo'])) {
     exit();
 }
 
+// Handle Toggle Branch Status
+if (isset($_GET['toggle_branch'])) {
+    $bid = (int)$_GET['toggle_branch'];
+    $status = $_GET['status'] == 'Y' ? 'N' : 'Y';
+    executeQuery("UPDATE BRANCH SET Brnch_Status = '$status' WHERE Brnch_ID = $bid");
+    header("Location: admin_settings.php?tab=branches");
+    exit();
+}
+
+// Handle Toggle Menu Availability
+if (isset($_GET['toggle_item'])) {
+    $iid = (int)$_GET['toggle_item'];
+    $status = $_GET['status'] == 'Y' ? 'N' : 'Y';
+    executeQuery("UPDATE MENU_ITEM SET Item_IsAvail = '$status' WHERE Item_ID = $iid");
+    header("Location: admin_settings.php?tab=menu");
+    exit();
+}
+
+// Handle Delete Promo
+if (isset($_GET['del_promo'])) {
+    $pid = (int)$_GET['del_promo'];
+    executeQuery("DELETE FROM PROMOTION WHERE Promo_ID = $pid");
+    header("Location: admin_settings.php?tab=promos");
+    exit();
+}
+
+// Handle Revoke Staff
+if (isset($_GET['revoke_staff'])) {
+    $sid = (int)$_GET['revoke_staff'];
+    executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid");
+    header("Location: admin_settings.php?tab=staff");
+    exit();
+}
+
 $tab = $_GET['tab'] ?? 'staff';
 ?>
 <!DOCTYPE html>
@@ -172,7 +206,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             </td>
                             <td class="px-8 py-5 text-sm font-medium text-gray-600"><?php echo $staff['Brnch_Name']; ?></td>
                             <td class="px-8 py-5">
-                                <button class="text-[#E4002B] font-black text-[10px] uppercase">Revoke</button>
+                                <a href="?tab=staff&revoke_staff=<?php echo $staff['Staff_ID']; ?>" onclick="return confirm('Revoke access?')" class="text-[#E4002B] font-black text-[10px] uppercase">Revoke</a>
                             </td>
                         </tr>
                         <?php endwhile; ?>
@@ -206,7 +240,9 @@ $tab = $_GET['tab'] ?? 'staff';
                 <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-md transition-all">
                     <div class="flex justify-between items-start mb-6">
                         <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-xl text-[#E4002B]">🏪</div>
-                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-[9px] font-black uppercase">Active</span>
+                        <a href="?tab=branches&toggle_branch=<?php echo $b['Brnch_ID']; ?>&status=<?php echo $b['Brnch_Status']; ?>" class="<?php echo $b['Brnch_Status'] == 'Y' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'; ?> px-3 py-1 rounded-full text-[9px] font-black uppercase">
+                            <?php echo $b['Brnch_Status'] == 'Y' ? 'Active' : 'Closed'; ?>
+                        </a>
                     </div>
                     <h3 class="kfc-font text-2xl text-gray-900 mb-1 leading-tight"><?php echo $b['Brnch_Name']; ?></h3>
                     <p class="text-xs text-gray-400 font-medium mb-6"><?php echo $b['Brnch_City']; ?></p>
@@ -265,7 +301,10 @@ $tab = $_GET['tab'] ?? 'staff';
                 <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
                     <div class="h-40 bg-gray-50 flex items-center justify-center text-5xl">🍗</div>
                     <div class="p-6">
-                         <h4 class="font-black text-gray-900 truncate"><?php echo $item['Item_Name']; ?></h4>
+                         <div class="flex justify-between items-start mb-2">
+                             <h4 class="font-black text-gray-900 truncate"><?php echo $item['Item_Name']; ?></h4>
+                             <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="text-[9px] font-black uppercase <?php echo $item['Item_IsAvail'] == 'Y' ? 'text-green-500' : 'text-red-500'; ?>"><?php echo $item['Item_IsAvail'] == 'Y' ? 'Avail' : 'Off'; ?></a>
+                         </div>
                          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-4"><?php echo $item['Item_Categ']; ?></p>
                          <p class="font-black text-[#E4002B]">₱<?php echo number_format($item['Item_Price'], 2); ?></p>
                     </div>
@@ -326,7 +365,7 @@ $tab = $_GET['tab'] ?? 'staff';
                              <p class="text-[10px] text-green-500 font-black uppercase">Valid until <?php echo $p['Promo_EndDate']; ?></p>
                          </div>
                      </div>
-                     <button class="text-gray-400 hover:text-red-500">🗑️</button>
+                     <a href="?tab=promos&del_promo=<?php echo $p['Promo_ID']; ?>" onclick="return confirm('Delete promo?')" class="text-gray-400 hover:text-red-500">🗑️</a>
                  </div>
                  <?php endwhile; ?>
             </div>

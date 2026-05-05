@@ -1,0 +1,145 @@
+<?php
+// init_sqlite.php - RUN ONCE TO SETUP PREVIEW DB
+$db = new PDO('sqlite:kfc_delivery.sqlite');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+$schema = "
+CREATE TABLE IF NOT EXISTS BRANCH (
+    Brnch_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Brnch_Name TEXT,
+    Brnch_Address TEXT,
+    Brnch_City TEXT,
+    Brnch_PhonNum TEXT,
+    Brnch_OpStart TEXT,
+    Brnch_OpEnd TEXT,
+    Brnch_IsLateNight TEXT DEFAULT 'N',
+    Brnch_Status TEXT DEFAULT 'Y'
+);
+
+CREATE TABLE IF NOT EXISTS ROLE (
+    Role_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Role_Name TEXT
+);
+
+CREATE TABLE IF NOT EXISTS STAFF (
+    Staff_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Staff_Brnch_ID INTEGER,
+    Staff_Role_ID INTEGER,
+    Staff_Fname TEXT,
+    Staff_Lname TEXT,
+    Staff_Email TEXT UNIQUE,
+    Staff_Phone TEXT,
+    Staff_PassHash TEXT,
+    Staff_RegisDate TEXT,
+    Staff_Status TEXT DEFAULT 'Active'
+);
+
+CREATE TABLE IF NOT EXISTS CUSTOMER (
+    Cust_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Cust_Fname TEXT,
+    Cust_Lname TEXT,
+    Cust_Email TEXT UNIQUE,
+    Cust_Phone TEXT,
+    Cust_PassHash TEXT,
+    Cust_RegisDate TEXT,
+    Cust_LoyaltyPoints INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS CUSTOMER_ADDRESS (
+    Addr_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Addr_Cust_ID INTEGER,
+    Addr_Label TEXT,
+    Addr_Street TEXT,
+    Addr_Brgy TEXT,
+    Addr_City TEXT,
+    Addr_IsDflt TEXT DEFAULT 'N'
+);
+
+CREATE TABLE IF NOT EXISTS MENU_ITEM (
+    Item_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Item_Name TEXT,
+    Item_Categ TEXT,
+    Item_Desc TEXT,
+    Item_Price REAL,
+    Item_IsAvail TEXT DEFAULT 'Y',
+    Item_Image TEXT
+);
+
+CREATE TABLE IF NOT EXISTS `ORDER` (
+    Order_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Order_Cust_ID INTEGER,
+    Order_Brnch_ID INTEGER,
+    Order_Addr_ID INTEGER,
+    Order_Num TEXT UNIQUE,
+    Order_DateTime TEXT DEFAULT CURRENT_TIMESTAMP,
+    Order_Status TEXT DEFAULT 'Received',
+    Order_Subtotal REAL,
+    Order_DiscAmt REAL DEFAULT 0,
+    Order_PromoCode TEXT,
+    Order_TotalAmt REAL
+);
+
+CREATE TABLE IF NOT EXISTS ORDER_ITEM (
+    OItem_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    OItem_Order_ID INTEGER,
+    OItem_Item_ID INTEGER,
+    OItem_Qty INTEGER,
+    OItem_UnitPrice REAL,
+    OItem_Subtotal REAL
+);
+
+CREATE TABLE IF NOT EXISTS DELIVERY (
+    Dlvry_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Dlvry_Order_ID INTEGER,
+    Dlvry_Staff_ID INTEGER,
+    Dlvry_Status TEXT,
+    Dlvry_PickupTm TEXT,
+    Dlvry_CompleteTm TEXT,
+    Dlvry_IssueRrpt TEXT DEFAULT 'N',
+    Dlvry_IssueDesc TEXT
+);
+
+CREATE TABLE IF NOT EXISTS PAYMENT (
+    Pay_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Pay_Order_ID INTEGER,
+    Pay_Method TEXT,
+    Pay_Amount REAL,
+    Pay_DateTime TEXT DEFAULT CURRENT_TIMESTAMP,
+    Pay_Status TEXT
+);
+
+CREATE TABLE IF NOT EXISTS FEEDBACK (
+    Fdbk_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Fdbk_Order_ID INTEGER,
+    Fdbk_Cust_ID INTEGER,
+    Fdbk_Type TEXT,
+    Fdbk_Rating INTEGER,
+    Fdbk_Desc TEXT,
+    Fdbk_Status TEXT DEFAULT 'Pending',
+    Fdbk_Notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS PROMOTION (
+    Promo_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Promo_Code TEXT UNIQUE,
+    Promo_DiscType TEXT,
+    Promo_DiscVal REAL,
+    Promo_MinAmt REAL,
+    Promo_StartDate TEXT,
+    Promo_EndDate TEXT
+);
+";
+
+$db->exec($schema);
+
+// Seed basic data if empty
+$count = $db->query("SELECT COUNT(*) FROM ROLE")->fetchColumn();
+if ($count == 0) {
+    $db->exec("INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Manager'), ('Kitchen'), ('Rider')");
+    $db->exec("INSERT INTO BRANCH (Brnch_Name, Brnch_City, Brnch_Status) VALUES ('BGC High Street', 'Taguig', 'Y'), ('Makati Ave', 'Makati', 'Y')");
+    $db->exec("INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash) VALUES (1, 1, 'Admin', 'KFC', 'admin@kfc.ph', 'password123'), (1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', 'password123')");
+    $db->exec("INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Image) VALUES ('6pc Bucket Meal', 'Chicken', 499, '🍗'), ('Zinger Burger', 'Burgers', 120, '🍔'), ('Famous Bowl', 'Fixins', 85, '🥣')");
+}
+
+echo "Database initialized with SQLite!";
+?>

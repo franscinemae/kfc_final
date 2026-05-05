@@ -22,11 +22,28 @@ if (isset($_POST['onboard_staff'])) {
     $password = safeEscape($_POST['password']);
     $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');
+    $current_branch_id = $_SESSION['branch_id'];
     
     $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) 
-            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
+            VALUES ($current_branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
     executeQuery($sql);
     header("Location: manager_dashboard.php?tab=staff&onboarded=1");
+    exit();
+}
+
+// Handle Dismiss Issue
+if (isset($_GET['dismiss_issue'])) {
+    $did = (int)$_GET['dismiss_issue'];
+    executeQuery("UPDATE DELIVERY SET Dlvry_IssueRrpt = 'N' WHERE Dlvry_ID = $did");
+    header("Location: manager_dashboard.php");
+    exit();
+}
+
+// Handle Revoke Staff
+if (isset($_GET['revoke_staff'])) {
+    $sid = (int)$_GET['revoke_staff'];
+    executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
+    header("Location: manager_dashboard.php?tab=staff");
     exit();
 }
 
@@ -136,7 +153,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                         <p class="text-[10px] font-black text-red-400 uppercase mb-1">Rider <?php echo $issue['Staff_Fname']; ?> reported for Ticket #<?php echo $issue['Order_Num']; ?></p>
                         <p class="text-xs font-bold text-gray-800">"<?php echo $issue['Dlvry_IssueDesc']; ?>"</p>
                     </div>
-                    <button class="bg-red-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Dismiss</button>
+                    <a href="?dismiss_issue=<?php echo $issue['Dlvry_ID']; ?>" class="bg-red-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Dismiss</a>
                 </div>
                 <?php endwhile; ?>
             </div>
@@ -254,7 +271,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                                 </div>
                             </td>
                             <td class="px-8 py-5">
-                                <button class="text-[#E4002B] text-[10px] font-black uppercase">Schedule</button>
+                                <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Revoke member access?')" class="text-[#E4002B] text-[10px] font-black uppercase">Revoke</a>
                             </td>
                         </tr>
                         <?php endwhile; ?>
