@@ -1,0 +1,8 @@
+{
+  "name": "KFC PH Delivery Platform",
+  "description": "A comprehensive KFC food delivery and management platform featuring real-time KDS, delivery tracking, and role-based access for Customers, Staff, and Admins.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

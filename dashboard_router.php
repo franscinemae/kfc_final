@@ -1,0 +1,23 @@
+<?php
+require_once __DIR__ . '/auth.php';
+
+$role = $_SESSION['role'];
+
+switch ($role) {
+    case 'Admin':
+        header("Location: admin_settings.php");
+        break;
+    case 'Branch Manager':
+        header("Location: manager_dashboard.php");
+        break;
+    case 'Kitchen':
+        header("Location: kitchen_kds.php");
+        break;
+    case 'Rider':
+        header("Location: rider_tracker.php");
+        break;
+    default:
+        header("Location: customer_home.php");
+}
+exit();
+?>

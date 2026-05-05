@@ -1,0 +1,34 @@
+# KFC PHP Delivery Platform - XAMPP Setup Instructions
+
+This project is built using **PHP 8.x** and **MySQL 8.0**. It is designed to run locally using XAMPP.
+
+## 1. Prerequisites
+- Install [XAMPP](https://www.apachefriends.org/index.html).
+- Ensure Apache and MySQL are running in the XAMPP Control Panel.
+
+## 2. Directory Setup
+1. Move the project folder to `C:\xampp\htdocs\kfc-ph-delivery-platform`.
+2. Access the site via `http://localhost/kfc-ph-delivery-platform`.
+
+## 3. Database Configuration
+1. Open **phpMyAdmin** (`http://localhost/phpmyadmin`).
+2. Create a new database named `kfc_delivery`.
+3. Select the `kfc_delivery` database and click the **Import** tab.
+4. Choose the `database.sql` file from the project directory and click **Go**.
+
+## 4. Troubleshooting Connection
+If you get a "Database Connection Error":
+- Open `db_connect.php`.
+- Check if your MySQL has a password (default XAMPP is empty `""`).
+- If you have a password, update `$password = "your_password";` on line 8.
+
+## 5. Demo Credentials
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@kfc.ph | password123 |
+| Manager | manager@kfc.ph | password123 |
+| Customer | alex@gmail.com | password123 |
+| Rider | rider@kfc.ph | password123 |
+
+---
+**Note:** All images are using emojis as placeholders. You can replace them with real URL links in the `MENU_ITEM` table.
