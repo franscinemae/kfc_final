@@ -46,7 +46,10 @@ if (isset($_POST['onboard_staff'])) {
     $fname = safeEscape($_POST['fname']);
     $lname = safeEscape($_POST['lname']);
     $email = safeEscape($_POST['email']);
-    $phone = safeEscape($_POST['phone']);
+    $phone = safeEscape($_POST['phone'] ?? '');
+    if (empty($phone)) {
+        $phone = '09' . rand(100000000, 999999999);
+    }
     $password = safeEscape($_POST['password']);
     $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');

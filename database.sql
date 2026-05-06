@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS STAFF (
     Staff_Fname VARCHAR(35) NOT NULL,
     Staff_Lname VARCHAR(35) NOT NULL,
     Staff_Email VARCHAR(100) NOT NULL UNIQUE,
-    Staff_Phone CHAR(11) NOT NULL UNIQUE,
+    Staff_Phone VARCHAR(15), 
     Staff_PassHash VARCHAR(255) NOT NULL,
     Staff_RegisDate DATE NOT NULL,
     Staff_AccStatus VARCHAR(20) NOT NULL DEFAULT 'Active',
