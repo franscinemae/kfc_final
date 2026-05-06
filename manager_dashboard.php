@@ -2,6 +2,13 @@
 require_once __DIR__ . '/auth.php';
 checkRole(['Branch Manager', 'Admin']);
 
+// Support Admin viewing specific branch
+if ($_SESSION['role'] === 'Admin' && isset($_GET['branch_id'])) {
+    $_SESSION['branch_id'] = (int)$_GET['branch_id'];
+    $bn = executeQuery("SELECT Brnch_Name FROM BRANCH WHERE Brnch_ID = " . $_SESSION['branch_id'])->fetch_assoc()['Brnch_Name'];
+    $_SESSION['branch_name'] = $bn;
+}
+
 // Handle Status Updates
 if (isset($_GET['update_status']) && isset($_GET['order_id'])) {
     $new_status = $_GET['update_status'];
@@ -124,7 +131,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
         </header>
 
         <div class="p-8 space-y-8">
-            <div class="flex justify-between items-center bg-zinc-900 text-white p-6 rounded-[2rem] shadow-xl">
+                    <div class="flex justify-between items-center bg-zinc-900 text-white p-6 rounded-[2rem] shadow-xl">
                  <div class="flex items-center gap-6">
                       <div class="w-12 h-12 bg-[#E4002B] rounded-2xl flex items-center justify-center text-2xl">⚡</div>
                       <div>
@@ -132,7 +139,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
                            <p class="text-[9px] text-zinc-500 font-black uppercase tracking-widest">Real-time performance metering</p>
                       </div>
                  </div>
-                 <a href="admin_settings.php?back=1" class="text-[10px] font-black uppercase tracking-widest border border-zinc-700 px-6 py-3 rounded-xl hover:bg-zinc-800 transition-all">← Back to HQ</a>
+                 <?php if($_SESSION['role'] === 'Admin'): ?>
+                 <a href="admin_settings.php?back=1" class="text-[10px] font-black uppercase tracking-widest border border-zinc-700 px-6 py-3 rounded-xl hover:bg-zinc-800 transition-all">← Back to HQ Admin</a>
+                 <?php endif; ?>
             </div>
             <!-- Stats -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -248,7 +257,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                     </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Default Password</label>
-                        <input type="text" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 font-mono">
+                        <input type="password" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 font-mono">
                     </div>
                     <div class="md:col-span-2 pt-4">
                         <button type="submit" class="bg-black text-white w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all">Verify & Create Account</button>

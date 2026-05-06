@@ -21,19 +21,19 @@ if (isset($_POST['add_branch'])) {
     exit();
 }
 
-// Handle Manager Onboarding
-if (isset($_POST['onboard_manager'])) {
+// Handle Personnel Onboarding
+if (isset($_POST['onboard_personnel'])) {
     $fname = safeEscape($_POST['fname']);
     $lname = safeEscape($_POST['lname']);
     $email = safeEscape($_POST['email']);
     $phone = safeEscape($_POST['phone']);
     $password = safeEscape($_POST['password']);
     $branch_id = (int)$_POST['branch_id'];
+    $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');
     
-    // Role 2 is Branch Manager
     $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) 
-            VALUES ($branch_id, 2, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
+            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
     executeQuery($sql);
     header("Location: admin_settings.php?tab=staff&onboarded=1");
     exit();
@@ -144,14 +144,14 @@ $tab = $_GET['tab'] ?? 'staff';
                      <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Staff Management</h1>
                      <a href="dashboard_router.php?back=1" class="text-[10px] text-gray-400 font-bold uppercase hover:text-red-500 tracking-widest mt-2 flex items-center gap-1">← Back to HQ Dashboard</a>
                 </div>
-                <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Manager</button>
+                <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Personnel</button>
             </header>
 
             <div id="manager-modal" class="hidden mb-12 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden relative">
                 <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
-                <h3 class="kfc-font text-xl mb-6 uppercase tracking-tight italic">Onboard Branch Manager</h3>
+                <h3 class="kfc-font text-xl mb-6 uppercase tracking-tight italic">Onboard New Personnel</h3>
                 <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <input type="hidden" name="onboard_manager" value="1">
+                    <input type="hidden" name="onboard_personnel" value="1">
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
                         <input type="text" name="fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
@@ -165,8 +165,13 @@ $tab = $_GET['tab'] ?? 'staff';
                         <input type="email" name="email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Contact Phone</label>
-                        <input type="text" name="phone" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Role</label>
+                        <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
+                            <option value="2">Branch Manager</option>
+                            <option value="3">Kitchen Staff</option>
+                            <option value="5">Service Staff</option>
+                            <option value="4">Branch Rider</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Branch</label>
@@ -179,10 +184,10 @@ $tab = $_GET['tab'] ?? 'staff';
                     </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Password</label>
-                        <input type="text" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono">
+                        <input type="password" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono">
                     </div>
                     <div class="md:col-span-2 pt-4">
-                        <button type="submit" class="bg-zinc-900 text-white w-full py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl">Authorize Manager Account</button>
+                        <button type="submit" class="bg-zinc-900 text-white w-full py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl">Authorize Account</button>
                         <button type="button" onclick="document.getElementById('manager-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 text-[10px] font-black uppercase hover:underline">Cancel Onboarding</button>
                     </div>
                 </form>
@@ -252,8 +257,8 @@ $tab = $_GET['tab'] ?? 'staff';
                     <h3 class="kfc-font text-2xl text-gray-900 mb-1 leading-tight"><?php echo $b['Brnch_Name']; ?></h3>
                     <p class="text-xs text-gray-400 font-medium mb-6"><?php echo $b['Brnch_City']; ?></p>
                     <div class="flex gap-4">
-                         <button class="flex-1 text-[10px] font-black uppercase tracking-widest border border-gray-100 py-3 rounded-xl hover:bg-gray-50">Settings</button>
-                         <a href="manager_dashboard.php?branch_id=<?php echo $b['Brnch_ID']; ?>" class="flex-1 text-center text-[10px] font-black uppercase tracking-widest bg-gray-50 py-3 rounded-xl hover:bg-gray-100">Live View</a>
+                         <button class="flex-1 text-[10px] font-black uppercase tracking-widest border border-gray-100 py-3 rounded-xl hover:bg-gray-50" title="Configure branch profile (Details, Hours, Menu)">Config</button>
+                         <a href="manager_dashboard.php?branch_id=<?php echo $b['Brnch_ID']; ?>" class="flex-1 text-center text-[10px] font-black uppercase tracking-widest bg-gray-50 py-3 rounded-xl hover:bg-gray-100">Operations</a>
                     </div>
                 </div>
                 <?php endwhile; ?>
