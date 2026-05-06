@@ -68,8 +68,33 @@ $branch_q = executeQuery("SELECT * FROM BRANCH WHERE Brnch_ID = $branch_id");
 $branch = $branch_q->fetch_assoc();
 
 // Fetch stats for branch
-$sales_q = executeQuery("SELECT SUM(Order_TotalAmt) as total FROM `ORDER` WHERE Order_Status != 'Cancelled' AND Order_Brnch_ID = $branch_id");
+$sales_q = executeQuery("SELECT SUM(Order_TotalAmt) as total FROM `ORDER` WHERE Order_Status != 'Cancelled' AND Order_Brnch_ID = $branch_id AND DATE(Order_DateTime) = CURDATE()");
 $sales = $sales_q->fetch_assoc()['total'] ?? 0;
+
+// Active Tickets
+$active_tickets_q = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status IN ('Received', 'Preparing', 'Ready for Pickup', 'Out for Delivery')");
+$active_tickets = $active_tickets_q->fetch_assoc()['c'] ?? 0;
+
+// Avg Prep Time (in minutes)
+$prep_time_q = executeQuery("
+    SELECT AVG(TIMESTAMPDIFF(MINUTE, l1.Log_DateTime, l2.Log_DateTime)) as avg_time
+    FROM ORDER_STATUS_LOG l1
+    JOIN ORDER_STATUS_LOG l2 ON l1.Log_Order_ID = l2.Log_Order_ID
+    JOIN `ORDER` o ON l1.Log_Order_ID = o.Order_ID
+    WHERE o.Order_Brnch_ID = $branch_id
+    AND l1.Log_Status = 'Received'
+    AND l2.Log_Status = 'Ready for Pickup'
+");
+$avg_prep_time = $prep_time_q->fetch_assoc()['avg_time'] ?? 0;
+
+// Avg Customer Satisfaction
+$satisfaction_q = executeQuery("
+    SELECT AVG(f.Fdbk_Rating) as avg_rating
+    FROM FEEDBACK f
+    JOIN `ORDER` o ON f.Fdbk_Order_ID = o.Order_ID
+    WHERE o.Order_Brnch_ID = $branch_id
+");
+$avg_satisfaction = $satisfaction_q->fetch_assoc()['avg_rating'] ?? 0;
 
 $orders_q = executeQuery("SELECT * FROM `ORDER` WHERE Order_Brnch_ID = $branch_id ORDER BY Order_DateTime DESC LIMIT 15");
 
@@ -147,15 +172,15 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-100">
                     <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-2">Active Tickets</p>
-                    <p class="text-4xl font-black text-gray-900 kfc-font">24</p>
+                    <p class="text-4xl font-black text-gray-900 kfc-font"><?php echo number_format($active_tickets); ?></p>
                 </div>
                 <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-100">
                     <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-2">Avg Prep Time</p>
-                    <p class="text-4xl font-black text-gray-900 kfc-font">7.4m</p>
+                    <p class="text-4xl font-black text-gray-900 kfc-font"><?php echo $avg_prep_time > 0 ? number_format($avg_prep_time, 1) . 'm' : '0m'; ?></p>
                 </div>
                 <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-100">
                     <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-2">Customer Satisfaction</p>
-                    <p class="text-4xl font-black text-amber-500 kfc-font">4.8/5</p>
+                    <p class="text-4xl font-black text-amber-500 kfc-font"><?php echo $avg_satisfaction > 0 ? number_format($avg_satisfaction, 1) . '/5' : 'No Data'; ?></p>
                 </div>
             </div>
 
