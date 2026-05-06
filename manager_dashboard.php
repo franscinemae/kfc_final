@@ -9,13 +9,34 @@ if ($_SESSION['role'] === 'Admin' && isset($_GET['branch_id'])) {
     $_SESSION['branch_name'] = $bn;
 }
 
+// Handle Order Dispatch
+if (isset($_POST['dispatch_order'])) {
+    $order_id = (int)$_POST['order_id'];
+    $rider_id = (int)$_POST['rider_id'];
+    $now = date('Y-m-d H:i:s');
+    
+    // Update Order
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Ready for Pickup')");
+    
+    // Insert/Update Delivery
+    $chk = executeQuery("SELECT * FROM DELIVERY WHERE Dlvry_Order_ID = $order_id");
+    if($chk->num_rows > 0) {
+        executeQuery("UPDATE DELIVERY SET Dlvry_Staff_ID = $rider_id, Dlvry_Status = 'Waiting for Pickup' WHERE Dlvry_Order_ID = $order_id");
+    } else {
+        executeQuery("INSERT INTO DELIVERY (Dlvry_Order_ID, Dlvry_Staff_ID, Dlvry_Status) VALUES ($order_id, $rider_id, 'Waiting for Pickup')");
+    }
+    
+    header("Location: manager_dashboard.php?tab=dispatch&dispatched=1");
+    exit();
+}
+
 // Handle Status Updates
 if (isset($_GET['update_status']) && isset($_GET['order_id'])) {
     $new_status = $_GET['update_status'];
-    $order_id = $_GET['order_id'];
-    $stmt = $conn->prepare("UPDATE `ORDER` SET Order_Status = ? WHERE Order_ID = ? AND Order_Brnch_ID = ?");
-    $stmt->bind_param("sii", $new_status, $order_id, $_SESSION['branch_id']);
-    $stmt->execute();
+    $order_id = (int)$_GET['order_id'];
+    executeQuery("UPDATE `ORDER` SET Order_Status = '$new_status' WHERE Order_ID = $order_id AND Order_Brnch_ID = " . $_SESSION['branch_id']);
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, '$new_status')");
     header("Location: manager_dashboard.php");
     exit();
 }
@@ -72,7 +93,7 @@ $sales_q = executeQuery("SELECT SUM(Order_TotalAmt) as total FROM `ORDER` WHERE 
 $sales = $sales_q->fetch_assoc()['total'] ?? 0;
 
 // Active Tickets
-$active_tickets_q = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status IN ('Received', 'Preparing', 'Ready for Pickup', 'Out for Delivery')");
+$active_tickets_q = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status IN ('Received', 'Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery')");
 $active_tickets = $active_tickets_q->fetch_assoc()['c'] ?? 0;
 
 // Avg Prep Time (in minutes)
@@ -125,6 +146,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
         <nav class="flex-1 mt-8">
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Store Operations</div>
             <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Real-time Dashboard</a>
+            <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🚲 Dispatch Station</a>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=feedback" class="flex items-center px-6 py-4 <?php echo $tab == 'feedback' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">⭐ Feedbacks</a>
             <a href="kitchen_kds.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50 uppercase text-[10px] font-black tracking-widest">🔥 Kitchen Ops</a>
@@ -227,21 +249,80 @@ $tab = $_GET['tab'] ?? 'dashboard';
                             <td class="px-8 py-5 font-black text-gray-900">₱<?php echo number_format($order['Order_TotalAmt'], 2); ?></td>
                             <td class="px-8 py-5">
                                 <span class="px-3 py-1 <?php 
-                                    echo $order['Order_Status'] == 'Ready for Pickup' ? 'bg-green-50 text-green-600' : 
-                                        ($order['Order_Status'] == 'Preparing' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600');
+                                    echo $order['Order_Status'] == 'Delivered' ? 'bg-green-50 text-green-600' : 
+                                        ($order['Order_Status'] == 'Out for Delivery' ? 'bg-blue-50 text-blue-600' : 
+                                        ($order['Order_Status'] == 'Cooked' ? 'bg-zinc-900 text-white' : 
+                                        ($order['Order_Status'] == 'Preparing' ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600')));
                                 ?> text-[10px] font-black rounded-full uppercase"><?php echo $order['Order_Status']; ?></span>
                             </td>
                             <td class="px-8 py-5 space-x-2">
                                 <?php if($order['Order_Status'] == 'Received'): ?>
-                                    <a href="?update_status=Preparing&order_id=<?php echo $order['Order_ID']; ?>" class="text-[10px] font-black text-amber-600 hover:underline uppercase tracking-widest">Prepare</a>
-                                <?php elseif($order['Order_Status'] == 'Preparing'): ?>
-                                    <a href="?update_status=Ready for Pickup&order_id=<?php echo $order['Order_ID']; ?>" class="text-[10px] font-black text-green-600 hover:underline uppercase tracking-widest">Ready</a>
+                                    <a href="?update_status=Preparing&order_id=<?php echo $order['Order_ID']; ?>" class="text-[10px] font-black text-[#E4002B] hover:underline uppercase tracking-widest">Cook Now</a>
+                                <?php elseif($order['Order_Status'] == 'Cooked'): ?>
+                                    <a href="?tab=dispatch" class="text-[10px] font-black text-zinc-900 hover:underline uppercase tracking-widest">Dispatch</a>
                                 <?php endif; ?>
                             </td>
                         </tr>
                         <?php endwhile; ?>
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <?php elseif($tab == 'dispatch'): ?>
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
+             <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase">Dispatch Station</h1>
+        </header>
+        <div class="p-8">
+            <div class="grid grid-cols-1 gap-6">
+                <?php 
+                $dispatch_orders = executeQuery("
+                    SELECT o.*, c.Cust_Fname, a.Addr_Street, a.Addr_Brgy
+                    FROM `ORDER` o 
+                    JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
+                    JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
+                    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Cooked'
+                ");
+                
+                // Get available riders
+                $riders_q = executeQuery("SELECT * FROM STAFF WHERE Staff_Brnch_ID = $branch_id AND Staff_Role_ID = 4");
+                $riders = [];
+                while($r = $riders_q->fetch_assoc()) $riders[] = $r;
+
+                while($o = $dispatch_orders->fetch_assoc()):
+                ?>
+                <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-8">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-4 mb-4">
+                            <span class="bg-zinc-900 text-white p-3 rounded-2xl kfc-font text-2xl">#<?php echo $o['Order_Num']; ?></span>
+                            <span class="text-xs font-black text-green-500 uppercase tracking-widest italic">● Freshly Cooked</span>
+                        </div>
+                        <h3 class="kfc-font text-3xl text-gray-900 italic"><?php echo $o['Cust_Fname']; ?></h3>
+                        <p class="text-xs font-bold text-gray-400 uppercase italic mt-1"><?php echo $o['Addr_Street']; ?>, <?php echo $o['Addr_Brgy']; ?></p>
+                    </div>
+                    
+                    <form method="POST" class="w-full md:w-auto flex flex-col md:flex-row gap-4 items-end">
+                        <input type="hidden" name="dispatch_order" value="1">
+                        <input type="hidden" name="order_id" value="<?php echo $o['Order_ID']; ?>">
+                        <div class="w-full md:w-64">
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 tracking-widest ml-2">Assign Available Rider</label>
+                            <select name="rider_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 font-black text-xs uppercase appearance-none">
+                                <?php foreach($riders as $r): ?>
+                                    <option value="<?php echo $r['Staff_ID']; ?>"><?php echo $r['Staff_Fname']; ?> (Rider)</option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <button type="submit" class="bg-[#E4002B] text-white px-10 py-5 rounded-2xl kfc-font text-xl italic uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-red-100">Send to Rider</button>
+                    </form>
+                </div>
+                <?php endwhile; ?>
+                
+                <?php if($dispatch_orders->num_rows == 0): ?>
+                    <div class="p-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-gray-100 opacity-30">
+                        <span class="text-6xl block mb-6">🛵</span>
+                        <p class="kfc-font text-2xl uppercase italic tracking-widest">No orders waiting for dispatch...</p>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 

@@ -8,13 +8,15 @@ $branch_id = $_SESSION['branch_id'];
 if (isset($_GET['prepare'])) {
     $order_id = (int)$_GET['prepare'];
     executeQuery("UPDATE `ORDER` SET Order_Status = 'Preparing' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Preparing')");
     header("Location: kitchen_kds.php");
     exit();
 }
 
-if (isset($_GET['ready'])) {
-    $order_id = (int)$_GET['ready'];
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
+if (isset($_GET['cooked'])) {
+    $order_id = (int)$_GET['cooked'];
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Cooked' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Cooked')");
     header("Location: kitchen_kds.php");
     exit();
 }
@@ -95,11 +97,11 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
             <div class="pt-6 border-t border-gray-50">
                 <?php if($order['Order_Status'] == 'Received'): ?>
                 <a href="?prepare=<?php echo $order['Order_ID']; ?>" class="w-full bg-zinc-900 text-white py-5 rounded-2xl font-black text-xl italic tracking-tighter text-center hover:bg-[#E4002B] transition-all block uppercase">
-                    Begin Prep
+                    Confirm & Start
                 </a>
                 <?php else: ?>
-                <a href="?ready=<?php echo $order['Order_ID']; ?>" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl font-black text-xl italic tracking-tighter text-center hover:bg-black transition-all block uppercase shadow-xl shadow-red-200">
-                    Order Ready
+                <a href="?cooked=<?php echo $order['Order_ID']; ?>" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl font-black text-xl italic tracking-tighter text-center hover:bg-black transition-all block uppercase shadow-xl shadow-red-200">
+                    Finish Cooking
                 </a>
                 <?php endif; ?>
             </div>

@@ -85,10 +85,14 @@ if (isset($_POST['submit_feedback'])) {
     $order_id = (int)$_POST['order_id'];
     $rating = (int)$_POST['rating'];
     $desc = safeEscape($_POST['desc']);
-    $type = "General";
+    $type = safeEscape($_POST['type'] ?? 'General');
     
-    $sql = "INSERT INTO FEEDBACK (Fdbk_Order_ID, Fdbk_Cust_ID, Fdbk_Type, Fdbk_Rating, Fdbk_Desc, Fdbk_Status) 
-            VALUES ($order_id, $cust_id, '$type', $rating, '$desc', 'Pending')";
+    // Attempt to find the rider ID
+    $dlvry_q = executeQuery("SELECT Dlvry_Staff_ID FROM DELIVERY WHERE Dlvry_Order_ID = $order_id");
+    $staff_id = $dlvry_q->fetch_assoc()['Dlvry_Staff_ID'] ?? 'NULL';
+    
+    $sql = "INSERT INTO FEEDBACK (Fdbk_Order_ID, Fdbk_Cust_ID, Fdbk_Staff_ID, Fdbk_Type, Fdbk_Rating, Fdbk_Desc, Fdbk_Status) 
+            VALUES ($order_id, $cust_id, $staff_id, '$type', $rating, '$desc', 'Pending')";
     executeQuery($sql);
     header("Location: customer_home.php?tab=history&feedback_saved=1");
     exit();
@@ -230,7 +234,8 @@ $tab = $_GET['tab'] ?? 'menu';
                             <!-- Tracking Bar -->
                             <div class="flex items-center gap-2 mb-8">
                                 <div class="flex-1 h-3 bg-red-500 rounded-full"></div>
-                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Preparing', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                                 <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                                 <div class="flex-1 h-3 <?php echo $order['Order_Status'] == 'Out for Delivery' ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                             </div>
@@ -238,6 +243,7 @@ $tab = $_GET['tab'] ?? 'menu';
                             <p class="text-sm font-bold text-gray-400 uppercase tracking-widest italic"><?php 
                                 if($order['Order_Status'] == 'Received') echo "Chef is checking the kitchen...";
                                 if($order['Order_Status'] == 'Preparing') echo "Your chicken is in the fryer!";
+                                if($order['Order_Status'] == 'Cooked') echo "Chicken cooked! Preparing packaging.";
                                 if($order['Order_Status'] == 'Ready for Pickup') echo "Packed and waiting for the rider.";
                                 if($order['Order_Status'] == 'Out for Delivery') echo "The rider is on the way!";
                             ?></p>
@@ -338,19 +344,29 @@ $tab = $_GET['tab'] ?? 'menu';
                             <form id="fdbk-<?php echo $h['Order_ID']; ?>" method="POST" class="hidden mt-6 bg-red-50/50 p-8 rounded-[2rem] border border-red-100">
                                 <input type="hidden" name="submit_feedback" value="1">
                                 <input type="hidden" name="order_id" value="<?php echo $h['Order_ID']; ?>">
-                                <div class="mb-6">
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-3">Your Rating (1-5 Buckets)</label>
-                                    <select name="rating" required class="bg-white border border-red-100 rounded-xl px-4 py-2 font-bold">
-                                        <option value="5">⭐⭐⭐⭐⭐ Outstanding</option>
-                                        <option value="4">⭐⭐⭐⭐ Great</option>
-                                        <option value="3">⭐⭐⭐ Good</option>
-                                        <option value="2">⭐⭐ Fair</option>
-                                        <option value="1">⭐ Poor</option>
-                                    </select>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-3 tracking-widest">Bucket Quality</label>
+                                        <select name="rating" required class="w-full bg-white border border-red-100 rounded-xl px-4 py-2 font-bold appearance-none">
+                                            <option value="5">⭐⭐⭐⭐⭐ Outstanding</option>
+                                            <option value="4">⭐⭐⭐⭐ Great</option>
+                                            <option value="3">⭐⭐⭐ Good</option>
+                                            <option value="2">⭐⭐ Fair</option>
+                                            <option value="1">⭐ Poor</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-3 tracking-widest">Feedback Target</label>
+                                        <select name="type" required class="w-full bg-white border border-red-100 rounded-xl px-4 py-2 font-bold appearance-none">
+                                            <option value="Food Quality">🍗 The Food</option>
+                                            <option value="Rider Delivery">🛵 The Rider</option>
+                                            <option value="Service">🤝 Store Service</option>
+                                        </select>
+                                    </div>
                                 </div>
                                 <div class="mb-6">
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Detailed bucket review</label>
-                                    <textarea name="desc" rows="3" required class="w-full bg-white border border-red-100 rounded-2xl px-6 py-4 text-sm" placeholder="Tell us about the crunch..."></textarea>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 tracking-widest">Tell us more!</label>
+                                    <textarea name="desc" rows="3" required class="w-full bg-white border border-red-100 rounded-2xl px-6 py-4 text-sm outline-none focus:ring-2 focus:ring-[#E4002B]" placeholder="Tell us about the crunch or the delivery..."></textarea>
                                 </div>
                                 <button type="submit" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl kfc-font text-xl uppercase italic tracking-widest shadow-lg shadow-red-100">Submit Review</button>
                             </form>

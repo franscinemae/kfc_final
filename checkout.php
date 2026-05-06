@@ -76,15 +76,6 @@ if (isset($_POST['place_order'])) {
                     VALUES ($order_id, '$pay_method', $total, 'Paid')";
         executeQuery($sql_pay);
         
-        // Find a rider for this branch
-        $rider_q = executeQuery("SELECT Staff_ID FROM STAFF WHERE Staff_Brnch_ID = $branch_id AND Staff_Role_ID = 4 LIMIT 1");
-        $rider_id = $rider_q->fetch_assoc()['Staff_ID'] ?? 0;
-
-        // Insert Delivery Record
-        $sql_dlvry = "INSERT INTO DELIVERY (Dlvry_Order_ID, Dlvry_Staff_ID, Dlvry_Status) 
-                      VALUES ($order_id, $rider_id, 'Pending')";
-        executeQuery($sql_dlvry);
-        
         // Insert Log
         executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Received')");
 
