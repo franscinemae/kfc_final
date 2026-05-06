@@ -182,7 +182,7 @@ CREATE TABLE IF NOT EXISTS ORDER_STATUS_LOG (
 -- =========================================================
 
 -- Roles
-INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Kitchen'), ('Rider');
+INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Kitchen Staff'), ('Branch Rider'), ('Service Staff');
 
 -- Branch
 INSERT INTO BRANCH (Brnch_Name, Brnch_Address, Brnch_City, Brnch_PhonNum, Brnch_OpStart, Brnch_OpEnd, Brnch_LNDelivery) 
