@@ -126,48 +126,51 @@ $tab = $_GET['tab'] ?? 'staff';
         </div>
         <nav class="flex-1 mt-8">
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>
-            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Users & Staff</a>
+            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🏪 Global Branches</a>
             <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🛠️ Item Catalog</a>
             <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🔥 Promotions</a>
             <a href="?tab=reports" class="flex items-center px-6 py-4 <?php echo $tab == 'reports' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📈 Reports</a>
         </nav>
         <div class="p-6 border-t border-gray-100 flex items-center gap-3">
-             <a href="logout.php" class="bg-gray-50 p-2 rounded-xl text-xs font-bold w-full text-center hover:bg-gray-100 transition-all">Sign Out</a>
+             <a href="logout.php" class="bg-gray-50 p-2 rounded-xl text-xs font-black w-full text-center hover:bg-gray-100 transition-all text-red-600 uppercase tracking-widest">Logout</a>
         </div>
     </aside>
 
     <main class="flex-1 p-8">
         <?php if($tab == 'staff'): ?>
             <header class="flex justify-between items-center mb-10">
-                <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Personnel Directory</h1>
+                <div>
+                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Staff Management</h1>
+                     <a href="dashboard_router.php?back=1" class="text-[10px] text-gray-400 font-bold uppercase hover:text-red-500 tracking-widest mt-2 flex items-center gap-1">← Back to HQ Dashboard</a>
+                </div>
                 <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Manager</button>
             </header>
 
-            <div id="manager-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden relative">
+            <div id="manager-modal" class="hidden mb-12 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden relative">
                 <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
-                <h3 class="kfc-font text-xl mb-6 uppercase tracking-tight">Onboard Branch Manager</h3>
+                <h3 class="kfc-font text-xl mb-6 uppercase tracking-tight italic">Onboard Branch Manager</h3>
                 <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <input type="hidden" name="onboard_manager" value="1">
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">First Name</label>
-                        <input type="text" name="fname" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
+                        <input type="text" name="fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Last Name</label>
-                        <input type="text" name="lname" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
+                        <input type="text" name="lname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Work Email</label>
-                        <input type="email" name="email" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Work Email</label>
+                        <input type="email" name="email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Contact Phone</label>
-                        <input type="text" name="phone" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Contact Phone</label>
+                        <input type="text" name="phone" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">Assigned Branch</label>
-                        <select name="branch_id" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Branch</label>
+                        <select name="branch_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
                             <?php 
                             $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
                             while($br = $brs->fetch_assoc()) echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
@@ -175,44 +178,46 @@ $tab = $_GET['tab'] ?? 'staff';
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2">System Password</label>
-                        <input type="text" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 font-mono">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Password</label>
+                        <input type="text" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono">
                     </div>
                     <div class="md:col-span-2 pt-4">
-                        <button type="submit" class="bg-zinc-900 text-white w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all">Authorize Manager Account</button>
+                        <button type="submit" class="bg-zinc-900 text-white w-full py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl">Authorize Manager Account</button>
+                        <button type="button" onclick="document.getElementById('manager-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 text-[10px] font-black uppercase hover:underline">Cancel Onboarding</button>
                     </div>
                 </form>
             </div>
 
-            <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
-                <table class="w-full text-left">
-                    <thead>
-                        <tr class="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                            <th class="px-8 py-4">Employee</th>
-                            <th class="px-8 py-4">Role</th>
-                            <th class="px-8 py-4">Branch</th>
-                            <th class="px-8 py-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <?php while($staff = $staff_result->fetch_assoc()): ?>
-                        <tr class="hover:bg-gray-50/50">
-                            <td class="px-8 py-5">
-                                <p class="font-bold text-gray-900"><?php echo $staff['Staff_Fname'] . ' ' . $staff['Staff_Lname']; ?></p>
-                                <p class="text-[10px] text-gray-400"><?php echo $staff['Staff_Email']; ?></p>
-                            </td>
-                            <td class="px-8 py-5">
-                                <span class="px-3 py-1 bg-zinc-100 text-zinc-600 text-[10px] font-black rounded-full uppercase"><?php echo $staff['Role_Name']; ?></span>
-                            </td>
-                            <td class="px-8 py-5 text-sm font-medium text-gray-600"><?php echo $staff['Brnch_Name']; ?></td>
-                            <td class="px-8 py-5">
-                                <a href="?tab=staff&revoke_staff=<?php echo $staff['Staff_ID']; ?>" onclick="return confirm('Revoke access?')" class="text-[#E4002B] font-black text-[10px] uppercase">Revoke</a>
-                            </td>
-                        </tr>
-                        <?php endwhile; ?>
-                    </tbody>
-                </table>
+            <?php 
+            $br_groups = executeQuery("SELECT * FROM BRANCH ORDER BY Brnch_Name ASC");
+            while($bg = $br_groups->fetch_assoc()):
+                $bid = $bg['Brnch_ID'];
+                $members = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $bid");
+                if($members->num_rows > 0):
+            ?>
+            <div class="mb-12">
+                <div class="flex items-center gap-4 mb-6">
+                    <h3 class="kfc-font text-2xl text-gray-400 uppercase italic"><?php echo $bg['Brnch_Name']; ?> Team</h3>
+                    <div class="h-px flex-1 bg-gray-100"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <?php while($s = $members->fetch_assoc()): ?>
+                    <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative group hover:shadow-md transition-all">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-12 h-12 bg-zinc-900 text-white rounded-2xl flex items-center justify-center font-black text-lg uppercase italic"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
+                            <span class="bg-red-50 text-[#E4002B] px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest"><?php echo $s['Role_Name']; ?></span>
+                        </div>
+                        <h4 class="font-black text-gray-900 text-lg mb-1"><?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?></h4>
+                        <p class="text-xs text-gray-400 font-medium mb-6"><?php echo $s['Staff_Email']; ?></p>
+                        <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
+                            <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest hover:underline">Deactivate</a>
+                            <span class="text-[9px] text-gray-300 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
+                        </div>
+                    </div>
+                    <?php endwhile; ?>
+                </div>
             </div>
+            <?php endif; endwhile; ?>
 
         <?php elseif($tab == 'branches'): ?>
             <header class="flex justify-between items-center mb-10">

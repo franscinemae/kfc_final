@@ -91,39 +91,49 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <span class="text-white kfc-font text-2xl tracking-tighter">OPERATIONS</span>
         </div>
         <nav class="flex-1 mt-8">
-            <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Branch Ops</div>
-            <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Dashboard</a>
-            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Team Members</a>
+            <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Store Operations</div>
+            <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Real-time Dashboard</a>
+            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=feedback" class="flex items-center px-6 py-4 <?php echo $tab == 'feedback' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">⭐ Feedbacks</a>
-            <a href="kitchen_kds.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50">🔥 Kitchen (KDS)</a>
-            <a href="rider_tracker.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50">Moto Dispatch</a>
+            <a href="kitchen_kds.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50 uppercase text-[10px] font-black tracking-widest">🔥 Kitchen Ops</a>
+            <a href="rider_tracker.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50 uppercase text-[10px] font-black tracking-widest">🛵 Moto Dispatch</a>
         </nav>
         <div class="p-6 border-t border-gray-100 flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center text-xs font-black"><?php echo $_SESSION['name'][0]; ?></div>
+            <div class="w-10 h-10 rounded-2xl bg-zinc-900 text-white flex items-center justify-center text-xs font-black italic"><?php echo substr($_SESSION['name'], 0, 1); ?></div>
             <div class="flex-1 overflow-hidden">
-                <p class="text-xs font-bold text-gray-900 truncate"><?php echo $_SESSION['name']; ?></p>
-                <p class="text-[9px] text-green-500 font-bold uppercase">● Online</p>
+                <p class="text-xs font-black text-gray-900 truncate uppercase"><?php echo $_SESSION['name']; ?></p>
+                <p class="text-[9px] text-green-500 font-bold uppercase tracking-widest">● Active</p>
             </div>
-            <a href="logout.php" title="Logout">🚪</a>
+            <a href="logout.php" class="text-[10px] font-black text-[#E4002B] uppercase hover:underline">Logout</a>
         </div>
     </aside>
 
     <main class="flex-1 bg-[#F4F4F4]">
         <?php if($tab == 'dashboard'): ?>
-        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
-            <div class="flex items-center space-x-4">
-                <h1 class="kfc-font text-2xl text-gray-900"><?php echo $branch['Brnch_Name']; ?></h1>
-                <span class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-black rounded-full uppercase tracking-widest">OPEN</span>
+        <header class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-50">
+            <div class="flex items-baseline gap-4">
+                <h1 class="kfc-font text-3xl text-gray-900 italic tracking-tighter uppercase"><?php echo $branch['Brnch_Name']; ?></h1>
+                <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest italic">Store Intelligence Portal</p>
             </div>
             <div class="flex items-center space-x-6">
                 <div class="text-right">
-                    <p class="font-black text-gray-900">₱<?php echo number_format($sales, 2); ?></p>
-                    <p class="text-[9px] text-gray-400 uppercase font-black tracking-widest">Today's Net Sales</p>
+                    <p class="font-black text-[#E4002B] text-xl">₱<?php echo number_format($sales, 2); ?></p>
+                    <p class="text-[9px] text-gray-400 uppercase font-black tracking-widest">Net Sales Today</p>
                 </div>
             </div>
         </header>
 
         <div class="p-8 space-y-8">
+            <div class="flex justify-between items-center bg-zinc-900 text-white p-6 rounded-[2rem] shadow-xl">
+                 <div class="flex items-center gap-6">
+                      <div class="w-12 h-12 bg-[#E4002B] rounded-2xl flex items-center justify-center text-2xl">⚡</div>
+                      <div>
+                           <p class="kfc-font text-2xl uppercase italic leading-none mb-1">Live Store Analytics</p>
+                           <p class="text-[9px] text-zinc-500 font-black uppercase tracking-widest">Real-time performance metering</p>
+                      </div>
+                 </div>
+                 <a href="admin_settings.php?back=1" class="text-[10px] font-black uppercase tracking-widest border border-zinc-700 px-6 py-3 rounded-xl hover:bg-zinc-800 transition-all">← Back to HQ</a>
+            </div>
             <!-- Stats -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-100">
@@ -232,6 +242,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Personnel Role</label>
                         <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold">
                             <option value="3">Kitchen Staff</option>
+                            <option value="5">Service Staff</option>
                             <option value="4">Branch Rider</option>
                         </select>
                     </div>
@@ -271,7 +282,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                                 </div>
                             </td>
                             <td class="px-8 py-5">
-                                <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Revoke member access?')" class="text-[#E4002B] text-[10px] font-black uppercase">Revoke</a>
+                                <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate member access?')" class="text-[#E4002B] text-[10px] font-black uppercase hover:underline">Deactivate</a>
                             </td>
                         </tr>
                         <?php endwhile; ?>

@@ -6,14 +6,14 @@ $branch_id = $_SESSION['branch_id'];
 
 // Handle Status Updates
 if (isset($_GET['prepare'])) {
-    $order_id = $_GET['prepare'];
+    $order_id = (int)$_GET['prepare'];
     executeQuery("UPDATE `ORDER` SET Order_Status = 'Preparing' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
     header("Location: kitchen_kds.php");
     exit();
 }
 
 if (isset($_GET['ready'])) {
-    $order_id = $_GET['ready'];
+    $order_id = (int)$_GET['ready'];
     executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
     header("Location: kitchen_kds.php");
     exit();
@@ -28,6 +28,9 @@ $kds_orders = executeQuery("
     GROUP BY o.Order_ID
     ORDER BY o.Order_DateTime ASC
 ");
+
+$pending_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Received'")->fetch_assoc()['c'] ?? 0;
+$prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Preparing'")->fetch_assoc()['c'] ?? 0;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -37,64 +40,80 @@ $kds_orders = executeQuery("
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #000; color: #fff; }
+        body { font-family: 'Inter', sans-serif; background: #F4F4F4; }
         .kfc-font { font-family: 'Oswald', sans-serif; }
     </style>
 </head>
-<body class="min-h-screen p-8 bg-zinc-950">
-    <header class="flex justify-between items-center mb-12 border-b border-zinc-800 pb-8">
-        <div class="flex items-center gap-6">
-            <div class="bg-red-600 p-4 rounded-3xl shadow-lg shadow-red-900/20">
-                <span class="text-4xl">🔥</span>
+<body class="min-h-screen p-8 bg-zinc-50">
+    <header class="flex justify-between items-start mb-12 border-b border-gray-100 pb-8">
+        <div class="flex items-center gap-8">
+            <div class="bg-[#E4002B] p-5 rounded-[2rem] shadow-xl shadow-red-100">
+                <span class="text-4xl">🍗</span>
             </div>
             <div>
-                <h1 class="kfc-font text-5xl tracking-widest leading-none">KITCHEN DISPLAY SYSTEM</h1>
-                <p class="text-zinc-500 font-bold uppercase tracking-widest mt-2">BGC Unit-7 Live Ticket Engine</p>
+                <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Kitchen Display</h1>
+                <div class="flex gap-4 mt-3">
+                    <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Back to Dashboard</a>
+                    <span class="text-gray-200">|</span>
+                    <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
+                </div>
             </div>
         </div>
-        <div class="text-right">
-            <p class="text-4xl kfc-font text-red-500">8 PENDING</p>
-            <p class="text-zinc-500 font-bold uppercase tracking-widest text-[10px]">Current Load: High</p>
+        <div class="flex gap-4">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 text-center min-w-[140px]">
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">New Orders</p>
+                <p class="text-4xl kfc-font text-gray-900 leading-none italic"><?php echo $pending_count; ?></p>
+            </div>
+            <div class="bg-[#E4002B] p-6 rounded-3xl shadow-lg shadow-red-100 text-center min-w-[140px]">
+                <p class="text-[10px] font-black text-white/60 uppercase tracking-[0.2em] mb-1">Preparing</p>
+                <p class="text-4xl kfc-font text-white leading-none italic"><?php echo $prep_count; ?></p>
+            </div>
         </div>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <?php while($order = $kds_orders->fetch_assoc()): ?>
-        <div class="bg-zinc-900 rounded-[2.5rem] p-8 border-t-8 border-yellow-500 flex flex-col h-full shadow-2xl relative overflow-hidden group">
-            <div class="flex justify-between items-start mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <?php while($order = $kds_orders->fetch_assoc()): 
+            $is_prep = ($order['Order_Status'] == 'Preparing');
+        ?>
+        <div class="bg-white rounded-[3rem] p-10 border border-gray-100 flex flex-col h-full shadow-sm hover:shadow-xl transition-all relative overflow-hidden group <?php echo $is_prep ? 'ring-4 ring-[#E4002B]' : ''; ?>">
+            <div class="flex justify-between items-start mb-8 pb-6 border-b border-gray-50">
                 <div>
-                    <h3 class="kfc-font text-3xl leading-none italic tracking-tight">#<?php echo $order['Order_Num']; ?></h3>
-                    <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mt-1"><?php echo $order['Order_DateTime']; ?></p>
+                    <h3 class="kfc-font text-4xl leading-none italic tracking-tight italic">#<?php echo $order['Order_Num']; ?></h3>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2"><?php echo date('H:i A', strtotime($order['Order_DateTime'])); ?></p>
                 </div>
-                <div class="bg-zinc-800 px-3 py-1 rounded-full text-[10px] font-black text-yellow-500">12:00m</div>
+                <div class="<?php echo $is_prep ? 'bg-red-50 text-red-500' : 'bg-gray-100 text-gray-500'; ?> px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                    <?php echo $order['Order_Status']; ?>
+                </div>
             </div>
 
-            <div class="flex-1 space-y-4 mb-8 text-sm">
-                <div class="font-bold text-zinc-300 leading-relaxed">
+            <div class="flex-1 space-y-4 mb-10">
+                <div class="font-bold text-gray-900 leading-relaxed text-lg italic">
                     <?php echo $order['items']; ?>
                 </div>
             </div>
 
-            <?php if($order['Order_Status'] == 'Received'): ?>
-            <a href="?prepare=<?php echo $order['Order_ID']; ?>" class="w-full bg-zinc-800 text-zinc-300 py-4 rounded-2xl font-black text-xl tracking-tighter text-center hover:bg-[#E4002B] hover:text-white transition-all shadow-xl">
-                START PREPARING
-            </a>
-            <?php else: ?>
-            <a href="?ready=<?php echo $order['Order_ID']; ?>" class="w-full bg-yellow-500 text-black py-4 rounded-2xl font-black text-xl tracking-tighter text-center hover:bg-yellow-400 transition-all shadow-xl">
-                READY FOR PICKUP
-            </a>
-            <?php endif; ?>
+            <div class="pt-6 border-t border-gray-50">
+                <?php if($order['Order_Status'] == 'Received'): ?>
+                <a href="?prepare=<?php echo $order['Order_ID']; ?>" class="w-full bg-zinc-900 text-white py-5 rounded-2xl font-black text-xl italic tracking-tighter text-center hover:bg-[#E4002B] transition-all block uppercase">
+                    Begin Prep
+                </a>
+                <?php else: ?>
+                <a href="?ready=<?php echo $order['Order_ID']; ?>" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl font-black text-xl italic tracking-tighter text-center hover:bg-black transition-all block uppercase shadow-xl shadow-red-200">
+                    Order Ready
+                </a>
+                <?php endif; ?>
+            </div>
             
-            <div class="absolute -right-4 -bottom-4 opacity-10 rotate-12 group-hover:rotate-0 transition-transform">
-                <span class="text-8xl">🍔</span>
+            <div class="absolute -right-4 -bottom-4 opacity-[0.03] group-hover:opacity-[0.08] transition-all pointer-events-none">
+                <span class="text-[120px]">🍔</span>
             </div>
         </div>
         <?php endwhile; ?>
 
         <?php if($kds_orders->num_rows == 0): ?>
-            <div class="col-span-full py-40 text-center opacity-20">
-                <span class="text-9xl block mb-6">🍗</span>
-                <p class="kfc-font text-4xl">Kitchen Clear. Waiting for Buckets...</p>
+            <div class="col-span-full py-60 text-center opacity-30">
+                <span class="text-9xl block mb-8">🍗</span>
+                <p class="kfc-font text-5xl uppercase italic tracking-tighter">Kitchen Clear. Monitoring Signal...</p>
             </div>
         <?php endif; ?>
     </div>
