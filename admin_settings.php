@@ -257,7 +257,7 @@ $tab = $_GET['tab'] ?? 'staff';
                     <h3 class="kfc-font text-2xl text-gray-900 mb-1 leading-tight"><?php echo $b['Brnch_Name']; ?></h3>
                     <p class="text-xs text-gray-400 font-medium mb-6"><?php echo $b['Brnch_City']; ?></p>
                     <div class="flex gap-4">
-                         <button class="flex-1 text-[10px] font-black uppercase tracking-widest border border-gray-100 py-3 rounded-xl hover:bg-gray-50" title="Configure branch profile (Details, Hours, Menu)">Config</button>
+                         <a href="branch_config.php?id=<?php echo $b['Brnch_ID']; ?>" class="flex-1 text-center text-[10px] font-black uppercase tracking-widest border border-gray-100 py-3 rounded-xl hover:bg-gray-50" title="Configure branch profile (Details, Hours, Menu)">Config</a>
                          <a href="manager_dashboard.php?branch_id=<?php echo $b['Brnch_ID']; ?>" class="flex-1 text-center text-[10px] font-black uppercase tracking-widest bg-gray-50 py-3 rounded-xl hover:bg-gray-100">Operations</a>
                     </div>
                 </div>
