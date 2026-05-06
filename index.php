@@ -85,12 +85,11 @@ if (isset($_POST['login'])) {
                     <input type="password" name="password" required class="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] focus:ring-4 focus:ring-[#E4002B]/10 outline-none transition-all font-semibold" placeholder="••••••••">
                 </div>
                 <button type="submit" name="login" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-2xl hover:bg-[#c30025] transition-all active:scale-95 shadow-xl shadow-red-100 flex items-center justify-center gap-3">
-                    AUTHENTICATE
+                    LOG IN
                 </button>
             </form>
             
             <div class="mt-8 text-center space-y-2">
-                <p class="text-sm text-gray-400 font-medium italic">Demo: Use <span class="text-gray-900 font-bold">admin@kfc.ph</span> / <span class="text-gray-900 font-bold">password123</span></p>
                 <div class="pt-4 border-t border-gray-100">
                     <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">New Customer? <a href="register.php" class="text-[#E4002B] hover:underline">Register Here</a></p>
                 </div>

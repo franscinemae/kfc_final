@@ -1,0 +1,131 @@
+<?php
+require_once __DIR__ . '/auth.php';
+checkRole(['Service Staff', 'Branch Manager', 'Admin']);
+
+$branch_id = $_SESSION['branch_id'];
+$branch_name = $_SESSION['branch_name'] ?? 'KFC Branch';
+
+// Handle Order Dispatch
+if (isset($_POST['dispatch_order'])) {
+    $order_id = (int)$_POST['order_id'];
+    $rider_id = (int)$_POST['rider_id'];
+    
+    // Update Order
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Ready for Pickup')");
+    
+    // Insert/Update Delivery
+    $chk = executeQuery("SELECT * FROM DELIVERY WHERE Dlvry_Order_ID = $order_id");
+    if($chk->num_rows > 0) {
+        executeQuery("UPDATE DELIVERY SET Dlvry_Staff_ID = $rider_id, Dlvry_Status = 'Waiting for Pickup' WHERE Dlvry_Order_ID = $order_id");
+    } else {
+        executeQuery("INSERT INTO DELIVERY (Dlvry_Order_ID, Dlvry_Staff_ID, Dlvry_Status) VALUES ($order_id, $rider_id, 'Waiting for Pickup')");
+    }
+    
+    header("Location: dispatch_station.php?dispatched=$order_id");
+    exit();
+}
+
+// Fetch orders waiting for pickup
+$dispatch_orders = executeQuery("
+    SELECT o.*, c.Cust_Fname, a.Addr_Street, a.Addr_Brgy
+    FROM `ORDER` o 
+    JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
+    JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
+    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Cooked'
+");
+
+// Get available riders
+$riders_q = executeQuery("SELECT * FROM STAFF WHERE Staff_Brnch_ID = $branch_id AND Staff_Role_ID = 4");
+$riders = [];
+while($r = $riders_q->fetch_assoc()) $riders[] = $r;
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KFC | Dispatch Station</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #F4F4F4; }
+        .kfc-font { font-family: 'Oswald', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <nav class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-10 shadow-sm">
+        <div class="flex items-center gap-6">
+            <div class="w-12 h-12 bg-[#E4002B] rounded-2xl flex items-center justify-center text-2xl">⚡</div>
+            <div>
+                <h1 class="kfc-font text-3xl italic uppercase leading-none tracking-tighter">Dispatch Station</h1>
+                <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest mt-1"><?php echo $branch_name; ?> Operations</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-8">
+            <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-10">
+        <div class="flex items-center justify-between mb-10">
+            <div>
+                <h2 class="kfc-font text-5xl italic uppercase tracking-tighter">Service Handoff</h2>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2 italic">Prepare cooked buckets for rider pickup</p>
+            </div>
+            <div class="bg-white px-8 py-6 rounded-3xl shadow-sm border border-gray-100 text-center">
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Waiting PDI</p>
+                <p class="text-4xl kfc-font text-gray-900 leading-none italic"><?php echo $dispatch_orders->num_rows; ?></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8">
+            <?php while($o = $dispatch_orders->fetch_assoc()): ?>
+            <div class="bg-white p-12 rounded-[3.5rem] shadow-xl border border-gray-100 flex flex-col lg:flex-row justify-between items-center gap-12 hover:shadow-2xl transition-all group overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-2 h-full bg-[#E4002B]"></div>
+                
+                <div class="flex-1 w-full lg:w-auto">
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="bg-zinc-900 text-white px-6 py-2 rounded-2xl kfc-font text-3xl italic">#<?php echo $o['Order_Num']; ?></span>
+                        <span class="px-4 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest italic">● Fresh from Kitchen</span>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Deliver to</p>
+                            <h3 class="kfc-font text-4xl text-gray-900 italic leading-none font-bold"><?php echo $o['Cust_Fname']; ?></h3>
+                        </div>
+                        <p class="text-sm font-bold text-gray-400 uppercase italic flex items-center gap-2">
+                             🏠 <?php echo $o['Addr_Street']; ?>, <?php echo $o['Addr_Brgy']; ?>
+                        </p>
+                    </div>
+                </div>
+                
+                <form method="POST" class="w-full lg:w-auto bg-gray-50 p-10 rounded-[2.5rem] border border-gray-100 flex flex-col md:flex-row gap-6 items-end">
+                    <input type="hidden" name="dispatch_order" value="1">
+                    <input type="hidden" name="order_id" value="<?php echo $o['Order_ID']; ?>">
+                    <div class="w-full md:w-80">
+                        <label class="block text-[10px] font-black text-[#E4002B] uppercase mb-3 tracking-widest ml-3 italic">Available Dispatch Riders</label>
+                        <select name="rider_id" required class="w-full bg-white border border-gray-200 rounded-2xl px-6 py-4 font-black text-sm uppercase appearance-none focus:ring-2 focus:ring-[#E4002B] outline-none">
+                            <option value="">-- Choose Rider --</option>
+                            <?php foreach($riders as $r): ?>
+                                <option value="<?php echo $r['Staff_ID']; ?>"><?php echo $r['Staff_Fname']; ?> (Moto #<?php echo 100 + $r['Staff_ID']; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full md:w-auto bg-[#E4002B] text-white px-12 py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-100">
+                        Assign Rider 🛵
+                    </button>
+                </form>
+            </div>
+            <?php endwhile; ?>
+            
+            <?php if($dispatch_orders->num_rows == 0): ?>
+                <div class="py-40 text-center bg-white rounded-[4rem] border-2 border-dashed border-gray-200 opacity-30">
+                    <span class="text-[120px] block mb-8 grayscale">🍗</span>
+                    <p class="kfc-font text-4xl uppercase italic tracking-tighter">Handoff station clear. Awaiting kitchen signal...</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </main>
+</body>
+</html>
