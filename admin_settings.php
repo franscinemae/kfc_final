@@ -340,6 +340,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             <option>Chicken Meals</option>
                             <option>Burgers & Sandwiches</option>
                             <option>Snacks</option>
+                            <option>Desserts</option>
                             <option>Drinks</option>
                         </select>
                     </div>

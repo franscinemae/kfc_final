@@ -87,9 +87,9 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                     <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>
                         <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Back to Dashboard</a>
                         <span class="text-gray-200">|</span>
-                        <a href="dispatch_station.php" class="text-[10px] font-black uppercase text-zinc-900 hover:text-[#E4002B] tracking-widest flex items-center gap-1">Dispatch Station →</a>
-                        <span class="text-gray-200">|</span>
                     <?php endif; ?>
+                    <a href="dispatch_station.php" class="text-[10px] font-black uppercase text-zinc-900 hover:text-[#E4002B] tracking-widest flex items-center gap-1">Dispatch Station →</a>
+                    <span class="text-gray-200">|</span>
                     <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
                 </div>
             </div>
