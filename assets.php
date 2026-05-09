@@ -27,6 +27,10 @@ $KFC_ASSETS = [
         'Drinks' => [
             'icon' => '🥤',
             'banner' => 'https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=800'
+        ],
+        'Desserts' => [
+            'icon' => '🍦',
+            'banner' => 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=800'
         ]
     ],
     
@@ -55,6 +59,11 @@ $KFC_ASSETS = [
         'Iced Tea' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f0',
         'Coke Zero' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f1',
         'Real Mango Fizz' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f2',
+
+        // Desserts
+        'Chocolate Sundae' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800',
+        'Brownie' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7801',
+        'Egg Tart' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7802',
     ],
 
     'customization_rules' => [

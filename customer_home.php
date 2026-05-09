@@ -65,10 +65,16 @@ $points = $cust_q->fetch_assoc()['Cust_LoyaltyPoints'] ?? 0;
 $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
 $active_categ = $_GET['categ'] ?? 'All';
 
+// Handle URL Encoding issue with ampersand from previous versions
+$active_categ_db = $active_categ;
+if ($active_categ == 'Burgers ') { 
+    $active_categ_db = 'Burgers & Sandwiches';
+}
+
 // Fetch items with images
 $item_sql = "SELECT *, COALESCE(Item_Image, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500') as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
-if ($active_categ != 'All') {
-    $item_sql .= " AND Item_Categ = '$active_categ'";
+if ($active_categ_db != 'All') {
+    $item_sql .= " AND Item_Categ = '" . safeEscape($active_categ_db) . "'";
 }
 $items_result = executeQuery($item_sql);
 
@@ -197,9 +203,9 @@ $tab = $_GET['tab'] ?? 'menu';
                 </header>
 
                 <div class="flex flex-wrap gap-4 mb-10">
-                    <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == 'All' ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>">All</a>
+                    <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo ($active_categ == 'All' || $active_categ == '') ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>">All</a>
                     <?php while($c = $categ_result->fetch_assoc()): ?>
-                        <a href="?tab=menu&categ=<?php echo $c['Item_Categ']; ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $c['Item_Categ'] ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
+                        <a href="?tab=menu&categ=<?php echo urlencode($c['Item_Categ']); ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ_db == $c['Item_Categ'] ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
                     <?php endwhile; ?>
                 </div>
 

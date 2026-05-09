@@ -236,4 +236,9 @@ INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Desc, Item_Image)
 
 -- Drinks
 ('Iced Tea', 'Drinks', 65.00, 'Refreshingly brewed classic iced tea', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f0'),
-('Real Mango Fizz', 'Drinks', 85.00, 'Tropical mango with soda fizz and bits', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f2');
+('Real Mango Fizz', 'Drinks', 85.00, 'Tropical mango with soda fizz and bits', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f2'),
+
+-- Desserts
+('Chocolate Sundae', 'Desserts', 45.00, 'Creamy vanilla soft serve with chocolate syrup', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800'),
+('Brownie', 'Desserts', 35.00, 'Fudgy chocolate brownie square', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7801'),
+('Egg Tart', 'Desserts', 40.00, 'Signature flaky crust with creamy custard', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7802');
