@@ -135,7 +135,7 @@ $db->exec($schema);
 // Seed basic data if empty
 $count = $db->query("SELECT COUNT(*) FROM ROLE")->fetchColumn();
 if ($count == 0) {
-    $db->exec("INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Kitchen Staff'), ('Branch Rider'), ('Staff')");
+    $db->exec("INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Staff'), ('Branch Rider')");
     $db->exec("INSERT INTO BRANCH (Brnch_Name, Brnch_City, Brnch_Status) VALUES ('BGC High Street', 'Taguig', 'Y'), ('Makati Ave', 'Makati', 'Y')");
     $db->exec("INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash) VALUES (1, 1, 'Admin', 'KFC', 'admin@kfc.ph', 'password123'), (1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', 'password123')");
     $db->exec("INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Image) VALUES ('6pc Bucket Meal', 'Chicken', 499, '🍗'), ('Zinger Burger', 'Burgers', 120, '🍔'), ('Famous Bowl', 'Fixins', 85, '🥣')");

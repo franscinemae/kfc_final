@@ -63,6 +63,8 @@ while($r = $riders_q->fetch_assoc()) $riders[] = $r;
             </div>
         </div>
         <div class="flex items-center gap-8">
+            <a href="kitchen_kds.php" class="text-[10px] font-black uppercase text-zinc-900 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Back to Kitchen</a>
+            <span class="text-gray-200">|</span>
             <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
         </div>
     </nav>

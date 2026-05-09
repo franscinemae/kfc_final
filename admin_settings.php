@@ -175,8 +175,7 @@ $tab = $_GET['tab'] ?? 'staff';
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Role</label>
                         <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
                             <option value="2">Branch Manager</option>
-                            <option value="3">Kitchen Staff</option>
-                            <option value="5">Staff</option>
+                            <option value="3">Staff</option>
                             <option value="4">Branch Rider</option>
                         </select>
                     </div>

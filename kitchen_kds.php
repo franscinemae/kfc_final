@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-checkRole(['Kitchen Staff', 'Admin', 'Branch Manager']);
+checkRole(['Staff', 'Admin', 'Branch Manager']);
 
 $branch_id = $_SESSION['branch_id'];
 
@@ -56,6 +56,8 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                 <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Kitchen Display</h1>
                 <div class="flex gap-4 mt-3">
                     <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Back to Dashboard</a>
+                    <span class="text-gray-200">|</span>
+                    <a href="dispatch_station.php" class="text-[10px] font-black uppercase text-zinc-900 hover:text-[#E4002B] tracking-widest flex items-center gap-1">Dispatch Station →</a>
                     <span class="text-gray-200">|</span>
                     <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
                 </div>
