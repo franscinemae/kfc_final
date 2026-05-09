@@ -123,6 +123,8 @@ CREATE TABLE IF NOT EXISTS ORDER_ITEM (
     OItem_Qty SMALLINT NOT NULL,
     OItem_UnitPrice DECIMAL(7,2) NOT NULL,
     OItem_Subtotal DECIMAL(8,2) NOT NULL,
+    OItem_Options JSON,
+    OItem_Instructions VARCHAR(300),
     FOREIGN KEY (OItem_Order_ID) REFERENCES `ORDER`(Order_ID),
     FOREIGN KEY (OItem_Item_ID) REFERENCES MENU_ITEM(Item_ID)
 );
@@ -211,9 +213,27 @@ INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, 
 VALUES (1, 'Home', 'Infinity Tower', 'Fort Bonifacio', 'Taguig', 'Y');
 
 -- Menu Items
-INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Desc, Item_Image)
-VALUES 
-('6pc Bucket Meal', 'Chicken', 499.00, 'Original Recipe Chicken with Fixins', '🍗'),
-('Zinger Burger', 'Burgers', 159.00, 'Spicy crispy chicken fillet', '🍔'),
-('Famous Bowl', 'Fixins', 129.00, 'Mashed potatoes with chicken bites', '🥣'),
-('Large Fries', 'Fixins', 85.00, 'Signature crispy fries', '🍟');
+INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Desc, Item_Image) VALUES 
+-- Buckets
+('6-Pc Bucket', 'Buckets', 675.00, 'Original or Hot & Crispy with rice and drinks', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b4'),
+('8-Pc Bucket', 'Buckets', 850.00, 'Delicious signature chicken for the group', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b5'),
+('10-Pc Bucket', 'Buckets', 1050.00, 'KFCs finest chicken in 10-piece feast', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b6'),
+
+-- Chicken Meals
+('1-Pc Chicken Combo', 'Chicken Meals', 159.00, 'Signature chicken with rice and drink', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c0'),
+('2-Pc Chicken Combo', 'Chicken Meals', 249.00, 'Double the chicken, double the taste', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1'),
+('Chicken Steak Meal', 'Chicken Meals', 145.00, 'Breaded chicken fillet with gravy and rice', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c2'),
+
+-- Burgers
+('Zinger Burger', 'Burgers & Sandwiches', 159.00, 'The world-famous spicy burger', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d0'),
+('Junior Zinger', 'Burgers & Sandwiches', 110.00, 'Mini spicy zinger for shorter cravings', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d1'),
+('Crispy Burger', 'Burgers & Sandwiches', 70.00, 'Budget friendly classic chicken burger', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d2'),
+
+-- Snacks
+('Famous Bowl', 'Snacks', 129.00, 'Mashed potato with chicken shots and corn', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e0'),
+('Shawarma Twister', 'Snacks', 145.00, 'Classic twister with shawarma flavors', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e1'),
+('Bucket of Fries', 'Snacks', 199.00, 'Shared bucket of signature KFC fries', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e2'),
+
+-- Drinks
+('Iced Tea', 'Drinks', 65.00, 'Refreshingly brewed classic iced tea', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f0'),
+('Real Mango Fizz', 'Drinks', 85.00, 'Tropical mango with soda fizz and bits', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f2');

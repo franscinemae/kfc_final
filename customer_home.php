@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/assets.php';
 checkRole(['Customer']);
 
 // Fetch customer details for points
@@ -65,7 +66,7 @@ $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE It
 $active_categ = $_GET['categ'] ?? 'All';
 
 // Fetch items with images
-$item_sql = "SELECT *, COALESCE(Menu_Image, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500') as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
+$item_sql = "SELECT *, COALESCE(Item_Image, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500') as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
 if ($active_categ != 'All') {
     $item_sql .= " AND Item_Categ = '$active_categ'";
 }
@@ -470,15 +471,15 @@ $tab = $_GET['tab'] ?? 'menu';
 
                         <!-- Sides Selection -->
                         <div id="sides-section">
-                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins / Sides</h3>
-                            <div class="space-y-3">
-                                <?php foreach(['Mashed Potato Regular', 'Buttered Corn Regular', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw Regular'] as $side): ?>
+                            <h3 id="sides-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins / Sides</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <?php foreach(['Mashed Potato', 'Buttered Corn', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw'] as $side): ?>
                                 <label class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-gray-100 transition-all group">
                                     <div class="flex items-center gap-3">
                                         <input type="checkbox" name="sides[]" value="<?php echo $side; ?>" class="w-5 h-5 accent-[#E4002B] rounded-lg">
-                                        <span class="text-sm font-bold text-gray-700 italic"><?php echo $side; ?></span>
+                                        <span class="text-[10px] font-bold text-gray-700 italic"><?php echo $side; ?></span>
                                     </div>
-                                    <span class="text-[9px] font-black text-gray-400 group-hover:text-[#E4002B]">FREE</span>
+                                    <span class="text-[8px] font-black text-gray-400 group-hover:text-[#E4002B]">FREE</span>
                                 </label>
                                 <?php endforeach; ?>
                             </div>
@@ -513,6 +514,8 @@ $tab = $_GET['tab'] ?? 'menu';
     </div>
 
     <script>
+        const customizationRules = <?php echo json_encode($KFC_ASSETS['customization_rules']); ?>;
+
         function openPersonalize(item) {
             document.getElementById('p-id').value = item.Item_ID;
             document.getElementById('p-name').innerText = item.Item_Name;
@@ -522,10 +525,26 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('p-image').src = item.Display_Image;
             document.getElementById('p-image-hidden').value = item.Display_Image;
             
-            // Show/Hide sections based on category
-            const isChicken = item.Item_Categ.toLowerCase().includes('chicken') || item.Item_Name.toLowerCase().includes('bucket');
+            const categ = item.Item_Categ.toLowerCase();
+            const name = item.Item_Name.toLowerCase();
+
+            // Recipe logic
+            const isChicken = categ.includes('chicken') || name.includes('bucket') || categ.includes('buckets');
             document.getElementById('recipe-section').style.display = isChicken ? 'block' : 'none';
+
+            // Sides logic
+            const hasSides = name.includes('combo') || name.includes('bucket') || categ.includes('meals');
+            document.getElementById('sides-section').style.display = hasSides ? 'block' : 'none';
+
+            // Drinks logic
+            const hasDrinks = name.includes('combo') || name.includes('bucket') || name.includes('meal');
+            document.getElementById('drinks-section').style.display = hasDrinks ? 'block' : 'none';
             
+            // Adjust "Required" labels
+            const sidesLabel = document.getElementById('sides-label');
+            const sidesCount = name.includes('6-pc') ? 2 : (name.includes('8-pc') ? 3 : (name.includes('10-pc') ? 4 : 1));
+            sidesLabel.innerText = hasSides ? `2. Select Fixins (${sidesCount})` : '2. Select Fixins';
+
             document.getElementById('personalize-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
