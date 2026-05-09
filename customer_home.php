@@ -3,7 +3,6 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/assets.php';
 checkRole(['Customer']);
 
-// Fetch customer details for points
 $cust_id = $_SESSION['user_id'];
 
 // Handle Cart Logic
@@ -57,9 +56,6 @@ if (isset($_POST['select_branch'])) {
     header("Location: customer_home.php");
     exit();
 }
-
-$cust_q = executeQuery("SELECT Cust_LoyaltyPoints FROM CUSTOMER WHERE Cust_ID = $cust_id");
-$points = $cust_q->fetch_assoc()['Cust_LoyaltyPoints'] ?? 0;
 
 // Fetch categories
 $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
@@ -174,14 +170,7 @@ $tab = $_GET['tab'] ?? 'menu';
                                 <button onclick="document.getElementById('branch-modal').classList.remove('hidden')" class="text-[9px] text-[#E4002B] font-bold uppercase hover:underline">Change</button>
                             </div>
                         </div>
-                        <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
-                            <span class="text-amber-500 text-xl">⭐</span>
-                            <div class="leading-none">
-                                <p class="text-[10px] font-black text-gray-400 uppercase">Points</p>
-                                <p class="font-black text-gray-900"><?php echo number_format($points); ?></p>
-                            </div>
-                        </div>
-                        <?php 
+<?php 
                         $cart_count = 0;
                         if (isset($_SESSION['cart'])) {
                             foreach($_SESSION['cart'] as $i) $cart_count += $i['qty'];

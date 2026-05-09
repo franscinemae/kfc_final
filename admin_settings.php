@@ -592,7 +592,7 @@ $tab = $_GET['tab'] ?? 'staff';
         <?php elseif($tab == 'customers'): ?>
             <header class="mb-16">
                 <h1 class="kfc-font text-6xl text-zinc-900 uppercase italic tracking-tighter leading-none mb-4">Customer Intelligence</h1>
-                <p class="text-[12px] text-gray-400 font-extrabold uppercase tracking-[0.4em]">Active Member Profiles • Loyalty Data</p>
+                <p class="text-[12px] text-gray-400 font-extrabold uppercase tracking-[0.4em]">Active Member Profiles</p>
             </header>
 
             <div class="bg-white rounded-[4rem] border border-gray-100 shadow-2xl overflow-hidden">
@@ -608,7 +608,6 @@ $tab = $_GET['tab'] ?? 'staff';
                             <tr class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">
                                 <th class="px-10 py-10">Member Name</th>
                                 <th class="px-10 py-10">Contact Intel</th>
-                                <th class="px-10 py-10 text-center">Loyalty Points</th>
                                 <th class="px-10 py-10 text-right">Join Date</th>
                             </tr>
                         </thead>
@@ -632,11 +631,6 @@ $tab = $_GET['tab'] ?? 'staff';
                                 <td class="px-10 py-10">
                                      <p class="text-sm font-bold text-zinc-600"><?php echo $c['Cust_Email']; ?></p>
                                      <p class="text-[10px] font-black text-gray-400 uppercase italic"><?php echo $c['Cust_Phone']; ?></p>
-                                </td>
-                                <td class="px-10 py-10 text-center">
-                                     <span class="inline-block px-5 py-2 bg-amber-50 text-amber-600 rounded-2xl text-xl font-black kfc-font italic border border-amber-100">
-                                          ⭐ <?php echo number_format($c['Cust_Points']); ?>
-                                     </span>
                                 </td>
                                 <td class="px-10 py-10 text-right">
                                      <p class="text-sm font-black text-zinc-900 uppercase italic tracking-tighter"><?php echo date('M d, Y', strtotime($c['Cust_RegisDate'])); ?></p>
