@@ -83,6 +83,13 @@ if (isset($_POST['login'])) {
         </div>
         
         <div class="p-10">
+            <?php if(isset($_GET['registered'])): ?>
+                <div class="bg-green-50 text-green-600 p-4 rounded-xl text-sm font-bold mb-6 border border-green-100 flex items-center gap-3">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    Account created successfully! Please log in.
+                </div>
+            <?php endif; ?>
+
             <?php if(isset($error)): ?>
                 <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-bold mb-6 border border-red-100">
                     <?php echo $error; ?>

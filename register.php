@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
-session_start();
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (isset($_POST['register'])) {
     $fname = safeEscape($_POST['fname']);
@@ -39,8 +42,11 @@ if (isset($_POST['register'])) {
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-[#F4F4F4] flex items-center justify-center min-h-screen p-6">
-    <div class="bg-white w-full max-w-md rounded-[3rem] p-10 shadow-2xl relative overflow-hidden">
+<body class="bg-zinc-100 flex items-center justify-center min-h-screen p-6 selection:bg-red-100">
+    <!-- Red Accent Background -->
+    <div class="fixed inset-0 pointer-events-none opacity-[0.03]" style="background-image: radial-gradient(#E4002B 2px, transparent 2px); background-size: 32px 32px;"></div>
+    
+    <div class="bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] relative overflow-hidden z-10 border border-white">
         <div class="absolute top-0 left-0 w-full h-2 bg-[#E4002B]"></div>
         
         <div class="text-center mb-10">
