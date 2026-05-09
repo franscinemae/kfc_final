@@ -11,21 +11,34 @@ if (isset($_POST['add_to_cart'])) {
     $item_name = $_POST['item_name'];
     $item_price = (float)$_POST['item_price'];
     $item_image = $_POST['item_image'];
+    $instructions = safeEscape($_POST['instructions'] ?? '');
+    
+    // Customization JSON
+    $options = [
+        'recipe' => $_POST['recipe'] ?? 'Standard',
+        'sides' => $_POST['sides'] ?? [],
+        'drinks' => $_POST['drinks'] ?? [],
+        'instructions' => $instructions
+    ];
     
     if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
     
-    if (isset($_SESSION['cart'][$item_id])) {
-        $_SESSION['cart'][$item_id]['qty']++;
+    // Create a unique key for this specific configuration
+    $config_key = md5($item_id . serialize($options));
+    
+    if (isset($_SESSION['cart'][$config_key])) {
+        $_SESSION['cart'][$config_key]['qty']++;
     } else {
-        $_SESSION['cart'][$item_id] = [
+        $_SESSION['cart'][$config_key] = [
+            'item_id' => $item_id,
             'name' => $item_name,
             'price' => $item_price,
             'image' => $item_image,
-            'qty' => 1
+            'qty' => 1,
+            'options' => $options
         ];
     }
-    // Stay on current tab and categ
-    header("Location: customer_home.php?tab=" . ($_GET['tab'] ?? 'menu') . "&categ=" . ($_GET['categ'] ?? 'All') . "&added=1");
+    header("Location: customer_home.php?tab=" . ($_GET['tab'] ?? 'menu') . "&added=1");
     exit();
 }
 
@@ -51,8 +64,8 @@ $points = $cust_q->fetch_assoc()['Cust_LoyaltyPoints'] ?? 0;
 $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
 $active_categ = $_GET['categ'] ?? 'All';
 
-// Fetch items with filtering
-$item_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
+// Fetch items with images
+$item_sql = "SELECT *, COALESCE(Menu_Image, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500') as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
 if ($active_categ != 'All') {
     $item_sql .= " AND Item_Categ = '$active_categ'";
 }
@@ -191,27 +204,22 @@ $tab = $_GET['tab'] ?? 'menu';
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     <?php while($item = $items_result->fetch_assoc()): ?>
-                    <div class="bg-white rounded-[2rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-col">
-                        <div class="aspect-square bg-gray-50 p-6 flex items-center justify-center">
-                            <span class="text-6xl group-hover:scale-110 transition-transform"><?php echo $item['Item_Image'] ?: '🍗'; ?></span>
+                    <div class="bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all group flex flex-col relative">
+                        <div class="aspect-[4/3] relative overflow-hidden bg-zinc-100">
+                             <img src="<?php echo $item['Display_Image']; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                             <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                         </div>
-                        <div class="p-8 flex-1 flex flex-col">
-                            <h3 class="kfc-font text-2xl text-gray-900 leading-tight mb-2"><?php echo $item['Item_Name']; ?></h3>
-                            <p class="text-gray-400 text-xs font-medium mb-6 flex-1"><?php echo $item['Item_Desc']; ?></p>
-                            <div class="flex items-center justify-between">
-                                <span class="text-2xl font-black text-[#E4002B]">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
-                                <form method="POST">
-                                    <input type="hidden" name="add_to_cart" value="1">
-                                    <input type="hidden" name="item_id" value="<?php echo $item['Item_ID']; ?>">
-                                    <input type="hidden" name="item_name" value="<?php echo $item['Item_Name']; ?>">
-                                    <input type="hidden" name="item_price" value="<?php echo $item['Item_Price']; ?>">
-                                    <input type="hidden" name="item_image" value="<?php echo $item['Item_Image']; ?>">
-                                    <button type="submit" class="bg-[#E4002B] text-white px-4 py-2 rounded-xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center gap-2">
-                                        <span class="text-xs font-black uppercase">Add to Cart</span>
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                                    </button>
-                                </form>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="kfc-font text-2xl text-gray-900 leading-tight uppercase italic"><?php echo $item['Item_Name']; ?></h3>
+                                <span class="text-xl font-black text-[#E4002B]">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
                             </div>
+                            <p class="text-gray-400 text-[10px] font-medium leading-relaxed mb-6 flex-1"><?php echo $item['Item_Desc']; ?></p>
+                            
+                            <button onclick='openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-2xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center justify-center gap-3">
+                                <span class="text-[10px] font-black uppercase tracking-widest italic">Personalize Bucket</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                            </button>
                         </div>
                     </div>
                     <?php endwhile; ?>
@@ -419,5 +427,111 @@ $tab = $_GET['tab'] ?? 'menu';
             </div>
         </div>
     </div>
-</body>
-</html>
+    <!-- Personalization Modal -->
+    <div id="personalize-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[2000] flex items-center justify-center p-6">
+        <div class="bg-white rounded-[3rem] w-full max-w-4xl overflow-hidden shadow-2xl relative flex flex-col md:flex-row h-[90vh] md:h-auto max-h-[90vh]">
+            <button onclick="closePersonalize()" class="absolute top-6 right-6 z-50 bg-white/80 backdrop-blur rounded-full p-2 hover:bg-white transition-all">
+                <svg class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            
+            <div class="w-full md:w-1/2 bg-zinc-100 flex items-center justify-center p-12">
+                <img id="p-image" src="" class="w-full h-full object-contain drop-shadow-2xl">
+            </div>
+            
+            <div class="flex-1 p-10 overflow-y-auto">
+                <form method="POST" id="p-form">
+                    <input type="hidden" name="add_to_cart" value="1">
+                    <input type="hidden" name="item_id" id="p-id">
+                    <input type="hidden" name="item_name" id="p-name-hidden">
+                    <input type="hidden" name="item_price" id="p-price-hidden">
+                    <input type="hidden" name="item_image" id="p-image-hidden">
+                    
+                    <h2 class="kfc-font text-5xl italic uppercase mb-2 tracking-tighter" id="p-name">Product Name</h2>
+                    <p class="text-[#E4002B] text-2xl font-black mb-8 italic" id="p-price">₱0.00</p>
+                    
+                    <div class="space-y-10">
+                        <!-- Recipe Selection -->
+                        <div id="recipe-section">
+                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 flex justify-between">
+                                <span>1. Select Recipe</span>
+                                <span class="text-[#E4002B]">Required</span>
+                            </h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="cursor-pointer group">
+                                    <input type="radio" name="recipe" value="Original Recipe" checked class="peer sr-only">
+                                    <div class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl text-center peer-checked:border-[#E4002B] peer-checked:bg-red-50/50 group-hover:bg-gray-100 transition-all italic font-bold">Original Recipe</div>
+                                </label>
+                                <label class="cursor-pointer group">
+                                    <input type="radio" name="recipe" value="Hot & Crispy" class="peer sr-only">
+                                    <div class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl text-center peer-checked:border-[#E4002B] peer-checked:bg-red-50/50 group-hover:bg-gray-100 transition-all italic font-bold">Hot & Crispy</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Sides Selection -->
+                        <div id="sides-section">
+                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins / Sides</h3>
+                            <div class="space-y-3">
+                                <?php foreach(['Mashed Potato Regular', 'Buttered Corn Regular', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw Regular'] as $side): ?>
+                                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-gray-100 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" name="sides[]" value="<?php echo $side; ?>" class="w-5 h-5 accent-[#E4002B] rounded-lg">
+                                        <span class="text-sm font-bold text-gray-700 italic"><?php echo $side; ?></span>
+                                    </div>
+                                    <span class="text-[9px] font-black text-gray-400 group-hover:text-[#E4002B]">FREE</span>
+                                </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+
+                        <!-- Drinks Selection -->
+                        <div id="drinks-section">
+                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">3. Select Drinks</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <?php foreach(['Regular Coke', 'Regular Sprite', 'Bottled Water', 'Pineapple Juice'] as $drink): ?>
+                                <label class="cursor-pointer group">
+                                    <input type="radio" name="drinks[]" value="<?php echo $drink; ?>" class="peer sr-only">
+                                    <div class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl text-center peer-checked:border-[#E4002B] peer-checked:bg-red-50/50 group-hover:bg-gray-100 transition-all italic font-bold text-xs"><?php echo $drink; ?></div>
+                                </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div>
+                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Special Instructions</h3>
+                            <textarea name="instructions" rows="3" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm outline-none focus:ring-2 focus:ring-[#E4002B]" placeholder="e.g., No plastic cutlery, separate gravy..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 sticky bottom-0 bg-white pt-6 border-t border-gray-100">
+                         <button type="submit" class="w-full bg-[#E4002B] text-white py-6 rounded-[2.5rem] kfc-font text-3xl italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Bucket</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openPersonalize(item) {
+            document.getElementById('p-id').value = item.Item_ID;
+            document.getElementById('p-name').innerText = item.Item_Name;
+            document.getElementById('p-name-hidden').value = item.Item_Name;
+            document.getElementById('p-price').innerText = '₱' + parseFloat(item.Item_Price).toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('p-price-hidden').value = item.Item_Price;
+            document.getElementById('p-image').src = item.Display_Image;
+            document.getElementById('p-image-hidden').value = item.Display_Image;
+            
+            // Show/Hide sections based on category
+            const isChicken = item.Item_Categ.toLowerCase().includes('chicken') || item.Item_Name.toLowerCase().includes('bucket');
+            document.getElementById('recipe-section').style.display = isChicken ? 'block' : 'none';
+            
+            document.getElementById('personalize-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closePersonalize() {
+            document.getElementById('personalize-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>

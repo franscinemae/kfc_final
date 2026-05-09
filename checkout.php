@@ -24,6 +24,31 @@ $br_status_q = executeQuery("SELECT Brnch_Weather_Void FROM BRANCH WHERE Brnch_I
 $br_status = $br_status_q->fetch_assoc();
 $is_weather_void = $br_status['Brnch_Weather_Void'] ?? 0;
 
+// Handle Cart Management (Quantity & Delete)
+if (isset($_GET['update_qty'])) {
+    $item_key = $_GET['item_key'];
+    $action = $_GET['action'];
+    if (isset($_SESSION['cart'][$item_key])) {
+        if ($action == 'add') {
+            $_SESSION['cart'][$item_key]['qty']++;
+        } elseif ($action == 'minus') {
+            $_SESSION['cart'][$item_key]['qty']--;
+            if ($_SESSION['cart'][$item_key]['qty'] <= 0) {
+                unset($_SESSION['cart'][$item_key]);
+            }
+        }
+    }
+    header("Location: checkout.php");
+    exit();
+}
+
+if (isset($_GET['remove_item'])) {
+    $item_key = $_GET['item_key'];
+    unset($_SESSION['cart'][$item_key]);
+    header("Location: checkout.php");
+    exit();
+}
+
 // Calculate Subtotal from Cart
 $subtotal = 0;
 foreach ($_SESSION['cart'] as $item) {
@@ -69,14 +94,19 @@ if (isset($_POST['place_order'])) {
         executeQuery($sql_order);
         $order_id = $conn->insert_id;
         
-        // Insert All Order Items from Cart
-        foreach ($_SESSION['cart'] as $mid => $item) {
-            $item_id = (int)$mid;
+        // Insert All Order Items from Cart with Options
+        foreach ($_SESSION['cart'] as $ckey => $item) {
+            $item_id = (int)$item['item_id'];
             $qty = (int)$item['qty'];
             $price = (float)$item['price'];
             $item_sub = $price * $qty;
-            $sql_item = "INSERT INTO ORDER_ITEM (OItem_Order_ID, OItem_Item_ID, OItem_Qty, OItem_UnitPrice, OItem_Subtotal) 
-                         VALUES ($order_id, $item_id, $qty, $price, $item_sub)";
+            
+            // Serialize options and instructions
+            $opts = safeEscape(json_encode($item['options'] ?? []));
+            $instr = safeEscape($item['options']['instructions'] ?? '');
+            
+            $sql_item = "INSERT INTO ORDER_ITEM (OItem_Order_ID, OItem_Item_ID, OItem_Qty, OItem_UnitPrice, OItem_Subtotal, OItem_Options, OItem_Instructions) 
+                         VALUES ($order_id, $item_id, $qty, $price, $item_sub, '$opts', '$instr')";
             executeQuery($sql_item);
         }
         
@@ -123,20 +153,53 @@ if (isset($_POST['place_order'])) {
                 <section>
                     <h3 class="text-gray-400 mb-6 border-b border-gray-200 pb-2">1. Your Selection</h3>
                     <div class="space-y-4">
-                        <?php foreach($_SESSION['cart'] as $id => $item): ?>
-                        <div class="bg-white p-6 rounded-3xl flex items-center justify-between shadow-sm border border-gray-50">
-                            <div class="flex items-center gap-6">
-                                <span class="text-4xl bg-gray-50 w-16 h-16 flex items-center justify-center rounded-2xl"><?php echo $item['image'] ?: '🍗'; ?></span>
-                                <div>
-                                    <h4 class="text-gray-900 text-sm font-black"><?php echo $item['name']; ?></h4>
-                                    <p class="text-gray-400 text-[10px] mt-1 normal-case font-medium">Quantity: <?php echo $item['qty']; ?></p>
+                        <?php foreach($_SESSION['cart'] as $key => $item): ?>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-50">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-6">
+                                    <div class="w-20 h-20 bg-zinc-50 rounded-2xl overflow-hidden">
+                                        <img src="<?php echo $item['image']; ?>" class="w-full h-full object-cover">
+                                    </div>
+                                    <div>
+                                        <h4 class="text-gray-900 text-lg font-black italic uppercase leading-none mb-2"><?php echo $item['name']; ?></h4>
+                                        <div class="space-y-1">
+                                            <?php if($item['options']['recipe'] != 'Standard'): ?>
+                                                <p class="text-[9px] font-bold text-[#E4002B] uppercase tracking-widest italic leading-none">Recipe: <?php echo $item['options']['recipe']; ?></p>
+                                            <?php endif; ?>
+                                            
+                                            <?php if(!empty($item['options']['sides'])): ?>
+                                                <p class="text-[8px] text-gray-400 font-bold uppercase tracking-widest leading-none">Sides: <?php echo implode(', ', $item['options']['sides']); ?></p>
+                                            <?php endif; ?>
+
+                                            <?php if(!empty($item['options']['drinks'])): ?>
+                                                <p class="text-[8px] text-gray-400 font-bold uppercase tracking-widest leading-none">Drinks: <?php echo implode(', ', $item['options']['drinks']); ?></p>
+                                            <?php endif; ?>
+
+                                            <?php if(!empty($item['options']['instructions'])): ?>
+                                                <p class="text-[8px] text-amber-600 font-bold uppercase tracking-widest leading-none italic">Note: <?php echo $item['options']['instructions']; ?></p>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xl font-black text-gray-900 leading-none mb-1">₱<?php echo number_format($item['price'] * $item['qty'], 2); ?></p>
+                                    <p class="text-[10px] text-gray-400 font-bold">₱<?php echo number_format($item['price'], 2); ?> each</p>
                                 </div>
                             </div>
-                            <span class="text-gray-900 text-sm font-black">₱<?php echo number_format($item['price'] * $item['qty'], 2); ?></span>
+
+                            <div class="flex items-center justify-between pt-6 border-t border-gray-100">
+                                <div class="flex items-center bg-zinc-100 rounded-xl p-1 gap-4">
+                                     <a href="?update_qty=1&item_key=<?php echo $key; ?>&action=minus" class="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm hover:scale-105 active:scale-95 transition-all text-gray-400">−</a>
+                                     <span class="text-sm font-black w-4 text-center"><?php echo $item['qty']; ?></span>
+                                     <a href="?update_qty=1&item_key=<?php echo $key; ?>&action=add" class="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm hover:scale-105 active:scale-95 transition-all text-[#E4002B]">+</a>
+                                </div>
+                                
+                                <a href="?remove_item=1&item_key=<?php echo $key; ?>" onclick="return confirm('Remove this from your bucket?')" class="text-[9px] font-black text-gray-400 hover:text-red-500 uppercase tracking-widest transition-all">Remove Item</a>
+                            </div>
                         </div>
                         <?php endforeach; ?>
                         <div class="flex justify-end p-4">
-                             <a href="customer_home.php?clear_cart=1" class="text-red-500 hover:underline">Clear Entire Cart</a>
+                             <a href="customer_home.php?clear_cart=1" onclick="return confirm('Empty your entire cart?')" class="text-red-500 hover:underline text-[10px] font-bold uppercase tracking-widest">Clear Entire Bucket</a>
                         </div>
                     </div>
                 </section>

@@ -40,6 +40,35 @@ $riders_q = executeQuery("SELECT * FROM STAFF WHERE Staff_Brnch_ID = $branch_id 
 $riders = [];
 while($r = $riders_q->fetch_assoc()) $riders[] = $r;
 
+function formatDispatchItems($order_id) {
+    global $conn;
+    $items = executeQuery("SELECT oi.*, m.Item_Name FROM ORDER_ITEM oi JOIN MENU_ITEM m ON oi.OItem_Item_ID = m.Item_ID WHERE oi.OItem_Order_ID = $order_id");
+    $html = "";
+    while($i = $items->fetch_assoc()) {
+        $html .= "<div class='mb-4 last:mb-0'>";
+        $html .= "<p class='font-black text-xs text-gray-900 uppercase italic'>" . $i['OItem_Qty'] . "x " . $i['Item_Name'] . "</p>";
+        
+        $opts = json_decode($i['OItem_Options'], true);
+        if($opts) {
+             $html .= "<div class='space-y-0.5 mt-0.5'>";
+             if(isset($opts['recipe']) && $opts['recipe'] != 'Standard') {
+                 $html .= "<p class='text-[#E4002B] text-[8px] font-black uppercase tracking-widest italic'>Recipe: " . $opts['recipe'] . "</p>";
+             }
+             if(!empty($opts['sides'])) {
+                 $html .= "<p class='text-gray-400 text-[8px] font-bold uppercase tracking-widest'>Sides: " . implode(', ', $opts['sides']) . "</p>";
+             }
+             if(!empty($opts['drinks'])) {
+                 $html .= "<p class='text-gray-400 text-[8px] font-bold uppercase tracking-widest'>Drinks: " . implode(', ', $opts['drinks']) . "</p>";
+             }
+             $html .= "</div>";
+        }
+        if(!empty($i['OItem_Instructions'])) {
+            $html .= "<p class='bg-amber-50 text-amber-600 p-2 rounded-lg text-[8px] font-black uppercase mt-2 border border-amber-100 italic leading-tight'>Rider Note: " . $i['OItem_Instructions'] . "</p>";
+        }
+        $html .= "</div>";
+    }
+    return $html;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -103,6 +132,9 @@ while($r = $riders_q->fetch_assoc()) $riders[] = $r;
                         <p class="text-sm font-bold text-gray-400 uppercase italic flex items-center gap-2">
                              🏠 <?php echo $o['Addr_Street']; ?>, <?php echo $o['Addr_Brgy']; ?>
                         </p>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-gray-50">
+                        <?php echo formatDispatchItems($o['Order_ID']); ?>
                     </div>
                 </div>
                 

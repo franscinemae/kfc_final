@@ -22,14 +22,43 @@ if (isset($_GET['cooked'])) {
 }
 
 $kds_orders = executeQuery("
-    SELECT o.*, GROUP_CONCAT(CONCAT(oi.OItem_Qty, 'x ', m.Item_Name) SEPARATOR '<br>') as items
+    SELECT o.*
     FROM `ORDER` o 
-    JOIN ORDER_ITEM oi ON o.Order_ID = oi.OItem_Order_ID
-    JOIN MENU_ITEM m ON oi.OItem_Item_ID = m.Item_ID
     WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status IN ('Received', 'Preparing') 
-    GROUP BY o.Order_ID
     ORDER BY o.Order_DateTime ASC
 ");
+
+function formatKitchenItems($order_id) {
+    global $conn;
+    $items = executeQuery("SELECT oi.*, m.Item_Name FROM ORDER_ITEM oi JOIN MENU_ITEM m ON oi.OItem_Item_ID = m.Item_ID WHERE oi.OItem_Order_ID = $order_id");
+    $html = "";
+    while($i = $items->fetch_assoc()) {
+        $html .= "<div class='mb-6 last:mb-0'>";
+        $html .= "<div>";
+        $html .= "<span class='kfc-font text-2xl italic uppercase tracking-tighter text-gray-900'>" . $i['OItem_Qty'] . "x " . $i['Item_Name'] . "</span>";
+        $html .= "</div>";
+        
+        $opts = json_decode($i['OItem_Options'], true);
+        if($opts) {
+             $html .= "<div class='space-y-0.5 mt-1'>";
+             if(isset($opts['recipe']) && $opts['recipe'] != 'Standard') {
+                 $html .= "<p class='text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic'>Recipe: " . $opts['recipe'] . "</p>";
+             }
+             if(!empty($opts['sides'])) {
+                 $html .= "<p class='text-gray-400 text-[9px] font-bold uppercase tracking-widest leading-none'>Sides: " . implode(', ', $opts['sides']) . "</p>";
+             }
+             if(!empty($opts['drinks'])) {
+                 $html .= "<p class='text-gray-400 text-[9px] font-bold uppercase tracking-widest leading-none'>Drinks: " . implode(', ', $opts['drinks']) . "</p>";
+             }
+             $html .= "</div>";
+        }
+        if(!empty($i['OItem_Instructions'])) {
+            $html .= "<p class='bg-amber-50 text-amber-600 p-3 rounded-2xl text-[9px] font-black uppercase mt-3 border border-amber-100 italic leading-tight'>Note: " . $i['OItem_Instructions'] . "</p>";
+        }
+        $html .= "</div>";
+    }
+    return $html;
+}
 
 $pending_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Received'")->fetch_assoc()['c'] ?? 0;
 $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Preparing'")->fetch_assoc()['c'] ?? 0;
@@ -92,10 +121,8 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                 </div>
             </div>
 
-            <div class="flex-1 space-y-4 mb-10">
-                <div class="font-bold text-gray-900 leading-relaxed text-lg italic">
-                    <?php echo $order['items']; ?>
-                </div>
+            <div class="flex-1 space-y-4 mb-10 overflow-y-auto max-h-[300px]">
+                <?php echo formatKitchenItems($order['Order_ID']); ?>
             </div>
 
             <div class="pt-6 border-t border-gray-50">
