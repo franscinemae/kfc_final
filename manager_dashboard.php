@@ -56,6 +56,15 @@ if (isset($_POST['onboard_staff'])) {
     $current_branch_id = $_SESSION['branch_id'];
     $status = ($_SESSION['role'] === 'Admin') ? 'Active' : 'Pending Approval';
     
+    // Unique Check
+    $check_email = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email'");
+    $check_phone = executeQuery("SELECT * FROM STAFF WHERE Staff_Phone = '$phone'");
+
+    if (($check_email && $check_email->num_rows > 0) || ($check_phone && $check_phone->num_rows > 0)) {
+        header("Location: manager_dashboard.php?tab=staff&error=exists");
+        exit();
+    }
+    
     $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
             VALUES ($current_branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date', '$status')";
     executeQuery($sql);

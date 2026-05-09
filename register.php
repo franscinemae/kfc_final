@@ -11,9 +11,13 @@ if (isset($_POST['register'])) {
     $date = date('Y-m-d');
 
     // Basic check if user exists
-    $check = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
-    if ($check && $check->num_rows > 0) {
+    $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
+    $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
+
+    if ($check_email && $check_email->num_rows > 0) {
         $error = "Email already registered.";
+    } elseif ($check_phone && $check_phone->num_rows > 0) {
+        $error = "Phone number already registered.";
     } else {
         $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
                 VALUES ('$fname', '$lname', '$email', '$phone', '$password', '$date')";

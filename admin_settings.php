@@ -35,6 +35,15 @@ if (isset($_POST['onboard_personnel'])) {
     $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');
     
+    // Unique Check
+    $check_email = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email'");
+    $check_phone = executeQuery("SELECT * FROM STAFF WHERE Staff_Phone = '$phone'");
+
+    if (($check_email && $check_email->num_rows > 0) || ($check_phone && $check_phone->num_rows > 0)) {
+        header("Location: admin_settings.php?tab=staff&error=exists");
+        exit();
+    }
+    
     $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) 
             VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
     executeQuery($sql);
