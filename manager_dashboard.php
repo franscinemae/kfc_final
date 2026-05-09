@@ -151,12 +151,12 @@ $tab = $_GET['tab'] ?? 'dashboard';
         <nav class="flex-1 mt-8">
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Store Operations</div>
             <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Real-time Dashboard</a>
-            <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🚲 Dispatch Station</a>
+            <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📦 Order Handoff</a>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=feedback" class="flex items-center px-6 py-4 <?php echo $tab == 'feedback' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">⭐ Feedbacks</a>
             
             <div class="px-6 py-4 border-t border-gray-50 mt-4">
-                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4">Quick Links</p>
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4">Operational Views</p>
                 <div class="grid grid-cols-1 gap-2">
                     <a href="kitchen_kds.php" class="text-[9px] font-bold text-gray-500 hover:text-[#E4002B] flex items-center gap-2">🔥 KITCHEN DISPLAY</a>
                     <a href="rider_tracker.php" class="text-[9px] font-bold text-gray-500 hover:text-[#E4002B] flex items-center gap-2">🛵 RIDER TRACKER</a>

@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS CUSTOMER (
     Cust_Fname VARCHAR(35) NOT NULL,
     Cust_Lname VARCHAR(35) NOT NULL,
     Cust_Email VARCHAR(100) UNIQUE NOT NULL,
-    Cust_Phone CHAR(11) UNIQUE NOT NULL,
+    Cust_Phone VARCHAR(20) UNIQUE NOT NULL,
     Cust_PassHash VARCHAR(255) NOT NULL,
     Cust_RegisDate DATE NOT NULL,
     Cust_AccStatus VARCHAR(20) NOT NULL DEFAULT 'Active',
@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS STAFF (
     Staff_PassHash VARCHAR(255) NOT NULL,
     Staff_RegisDate DATE NOT NULL,
     Staff_AccStatus VARCHAR(20) NOT NULL DEFAULT 'Active',
+    Staff_Status VARCHAR(20) NOT NULL DEFAULT 'Active',
     FOREIGN KEY (Staff_Brnch_ID) REFERENCES BRANCH(Brnch_ID),
     FOREIGN KEY (Staff_Role_ID) REFERENCES ROLE(Role_ID)
 );

@@ -7,47 +7,57 @@ if (isset($_POST['login'])) {
 
     // For Demo: we check against the STAFF or CUSTOMER table
     // First check Staff with Role join
-    $staff_sql = "
-        SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id, b.Brnch_Name as branch_name, s.Staff_Status as status
-        FROM STAFF s 
-        JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID 
-        LEFT JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID
-        WHERE s.Staff_Email = '$email'
-    ";
-    $result = executeQuery($staff_sql);
-    $row = $result ? $result->fetch_assoc() : null;
+    try {
+        $staff_sql = "
+            SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id, b.Brnch_Name as branch_name, s.Staff_Status as status
+            FROM STAFF s 
+            JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID 
+            LEFT JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID
+            WHERE s.Staff_Email = '$email'
+        ";
+        $result = executeQuery($staff_sql);
+        $row = $result ? $result->fetch_assoc() : null;
 
-    if ($row && isset($row['pass'])) {
-        if ($password === $row['pass']) {
-            if ($row['status'] === 'Pending Approval') {
-                $error = "Account pending Admin approval.";
-            } else {
-                $_SESSION['user_id'] = $row['id'];
-                $_SESSION['role'] = $row['role'];
-                $_SESSION['name'] = $row['name'];
-                $_SESSION['branch_id'] = $row['branch_id'];
-                $_SESSION['branch_name'] = $row['branch_name'];
-                header("Location: dashboard_router.php");
-                exit();
+        if ($row && isset($row['pass'])) {
+            if ($password === $row['pass']) {
+                if (($row['status'] ?? 'Active') === 'Pending Approval') {
+                    $error = "Account pending Admin approval.";
+                } else {
+                    $_SESSION['user_id'] = $row['id'];
+                    $_SESSION['role'] = $row['role'];
+                    $_SESSION['name'] = $row['name'];
+                    $_SESSION['branch_id'] = $row['branch_id'];
+                    $_SESSION['branch_name'] = $row['branch_name'];
+                    header("Location: dashboard_router.php");
+                    exit();
+                }
             }
         }
+    } catch (Exception $e) {
+        // Log the error or handle it silently to allow customer login check
+        error_log("Staff login query failed: " . $e->getMessage());
     }
 
     // Then check Customers
-    $cust_sql = "SELECT Cust_ID as id, Cust_PassHash as pass, 'Customer' as role, Cust_Fname as name FROM CUSTOMER WHERE Cust_Email = '$email'";
-    $result = executeQuery($cust_sql);
-    $row = $result ? $result->fetch_assoc() : null;
+    try {
+        $cust_sql = "SELECT Cust_ID as id, Cust_PassHash as pass, 'Customer' as role, Cust_Fname as name FROM CUSTOMER WHERE Cust_Email = '$email'";
+        $result = executeQuery($cust_sql);
+        $row = $result ? $result->fetch_assoc() : null;
 
-    if ($row && isset($row['pass'])) {
-        if ($password === $row['pass']) {
-            $_SESSION['user_id'] = $row['id'];
-            $_SESSION['role'] = 'Customer';
-            $_SESSION['name'] = $row['name'];
-            header("Location: customer_home.php");
-            exit();
+        if ($row && isset($row['pass'])) {
+            if ($password === $row['pass']) {
+                $_SESSION['user_id'] = $row['id'];
+                $_SESSION['role'] = 'Customer';
+                $_SESSION['name'] = $row['name'];
+                header("Location: customer_home.php");
+                exit();
+            }
         }
+    } catch (Exception $e) {
+        error_log("Customer login query failed: " . $e->getMessage());
     }
-    $error = "Invalid credentials";
+    
+    if (!isset($error)) $error = "Invalid credentials";
 }
 ?>
 <!DOCTYPE html>
