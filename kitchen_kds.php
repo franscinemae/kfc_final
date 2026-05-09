@@ -85,12 +85,20 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                 <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Kitchen Display</h1>
                 <div class="flex gap-4 mt-3">
                     <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>
-                        <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Back to Dashboard</a>
+                        <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1 transition-all">← Dashboard</a>
                         <span class="text-gray-200">|</span>
                     <?php endif; ?>
-                    <a href="dispatch_station.php" class="text-[10px] font-black uppercase text-zinc-900 hover:text-[#E4002B] tracking-widest flex items-center gap-1">Dispatch Station →</a>
-                    <span class="text-gray-200">|</span>
-                    <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
+                    <a href="dispatch_station.php" class="bg-zinc-900 text-white px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all flex items-center gap-2 shadow-lg shadow-zinc-200">
+                        <span>Dispatch Station</span>
+                        <span class="opacity-50">→</span>
+                    </a>
+                    <span class="text-gray-200 ml-2">|</span>
+                    <div class="flex flex-col ml-2 leading-none">
+                        <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest"><?php echo $_SESSION['role']; ?></span>
+                        <span class="text-[11px] font-bold text-gray-900"><?php echo $_SESSION['name']; ?></span>
+                    </div>
+                    <span class="text-gray-200 ml-2">|</span>
+                    <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest ml-2">Logout</a>
                 </div>
             </div>
         </div>

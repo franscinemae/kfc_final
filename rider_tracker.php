@@ -73,6 +73,10 @@ $active_q = executeQuery("
                 <div class="w-16 h-16 bg-[#E4002B] rounded-[2rem] flex items-center justify-center text-3xl shadow-xl shadow-red-100">🛵</div>
                 <div>
                     <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Moto Dispatch</h1>
+                    <div class="flex flex-col mt-2 leading-none">
+                        <span class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] mb-1 italic"><?php echo $_SESSION['role']; ?></span>
+                        <span class="text-sm font-bold text-gray-900"><?php echo $_SESSION['name']; ?></span>
+                    </div>
                     <div class="flex gap-4 mt-3">
                          <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>
                             <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Control Panel</a>

@@ -118,6 +118,11 @@ function formatDispatchItems($order_id) {
             </div>
         </div>
         <div class="flex items-center gap-8">
+            <div class="flex flex-col text-right leading-none">
+                <span class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] mb-1 italic"><?php echo $_SESSION['role']; ?></span>
+                <span class="text-xs font-bold text-gray-900"><?php echo $_SESSION['name']; ?></span>
+            </div>
+            <span class="text-gray-200">|</span>
             <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>
                 <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Dashboard</a>
                 <span class="text-gray-200">|</span>

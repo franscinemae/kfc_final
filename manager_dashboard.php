@@ -192,8 +192,8 @@ $tab = $_GET['tab'] ?? 'dashboard';
         <div class="p-6 border-t border-gray-100 flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-zinc-900 text-white flex items-center justify-center text-xs font-black italic"><?php echo substr($_SESSION['name'], 0, 1); ?></div>
             <div class="flex-1 overflow-hidden">
-                <p class="text-xs font-black text-gray-900 truncate uppercase"><?php echo $_SESSION['name']; ?></p>
-                <p class="text-[9px] text-green-500 font-bold uppercase tracking-widest">● Active</p>
+                <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
+                <p class="text-[11px] font-bold text-gray-900 truncate"><?php echo $_SESSION['name']; ?></p>
             </div>
             <a href="logout.php" class="text-[10px] font-black text-[#E4002B] uppercase hover:underline">Logout</a>
         </div>

@@ -156,7 +156,11 @@ $tab = $_GET['tab'] ?? 'staff';
             <span class="text-white kfc-font text-2xl tracking-tighter">ADMIN</span>
         </div>
         <nav class="flex-1 mt-8">
-            <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>
+                    <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>
+            <div class="px-6 mb-4">
+                <p class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
+                <p class="text-[11px] font-bold text-white truncate"><?php echo $_SESSION['name']; ?></p>
+            </div>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👤 Customer Matrix</a>
             <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🏪 Global Branches</a>
@@ -610,7 +614,7 @@ $tab = $_GET['tab'] ?? 'staff';
                         </thead>
                         <tbody class="divide-y divide-gray-50 italic">
                             <?php 
-                            $cust_q = executeQuery("SELECT * FROM CUSTOMER ORDER BY Cust_Created DESC");
+                            $cust_q = executeQuery("SELECT * FROM CUSTOMER ORDER BY Cust_RegisDate DESC");
                             while($c = $cust_q->fetch_assoc()):
                             ?>
                             <tr class="hover:bg-gray-50/50 transition-all duration-300">
@@ -635,8 +639,8 @@ $tab = $_GET['tab'] ?? 'staff';
                                      </span>
                                 </td>
                                 <td class="px-10 py-10 text-right">
-                                     <p class="text-sm font-black text-zinc-900 uppercase italic tracking-tighter"><?php echo date('M d, Y', strtotime($c['Cust_Created'])); ?></p>
-                                     <p class="text-[9px] text-gray-400 font-bold uppercase"><?php echo date('h:i A', strtotime($c['Cust_Created'])); ?></p>
+                                     <p class="text-sm font-black text-zinc-900 uppercase italic tracking-tighter"><?php echo date('M d, Y', strtotime($c['Cust_RegisDate'])); ?></p>
+                                     <p class="text-[9px] text-gray-400 font-bold uppercase"><?php echo date('h:i A', strtotime($c['Cust_RegisDate'])); ?></p>
                                 </td>
                             </tr>
                             <?php endwhile; ?>
