@@ -107,6 +107,22 @@ if (isset($_GET['revoke_staff'])) {
     exit();
 }
 
+// Handle Approve Staff (Activation)
+if (isset($_GET['approve_staff'])) {
+    $sid = (int)$_GET['approve_staff'];
+    executeQuery("UPDATE STAFF SET Staff_Status = 'Active' WHERE Staff_ID = $sid");
+    header("Location: admin_settings.php?tab=staff&approved=1");
+    exit();
+}
+
+// Handle Confirm Revoke Staff
+if (isset($_GET['confirm_revoke'])) {
+    $sid = (int)$_GET['confirm_revoke'];
+    executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid");
+    header("Location: admin_settings.php?tab=staff&revoked=1");
+    exit();
+}
+
 $tab = $_GET['tab'] ?? 'staff';
 ?>
 <!DOCTYPE html>
@@ -174,9 +190,12 @@ $tab = $_GET['tab'] ?? 'staff';
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Role</label>
                         <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
-                            <option value="2">Branch Manager</option>
-                            <option value="3">Staff</option>
-                            <option value="4">Branch Rider</option>
+                            <?php 
+                            $roles_q = executeQuery("SELECT Role_ID, Role_Name FROM ROLE WHERE Role_Name IN ('Branch Manager', 'Staff', 'Branch Rider')");
+                            while($rr = $roles_q->fetch_assoc()):
+                            ?>
+                                <option value="<?php echo $rr['Role_ID']; ?>"><?php echo $rr['Role_Name']; ?></option>
+                            <?php endwhile; ?>
                         </select>
                     </div>
                     <div>
@@ -218,10 +237,27 @@ $tab = $_GET['tab'] ?? 'staff';
                             <div class="w-12 h-12 bg-zinc-900 text-white rounded-2xl flex items-center justify-center font-black text-lg uppercase italic"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
                             <span class="bg-red-50 text-[#E4002B] px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest"><?php echo $s['Role_Name']; ?></span>
                         </div>
-                        <h4 class="font-black text-gray-900 text-lg mb-1"><?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?></h4>
+                        <h4 class="font-black text-gray-900 text-lg mb-1">
+                            <?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?>
+                            <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
+                                <span class="ml-2 bg-amber-100 text-amber-700 text-[8px] px-2 py-0.5 rounded font-black uppercase">Pending Admission</span>
+                            <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
+                                <span class="ml-2 bg-red-100 text-red-700 text-[8px] px-2 py-0.5 rounded font-black uppercase">Deactivation Requested</span>
+                            <?php endif; ?>
+                        </h4>
                         <p class="text-xs text-gray-400 font-medium mb-6"><?php echo $s['Staff_Email']; ?></p>
                         <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
-                            <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest hover:underline">Deactivate</a>
+                            <div class="flex gap-4">
+                                <?php if($s['Staff_Status'] === 'Pending Deactivation'): ?>
+                                     <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
+                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="text-gray-400 text-[10px] font-black uppercase tracking-widest hover:underline">Keep Active</a>
+                                <?php else: ?>
+                                    <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest hover:underline">Deactivate</a>
+                                    <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
+                                        <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="text-green-600 text-[10px] font-black uppercase tracking-widest hover:underline">Approve Admission</a>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
                             <span class="text-[9px] text-gray-300 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
                         </div>
                     </div>

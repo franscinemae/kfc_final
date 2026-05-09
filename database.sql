@@ -183,6 +183,8 @@ CREATE TABLE IF NOT EXISTS ORDER_STATUS_LOG (
 
 -- Roles
 INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Staff'), ('Branch Rider');
+-- To prevent duplicates if script is run multiple times, you might want UNIQUE on Role_Name
+-- ALTER TABLE ROLE ADD UNIQUE (Role_Name); 
 
 -- Branch
 INSERT INTO BRANCH (Brnch_Name, Brnch_Address, Brnch_City, Brnch_PhonNum, Brnch_OpStart, Brnch_OpEnd, Brnch_LNDelivery) 

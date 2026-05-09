@@ -54,9 +54,10 @@ if (isset($_POST['onboard_staff'])) {
     $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');
     $current_branch_id = $_SESSION['branch_id'];
+    $status = ($_SESSION['role'] === 'Admin') ? 'Active' : 'Pending Approval';
     
-    $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) 
-            VALUES ($current_branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
+    $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
+            VALUES ($current_branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date', '$status')";
     executeQuery($sql);
     header("Location: manager_dashboard.php?tab=staff&onboarded=1");
     exit();
@@ -70,11 +71,12 @@ if (isset($_GET['dismiss_issue'])) {
     exit();
 }
 
-// Handle Revoke Staff
+// Handle Request Revoke Staff
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
-    executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
-    header("Location: manager_dashboard.php?tab=staff");
+    // Instead of deleting, mark for admin review
+    executeQuery("UPDATE STAFF SET Staff_Status = 'Pending Deactivation' WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
+    header("Location: manager_dashboard.php?tab=staff&requested=1");
     exit();
 }
 
@@ -152,8 +154,14 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🚲 Dispatch Station</a>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=feedback" class="flex items-center px-6 py-4 <?php echo $tab == 'feedback' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">⭐ Feedbacks</a>
-            <a href="kitchen_kds.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50 uppercase text-[10px] font-black tracking-widest">🔥 Kitchen Ops</a>
-            <a href="rider_tracker.php" class="flex items-center px-6 py-4 text-gray-600 hover:bg-gray-50 uppercase text-[10px] font-black tracking-widest">🛵 Moto Dispatch</a>
+            
+            <div class="px-6 py-4 border-t border-gray-50 mt-4">
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4">Quick Links</p>
+                <div class="grid grid-cols-1 gap-2">
+                    <a href="kitchen_kds.php" class="text-[9px] font-bold text-gray-500 hover:text-[#E4002B] flex items-center gap-2">🔥 KITCHEN DISPLAY</a>
+                    <a href="rider_tracker.php" class="text-[9px] font-bold text-gray-500 hover:text-[#E4002B] flex items-center gap-2">🛵 RIDER TRACKER</a>
+                </div>
+            </div>
         </nav>
         <div class="p-6 border-t border-gray-100 flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-zinc-900 text-white flex items-center justify-center text-xs font-black italic"><?php echo substr($_SESSION['name'], 0, 1); ?></div>
@@ -359,8 +367,12 @@ $tab = $_GET['tab'] ?? 'dashboard';
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Personnel Role</label>
                         <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold">
-                            <option value="3">Staff</option>
-                            <option value="4">Branch Rider</option>
+                            <?php 
+                            $roles_q = executeQuery("SELECT Role_ID, Role_Name FROM ROLE WHERE Role_Name IN ('Staff', 'Branch Rider')");
+                            while($rr = $roles_q->fetch_assoc()):
+                            ?>
+                                <option value="<?php echo $rr['Role_ID']; ?>"><?php echo $rr['Role_Name']; ?></option>
+                            <?php endwhile; ?>
                         </select>
                     </div>
                     <div>
@@ -389,6 +401,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
                             <td class="px-8 py-5">
                                 <p class="font-bold text-gray-900"><?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?></p>
                                 <p class="text-[10px] text-gray-400 italic"><?php echo $s['Staff_Email']; ?></p>
+                                <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
+                                    <span class="text-[8px] font-black uppercase text-amber-500 bg-amber-50 px-2 py-0.5 rounded">Awaiting Admin Confirmation</span>
+                                <?php endif; ?>
                             </td>
                             <td class="px-8 py-5">
                                 <span class="px-3 py-1 bg-gray-100 text-gray-600 text-[10px] font-black rounded-full uppercase"><?php echo $s['Role_Name']; ?></span>
@@ -399,7 +414,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
                                 </div>
                             </td>
                             <td class="px-8 py-5">
-                                <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate member access?')" class="text-[#E4002B] text-[10px] font-black uppercase hover:underline">Deactivate</a>
+                                <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" <?php echo $s['Staff_Status'] === 'Pending Deactivation' ? 'onclick="return false"' : 'onclick="return confirm(\'Request deactivation for this member?\')"'; ?> class="<?php echo $s['Staff_Status'] === 'Pending Deactivation' ? 'text-gray-300' : 'text-[#E4002B]'; ?> text-[10px] font-black uppercase hover:underline">
+                                    <?php echo $s['Staff_Status'] === 'Pending Deactivation' ? 'Deactivation Requested' : 'Deactivate'; ?>
+                                </a>
                             </td>
                         </tr>
                         <?php endwhile; ?>

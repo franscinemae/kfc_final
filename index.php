@@ -8,7 +8,7 @@ if (isset($_POST['login'])) {
     // For Demo: we check against the STAFF or CUSTOMER table
     // First check Staff with Role join
     $staff_sql = "
-        SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id, b.Brnch_Name as branch_name
+        SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id, b.Brnch_Name as branch_name, s.Staff_Status as status
         FROM STAFF s 
         JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID 
         LEFT JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID
@@ -19,13 +19,17 @@ if (isset($_POST['login'])) {
 
     if ($row && isset($row['pass'])) {
         if ($password === $row['pass']) {
-            $_SESSION['user_id'] = $row['id'];
-            $_SESSION['role'] = $row['role'];
-            $_SESSION['name'] = $row['name'];
-            $_SESSION['branch_id'] = $row['branch_id'];
-            $_SESSION['branch_name'] = $row['branch_name'];
-            header("Location: dashboard_router.php");
-            exit();
+            if ($row['status'] === 'Pending Approval') {
+                $error = "Account pending Admin approval.";
+            } else {
+                $_SESSION['user_id'] = $row['id'];
+                $_SESSION['role'] = $row['role'];
+                $_SESSION['name'] = $row['name'];
+                $_SESSION['branch_id'] = $row['branch_id'];
+                $_SESSION['branch_name'] = $row['branch_name'];
+                header("Location: dashboard_router.php");
+                exit();
+            }
         }
     }
 
