@@ -57,12 +57,15 @@ if (isset($_POST['add_menu_item'])) {
     $category = safeEscape($_POST['category']);
     $desc = safeEscape($_POST['desc']);
     $price = (float)$_POST['price'];
-    $image = safeEscape($_POST['image'] ?? '🍗');
+    $image = safeEscape($_POST['image']);
+    if (empty($image)) {
+        $image = 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
+    }
     
     $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image) 
             VALUES ('$name', '$category', '$desc', $price, 'Y', '$image')";
     executeQuery($sql);
-    header("Location: admin_settings.php?tab=menu");
+    header("Location: admin_settings.php?tab=menu&added=1");
     exit();
 }
 
@@ -327,47 +330,66 @@ $tab = $_GET['tab'] ?? 'staff';
                     <input type="hidden" name="add_menu_item" value="1">
                     <div class="md:col-span-2">
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
-                        <input type="text" name="name" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                        <input type="text" name="name" required placeholder="e.g., 6-Pc Bucket" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
-                        <select name="category" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
-                            <option>Chicken</option>
-                            <option>Burgers</option>
-                            <option>Fixins</option>
-                            <option>Drinks</option>
+                        <select name="category" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold appearance-none">
                             <option>Buckets</option>
+                            <option>Chicken Meals</option>
+                            <option>Burgers & Sandwiches</option>
+                            <option>Snacks</option>
+                            <option>Drinks</option>
                         </select>
                     </div>
-                    <div class="md:col-span-3">
+                    <div class="md:col-span-2">
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
-                        <textarea name="desc" rows="2" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm"></textarea>
+                        <textarea name="desc" rows="2" placeholder="Tell us about this finger-lickin' item..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-500"></textarea>
                     </div>
-                    <div>
+                    <div class="flex flex-col">
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
-                        <input type="number" step="0.01" name="price" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                        <input type="number" step="0.01" name="price" required placeholder="0.00" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Placeholder Emoji/Icon</label>
-                        <input type="text" name="image" placeholder="🍗" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image URL</label>
+                        <input type="url" name="image" id="menu-image-input" placeholder="https://..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="bg-[#E4002B] text-white w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-widest">Register Item</button>
+                    <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px]">
+                        <img id="menu-image-preview" src="https://images.unsplash.com/photo-1562967914-608f82629710?w=100" class="h-full object-cover w-full opacity-50">
+                    </div>
+                    <div class="md:col-span-3 flex justify-end gap-4 mt-4">
+                        <button type="button" onclick="document.getElementById('menu-modal').classList.add('hidden')" class="text-[10px] font-black uppercase text-gray-400 hover:underline">Cancel</button>
+                        <button type="submit" class="bg-[#E4002B] text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-105 transition-all">Register Item</button>
                     </div>
                 </form>
+                <script>
+                    document.getElementById('menu-image-input').addEventListener('input', function(e) {
+                        const preview = document.getElementById('menu-image-preview');
+                        if (e.target.value) {
+                            preview.src = e.target.value;
+                            preview.classList.remove('opacity-50');
+                        } else {
+                            preview.src = 'https://images.unsplash.com/photo-1562967914-608f82629710?w=100';
+                            preview.classList.add('opacity-50');
+                        }
+                    });
+                </script>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
                 <?php while($item = $menu_result->fetch_assoc()): ?>
-                <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
-                    <div class="h-40 bg-gray-50 flex items-center justify-center text-5xl">🍗</div>
-                    <div class="p-6">
-                         <div class="flex justify-between items-start mb-2">
-                             <h4 class="font-black text-gray-900 truncate"><?php echo $item['Item_Name']; ?></h4>
-                             <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="text-[9px] font-black uppercase <?php echo $item['Item_IsAvail'] == 'Y' ? 'text-green-500' : 'text-red-500'; ?>"><?php echo $item['Item_IsAvail'] == 'Y' ? 'Avail' : 'Off'; ?></a>
-                         </div>
-                         <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-4"><?php echo $item['Item_Categ']; ?></p>
-                         <p class="font-black text-[#E4002B]">₱<?php echo number_format($item['Item_Price'], 2); ?></p>
+                <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
+                    <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
+                        <img src="<?php echo $item['Item_Image']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                        <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="absolute top-4 right-4 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
+                            <?php echo $item['Item_IsAvail'] == 'Y' ? 'Available' : 'Sold Out'; ?>
+                        </a>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                         <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
+                         <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-4"><?php echo $item['Item_Categ']; ?></p>
+                         <p class="font-black text-[#E4002B] text-lg">₱<?php echo number_format($item['Item_Price'], 2); ?></p>
                     </div>
                 </div>
                 <?php endwhile; ?>
