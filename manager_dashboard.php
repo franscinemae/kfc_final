@@ -98,6 +98,14 @@ if (isset($_POST['respond_feedback'])) {
     exit();
 }
 
+// Handle Weather Toggle
+if (isset($_POST['toggle_weather'])) {
+    $void = (int)$_POST['weather_void'];
+    executeQuery("UPDATE BRANCH SET Brnch_Weather_Void = $void WHERE Brnch_ID = " . $_SESSION['branch_id']);
+    header("Location: manager_dashboard.php?weather_updated=1");
+    exit();
+}
+
 $branch_id = $_SESSION['branch_id'];
 $branch_q = executeQuery("SELECT * FROM BRANCH WHERE Brnch_ID = $branch_id");
 $branch = $branch_q->fetch_assoc();
@@ -190,6 +198,23 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest italic">Store Intelligence Portal</p>
             </div>
             <div class="flex items-center space-x-6">
+                <!-- Weather Guarantee Toggle -->
+                <form method="POST" class="bg-gray-50 border border-gray-100 rounded-2xl px-4 py-2 flex items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg"><?php echo $branch['Brnch_Weather_Void'] ? '⛈️' : '☀️'; ?></span>
+                        <div>
+                            <p class="text-[9px] font-black uppercase text-gray-400 tracking-widest leading-none">30-Min Guarantee</p>
+                            <p class="text-[11px] font-bold <?php echo $branch['Brnch_Weather_Void'] ? 'text-amber-600' : 'text-green-600'; ?> uppercase">
+                                <?php echo $branch['Brnch_Weather_Void'] ? 'Voided' : 'Active'; ?>
+                            </p>
+                        </div>
+                    </div>
+                    <input type="hidden" name="weather_void" value="<?php echo $branch['Brnch_Weather_Void'] ? '0' : '1'; ?>">
+                    <button type="submit" name="toggle_weather" class="text-[10px] font-black uppercase <?php echo $branch['Brnch_Weather_Void'] ? 'bg-amber-100 text-amber-700' : 'bg-zinc-200 text-zinc-700'; ?> px-3 py-1.5 rounded-lg hover:opacity-80 transition-all">
+                        <?php echo $branch['Brnch_Weather_Void'] ? 'Restore' : 'Void (Rain)'; ?>
+                    </button>
+                </form>
+
                 <div class="text-right">
                     <p class="font-black text-[#E4002B] text-xl">₱<?php echo number_format($sales, 2); ?></p>
                     <p class="text-[9px] text-gray-400 uppercase font-black tracking-widest">Net Sales Today</p>

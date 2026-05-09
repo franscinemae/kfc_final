@@ -19,6 +19,11 @@ if (!$branch_id) {
 $addresses = executeQuery("SELECT * FROM CUSTOMER_ADDRESS WHERE Addr_Cust_ID = $cust_id");
 $promos = executeQuery("SELECT * FROM PROMOTION WHERE Promo_EndDate >= CURDATE()");
 
+// Fetch Branch Weather Status
+$br_status_q = executeQuery("SELECT Brnch_Weather_Void FROM BRANCH WHERE Brnch_ID = $branch_id");
+$br_status = $br_status_q->fetch_assoc();
+$is_weather_void = $br_status['Brnch_Weather_Void'] ?? 0;
+
 // Calculate Subtotal from Cart
 $subtotal = 0;
 foreach ($_SESSION['cart'] as $item) {
@@ -31,6 +36,10 @@ if (isset($_POST['place_order'])) {
     $addr_id = (int)$_POST['addr_id'];
     $promo_code = safeEscape($_POST['promo_code']);
     $pay_method = safeEscape($_POST['pay_method']);
+    
+    // Simulate successful online payment if not COD
+    $payment_status = ($pay_method === 'Cash') ? 'Unpaid' : 'Paid';
+    $is_extr_wthr = $is_weather_void ? 'Y' : 'N';
     
     // Final check for branch (safety)
     if (!$branch_id) {
@@ -55,8 +64,8 @@ if (isset($_POST['place_order'])) {
         $order_num = "KFC-" . strtoupper(substr(uniqid(), -6));
         
         // Insert Order
-        $sql_order = "INSERT INTO `ORDER` (Order_Cust_ID, Order_Brnch_ID, Order_Addr_ID, Order_Num, Order_Subtotal, Order_TotalAmt, Order_PromoCode, Order_DiscAmt) 
-                      VALUES ($cust_id, $branch_id, $addr_id, '$order_num', $subtotal, $total, '$promo_code', $disc)";
+        $sql_order = "INSERT INTO `ORDER` (Order_Cust_ID, Order_Brnch_ID, Order_Addr_ID, Order_Num, Order_Subtotal, Order_TotalAmt, Order_PromoCode, Order_DiscAmt, Order_IsExtrWthr, Order_Payment_Method, Order_Payment_Status) 
+                      VALUES ($cust_id, $branch_id, $addr_id, '$order_num', $subtotal, $total, '$promo_code', $disc, '$is_extr_wthr', '$pay_method', '$payment_status')";
         executeQuery($sql_order);
         $order_id = $conn->insert_id;
         
@@ -73,7 +82,7 @@ if (isset($_POST['place_order'])) {
         
         // Insert Payment
         $sql_pay = "INSERT INTO PAYMENT (Pay_Order_ID, Pay_Method, Pay_Amount, Pay_Status) 
-                    VALUES ($order_id, '$pay_method', $total, 'Paid')";
+                    VALUES ($order_id, '$pay_method', $total, '$payment_status')";
         executeQuery($sql_pay);
         
         // Insert Log
@@ -140,6 +149,17 @@ if (isset($_POST['place_order'])) {
                             <p class="text-gray-900 text-sm font-black mb-1"><?php echo $_SESSION['selected_branch_name']; ?></p>
                             <p class="text-[10px] text-gray-400 normal-case font-medium">This store will prepare your bucket</p>
                         </div>
+                        <?php if($is_weather_void): ?>
+                            <div class="bg-amber-100 text-amber-700 px-3 py-1 rounded-lg flex items-center gap-2">
+                                <span class="text-xs">⛈️</span>
+                                <span class="text-[9px] font-black uppercase tracking-widest">30-Min Guarantee Voided (Weather)</span>
+                            </div>
+                        <?php else: ?>
+                            <div class="bg-green-100 text-green-700 px-3 py-1 rounded-lg flex items-center gap-2">
+                                <span class="text-xs">⚡</span>
+                                <span class="text-[9px] font-black uppercase tracking-widest">30-Min Guarantee Active</span>
+                            </div>
+                        <?php endif; ?>
                         <a href="customer_home.php?select=1" class="text-[#E4002B] hover:underline">Change</a>
                     </div>
                 </section>
@@ -172,17 +192,18 @@ if (isset($_POST['place_order'])) {
                 <!-- Payment -->
                 <section>
                     <h3 class="text-gray-400 mb-4 border-b border-gray-200 pb-2">4. Payment Mode</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <?php foreach(['Cash','GCash','Credit Card'] as $m): ?>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <?php foreach(['Cash','GCash','Credit Card', 'Debit Card'] as $m): ?>
                         <label class="cursor-pointer">
                             <input type="radio" name="pay_method" value="<?php echo $m; ?>" <?php echo $m == 'Cash' ? 'checked' : ''; ?> class="peer sr-only">
                             <div class="px-6 py-4 bg-white border border-gray-100 rounded-2xl peer-checked:bg-zinc-900 peer-checked:text-white transition-all text-center hover:bg-gray-50 flex items-center justify-center gap-3">
-                                <span><?php echo $m == 'Cash' ? '💵' : ($m == 'GCash' ? '📱' : '💳'); ?></span>
-                                <span><?php echo $m; ?></span>
+                                <span class="text-xs"><?php echo $m == 'Cash' ? '💵' : ($m == 'GCash' ? '📱' : '💳'); ?></span>
+                                <span class="text-[10px] font-black uppercase tracking-tight"><?php echo $m; ?></span>
                             </div>
                         </label>
                         <?php endforeach; ?>
                     </div>
+                    <p class="mt-4 text-[9px] text-gray-400 font-bold uppercase tracking-widest italic text-center">Note: GCash and Cards are processed immediately. COD requires cash upon arrival.</p>
                 </section>
             </div>
 

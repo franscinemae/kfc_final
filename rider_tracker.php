@@ -74,8 +74,10 @@ $active_q = executeQuery("
                 <div>
                     <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Moto Dispatch</h1>
                     <div class="flex gap-4 mt-3">
-                         <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Control Panel</a>
-                         <span class="text-gray-200">|</span>
+                         <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>
+                            <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Control Panel</a>
+                            <span class="text-gray-200">|</span>
+                         <?php endif; ?>
                          <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
                     </div>
                 </div>
@@ -149,18 +151,20 @@ $active_q = executeQuery("
                         </div>
 
                         <div class="space-y-6">
-                            <div class="flex items-center justify-between p-6 bg-zinc-900 rounded-[2rem] text-white">
+                            <div class="flex items-center justify-between p-6 <?php echo $order['Order_Payment_Status'] === 'Paid' ? 'bg-green-600' : 'bg-zinc-900'; ?> rounded-[2rem] text-white">
                                 <div>
-                                    <p class="text-[9px] font-black text-zinc-500 uppercase tracking-widest">Collect Amount</p>
+                                    <p class="text-[9px] font-black <?php echo $order['Order_Payment_Status'] === 'Paid' ? 'text-green-200' : 'text-zinc-500'; ?> uppercase tracking-widest">
+                                        <?php echo $order['Order_Payment_Status'] === 'Paid' ? 'PAID ONLINE' : 'Collect Amount'; ?>
+                                    </p>
                                     <p class="text-2xl font-black italic">₱<?php echo number_format($order['Order_TotalAmt'], 2); ?></p>
                                 </div>
                                 <div class="text-right">
-                                    <p class="text-[9px] font-black text-zinc-500 uppercase tracking-widest">Method</p>
-                                    <p class="text-xs font-black uppercase italic">COD/Paid</p>
+                                    <p class="text-[9px] font-black <?php echo $order['Order_Payment_Status'] === 'Paid' ? 'text-green-200' : 'text-zinc-500'; ?> uppercase tracking-widest">Method</p>
+                                    <p class="text-xs font-black uppercase italic"><?php echo $order['Order_Payment_Method']; ?></p>
                                 </div>
                             </div>
 
-                            <a href="?complete_delivery=<?php echo $order['Order_ID']; ?>" onclick="return confirm('Confirm payment collected and bucket delivered?')" class="w-full bg-[#E4002B] text-white py-6 rounded-[2.5rem] kfc-font text-2xl uppercase italic tracking-widest text-center shadow-xl shadow-red-200 block hover:scale-[1.01] active:scale-95 transition-all">Complete Delivery 🏁</a>
+                            <a href="?complete_delivery=<?php echo $order['Order_ID']; ?>" <?php echo $order['Order_Payment_Status'] === 'Paid' ? "onclick=\"return confirm('Confirm bucket delivered to customer?')\"" : "onclick=\"return confirm('Confirm payment collected (COD) and bucket delivered?')\""; ?> class="w-full bg-[#E4002B] text-white py-6 rounded-[2.5rem] kfc-font text-2xl uppercase italic tracking-widest text-center shadow-xl shadow-red-200 block hover:scale-[1.01] active:scale-95 transition-all">Complete Delivery 🏁</a>
                             
                             <button onclick="document.getElementById('issue-<?php echo $order['Order_ID']; ?>').classList.toggle('hidden')" class="w-full text-[10px] font-black text-gray-400 uppercase hover:text-red-500 transition-colors tracking-widest italic">Report Delivery Incident</button>
                             

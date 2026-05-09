@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS BRANCH (
     Brnch_OpStart TIME NOT NULL,
     Brnch_OpEnd TIME NOT NULL,
     Brnch_LNDelivery CHAR(1) DEFAULT 'N',
-    Brnch_Status CHAR(1) DEFAULT 'Y'
+    Brnch_Status CHAR(1) DEFAULT 'Y',
+    Brnch_Weather_Void TINYINT(1) DEFAULT 0
 );
 
 -- 3. CUSTOMER TABLE
@@ -106,6 +107,8 @@ CREATE TABLE IF NOT EXISTS `ORDER` (
     Order_PromoCode VARCHAR(20),
     Order_Instruction VARCHAR(300),
     Order_IsExtrWthr CHAR(1) CHECK (Order_IsExtrWthr IN ('Y', 'N')),
+    Order_Payment_Method VARCHAR(20) DEFAULT 'COD',
+    Order_Payment_Status VARCHAR(20) DEFAULT 'Unpaid',
     FOREIGN KEY (Order_Cust_ID) REFERENCES CUSTOMER(Cust_ID),
     FOREIGN KEY (Order_Brnch_ID) REFERENCES BRANCH(Brnch_ID),
     FOREIGN KEY (Order_Addr_ID) REFERENCES CUSTOMER_ADDRESS(Addr_ID),
