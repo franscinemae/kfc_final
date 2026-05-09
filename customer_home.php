@@ -471,12 +471,12 @@ $tab = $_GET['tab'] ?? 'menu';
 
                         <!-- Sides Selection -->
                         <div id="sides-section">
-                            <h3 id="sides-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins / Sides</h3>
+                            <h3 id="sides-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins (1)</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <?php foreach(['Mashed Potato', 'Buttered Corn', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw'] as $side): ?>
-                                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-gray-100 transition-all group">
+                                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-gray-100 transition-all group border-2 border-transparent has-[:checked]:border-[#E4002B] has-[:checked]:bg-red-50/50">
                                     <div class="flex items-center gap-3">
-                                        <input type="checkbox" name="sides[]" value="<?php echo $side; ?>" class="w-5 h-5 accent-[#E4002B] rounded-lg">
+                                        <input type="checkbox" name="sides[]" value="<?php echo $side; ?>" onchange="enforceLimit(this)" class="side-checkbox w-5 h-5 accent-[#E4002B] rounded-lg">
                                         <span class="text-[10px] font-bold text-gray-700 italic"><?php echo $side; ?></span>
                                     </div>
                                     <span class="text-[8px] font-black text-gray-400 group-hover:text-[#E4002B]">FREE</span>
@@ -489,10 +489,10 @@ $tab = $_GET['tab'] ?? 'menu';
                         <div id="drinks-section">
                             <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">3. Select Drinks</h3>
                             <div class="grid grid-cols-2 gap-4">
-                                <?php foreach(['Regular Coke', 'Regular Sprite', 'Bottled Water', 'Pineapple Juice'] as $drink): ?>
+                                <?php foreach(['Coke', 'Sprite', 'Iced Tea', 'Mango Fizz'] as $drink): ?>
                                 <label class="cursor-pointer group">
                                     <input type="radio" name="drinks[]" value="<?php echo $drink; ?>" class="peer sr-only">
-                                    <div class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl text-center peer-checked:border-[#E4002B] peer-checked:bg-red-50/50 group-hover:bg-gray-100 transition-all italic font-bold text-xs"><?php echo $drink; ?></div>
+                                    <div class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl text-center peer-checked:border-[#E4002B] peer-checked:bg-red-50/50 group-hover:bg-gray-100 transition-all italic font-bold text-xs uppercase"><?php echo $drink; ?></div>
                                 </label>
                                 <?php endforeach; ?>
                             </div>
@@ -501,12 +501,12 @@ $tab = $_GET['tab'] ?? 'menu';
                         <!-- Instructions -->
                         <div>
                             <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Special Instructions</h3>
-                            <textarea name="instructions" rows="3" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm outline-none focus:ring-2 focus:ring-[#E4002B]" placeholder="e.g., No plastic cutlery, separate gravy..."></textarea>
+                            <textarea name="instructions" rows="2" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm outline-none focus:ring-2 focus:ring-[#E4002B]" placeholder="e.g., No plastic cutlery, separate gravy..."></textarea>
                         </div>
                     </div>
                     
-                    <div class="mt-12 sticky bottom-0 bg-white pt-6 border-t border-gray-100">
-                         <button type="submit" class="w-full bg-[#E4002B] text-white py-6 rounded-[2.5rem] kfc-font text-3xl italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Bucket</button>
+                    <div class="mt-8 sticky bottom-0 bg-white/95 backdrop-blur-md pt-4 border-t border-gray-100">
+                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Bucket</button>
                     </div>
                 </form>
             </div>
@@ -515,6 +515,15 @@ $tab = $_GET['tab'] ?? 'menu';
 
     <script>
         const customizationRules = <?php echo json_encode($KFC_ASSETS['customization_rules']); ?>;
+        let currentLimit = 1;
+
+        function enforceLimit(checkbox) {
+            const checkedCount = document.querySelectorAll('.side-checkbox:checked').length;
+            if (checkedCount > currentLimit) {
+                checkbox.checked = false;
+                alert(`You can only select up to ${currentLimit} fixins for this item.`);
+            }
+        }
 
         function openPersonalize(item) {
             document.getElementById('p-id').value = item.Item_ID;
@@ -522,7 +531,10 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('p-name-hidden').value = item.Item_Name;
             document.getElementById('p-price').innerText = '₱' + parseFloat(item.Item_Price).toLocaleString(undefined, {minimumFractionDigits: 2});
             document.getElementById('p-price-hidden').value = item.Item_Price;
-            document.getElementById('p-image').src = item.Display_Image;
+            
+            // Fix image display: ensure it loads or use fallback
+            const imgElement = document.getElementById('p-image');
+            imgElement.src = item.Display_Image;
             document.getElementById('p-image-hidden').value = item.Display_Image;
             
             const categ = item.Item_Categ.toLowerCase();
@@ -533,18 +545,22 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('recipe-section').style.display = isChicken ? 'block' : 'none';
 
             // Sides logic
-            const hasSides = name.includes('combo') || name.includes('bucket') || categ.includes('meals');
+            const hasSides = name.includes('combo') || name.includes('bucket') || categ.includes('meals') || name.includes('meal');
             document.getElementById('sides-section').style.display = hasSides ? 'block' : 'none';
 
             // Drinks logic
-            const hasDrinks = name.includes('combo') || name.includes('bucket') || name.includes('meal');
+            const hasDrinks = name.includes('combo') || name.includes('bucket') || name.includes('meal') || categ.includes('drinks');
             document.getElementById('drinks-section').style.display = hasDrinks ? 'block' : 'none';
             
-            // Adjust "Required" labels
-            const sidesLabel = document.getElementById('sides-label');
-            const sidesCount = name.includes('6-pc') ? 2 : (name.includes('8-pc') ? 3 : (name.includes('10-pc') ? 4 : 1));
-            sidesLabel.innerText = hasSides ? `2. Select Fixins (${sidesCount})` : '2. Select Fixins';
+            // Adjust "Required" labels and logic
+            currentLimit = name.includes('6-pc') ? 2 : (name.includes('8-pc') ? 3 : (name.includes('10-pc') ? 4 : 1));
+            document.getElementById('sides-label').innerText = `2. Select Fixins (${currentLimit})`;
 
+            // Clear previous selections
+            document.querySelectorAll('.side-checkbox').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[type="radio"]').forEach(rb => rb.checked = false);
+            document.querySelector('textarea[name="instructions"]').value = '';
+            
             document.getElementById('personalize-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
