@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-checkRole(['Service Staff', 'Branch Manager', 'Admin']);
+checkRole(['Staff', 'Branch Manager', 'Admin']);
 
 $branch_id = $_SESSION['branch_id'];
 $branch_name = $_SESSION['branch_name'] ?? 'KFC Branch';

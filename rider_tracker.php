@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-checkRole(['Rider', 'Admin', 'Branch Manager']);
+checkRole(['Branch Rider', 'Admin', 'Branch Manager']);
 
 $branch_id = $_SESSION['branch_id'] ?? 1;
 $staff_id = (int)$_SESSION['user_id'];

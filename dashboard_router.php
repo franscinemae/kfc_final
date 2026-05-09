@@ -18,7 +18,7 @@ switch ($role) {
     case 'Branch Rider':
         header("Location: rider_tracker.php");
         break;
-    case 'Service Staff':
+    case 'Staff':
         header("Location: dispatch_station.php");
         break;
     default:

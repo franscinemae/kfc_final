@@ -360,7 +360,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Personnel Role</label>
                         <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold">
                             <option value="3">Kitchen Staff</option>
-                            <option value="5">Service Staff</option>
+                            <option value="5">Staff</option>
                             <option value="4">Branch Rider</option>
                         </select>
                     </div>
