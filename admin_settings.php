@@ -158,6 +158,7 @@ $tab = $_GET['tab'] ?? 'staff';
         <nav class="flex-1 mt-8">
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
+            <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👤 Customer Matrix</a>
             <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🏪 Global Branches</a>
             <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🛠️ Item Catalog</a>
             <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🔥 Promotions</a>
@@ -454,64 +455,193 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
 
         <?php elseif($tab == 'reports'): ?>
-            <header class="mb-10 text-center">
-                <h1 class="kfc-font text-5xl text-zinc-900 uppercase italic tracking-tighter leading-none">Global Performance Intelligence</h1>
-                <p class="text-[10px] text-gray-400 font-black uppercase tracking-[0.3em] mt-3">Bucket Analytics • Real-Time Data</p>
+            <header class="mb-16 text-center">
+                <h1 class="kfc-font text-6xl text-zinc-900 uppercase italic tracking-tighter leading-none mb-4">Global Performance Intelligence</h1>
+                <p class="text-[12px] text-gray-400 font-extrabold uppercase tracking-[0.4em]">Bucket Analytics • Real-Time Data Stream</p>
             </header>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-                <?php 
-                $total_rev = executeQuery("SELECT SUM(Order_TotalAmt) as total FROM `ORDER` WHERE Order_Status != 'Cancelled'")->fetch_assoc()['total'] ?? 0;
-                $total_orders = executeQuery("SELECT COUNT(*) as count FROM `ORDER`")->fetch_assoc()['count'] ?? 0;
-                $total_custs = executeQuery("SELECT COUNT(*) as count FROM CUSTOMER")->fetch_assoc()['count'] ?? 0;
-                ?>
-                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 w-2 h-full bg-[#E4002B]"></div>
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Network Revenue</p>
-                    <p class="text-3xl font-black text-[#E4002B]">₱<?php echo number_format($total_rev, 2); ?></p>
+            <!-- Statistical Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-16">
+                <!-- Revenue -->
+                <div class="bg-white p-10 rounded-[3rem] shadow-sm relative overflow-hidden group border border-gray-100 flex flex-col justify-between h-52">
+                    <div class="absolute top-10 right-0 w-2 h-20 bg-[#E4002B] rounded-l-full"></div>
+                    <div>
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Network Revenue</p>
+                         <div class="w-8 h-1 bg-gray-100 mb-6"></div>
+                    </div>
+                    <p id="stat-revenue" class="text-5xl font-black text-[#E4002B] kfc-font italic">₱<?php echo number_format($total_rev ?? 0, 2); ?></p>
                 </div>
-                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Total Tickets</p>
-                    <p class="text-3xl font-black text-gray-900"><?php echo number_format($total_orders); ?></p>
+
+                <!-- Tickets -->
+                <div class="bg-white p-10 rounded-[3rem] shadow-sm border border-gray-100 flex flex-col justify-between h-52">
+                    <div>
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Total Tickets</p>
+                         <div class="w-8 h-1 bg-gray-100 mb-6"></div>
+                    </div>
+                    <p id="stat-tickets" class="text-5xl font-black text-zinc-900 kfc-font italic"><?php echo number_format($total_orders ?? 0); ?></p>
                 </div>
-                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Active Customers</p>
-                    <p class="text-3xl font-black text-gray-900"><?php echo number_format($total_custs); ?></p>
+
+                <!-- Customers -->
+                <div class="bg-white p-10 rounded-[3rem] shadow-sm border border-gray-100 flex flex-col justify-between h-52">
+                    <div>
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Active Customers</p>
+                         <div class="w-8 h-1 bg-gray-100 mb-6"></div>
+                    </div>
+                    <p id="stat-customers" class="text-5xl font-black text-zinc-900 kfc-font italic"><?php echo number_format($total_custs ?? 0); ?></p>
                 </div>
-                <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">System Health</p>
-                    <p class="text-3xl font-black text-green-500 italic uppercase">Optimal</p>
+
+                <!-- Health -->
+                <div class="bg-white p-10 rounded-[3rem] shadow-sm border border-gray-100 flex flex-col justify-between h-52">
+                    <div>
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">System Health</p>
+                         <div class="w-8 h-1 bg-gray-100 mb-6"></div>
+                    </div>
+                    <div>
+                         <p id="stat-health" class="text-4xl font-black text-green-500 italic uppercase kfc-font leading-none tracking-tighter">Optimal</p>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden">
-                <div class="p-10 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
-                    <h3 class="kfc-font text-2xl uppercase italic">Branch Performance Matrix</h3>
-                    <div class="bg-green-100 text-green-700 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Live Updates</div>
+            <!-- Branch Matrix -->
+            <div class="bg-white rounded-[4rem] border border-gray-100 shadow-2xl overflow-hidden">
+                <div class="px-12 py-12 border-b border-gray-50 flex justify-between items-center bg-gray-50/20">
+                    <h3 class="kfc-font text-4xl uppercase italic tracking-tighter">Branch Performance Matrix</h3>
+                    <div class="flex items-center gap-3">
+                         <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                         <div class="bg-green-50 text-green-600 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border border-green-100">Live Updates</div>
+                    </div>
                 </div>
-                <table class="w-full text-left">
-                    <thead>
-                        <tr class="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                            <th class="px-10 py-6">Branch Location</th>
-                            <th class="px-10 py-6">Total Revenue</th>
-                            <th class="px-10 py-6">Order Vol.</th>
-                            <th class="px-10 py-6">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 italic">
-                        <?php 
-                        $br_rep = executeQuery("SELECT b.Brnch_Name, SUM(o.Order_TotalAmt) as rev, COUNT(o.Order_ID) as vol FROM BRANCH b LEFT JOIN `ORDER` o ON b.Brnch_ID = o.Order_Brnch_ID GROUP BY b.Brnch_ID");
-                        while($row = $br_rep->fetch_assoc()):
-                        ?>
-                        <tr class="hover:bg-gray-50/50 transition-colors">
-                            <td class="px-10 py-6 font-bold text-gray-900"><?php echo $row['Brnch_Name']; ?></td>
-                            <td class="px-10 py-6 font-black text-[#E4002B]">₱<?php echo number_format($row['rev'] ?? 0, 2); ?></td>
-                            <td class="px-10 py-6 text-gray-600 font-bold"><?php echo $row['vol'] ?? 0; ?></td>
-                            <td class="px-10 py-6"><span class="w-2 h-2 bg-green-500 rounded-full inline-block mr-2 ring-4 ring-green-100"></span> Online</td>
-                        </tr>
-                        <?php endwhile; ?>
-                    </tbody>
-                </table>
+                <div class="px-4">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">
+                                <th class="px-10 py-10">Branch Location</th>
+                                <th class="px-10 py-10">Total Revenue</th>
+                                <th class="px-10 py-10 text-center">Order Vol.</th>
+                                <th class="px-10 py-10 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="branch-matrix-body" class="divide-y divide-gray-50 italic">
+                            <?php 
+                            $br_rep = executeQuery("SELECT b.Brnch_Name, SUM(o.Order_TotalAmt) as rev, COUNT(o.Order_ID) as vol, b.Brnch_Status FROM BRANCH b LEFT JOIN `ORDER` o ON b.Brnch_ID = o.Order_Brnch_ID GROUP BY b.Brnch_ID");
+                            while($row = $br_rep->fetch_assoc()):
+                            ?>
+                            <tr class="hover:bg-gray-50/50 transition-all duration-300">
+                                <td class="px-10 py-10 font-black text-xl text-zinc-900"><?php echo $row['Brnch_Name']; ?></td>
+                                <td class="px-10 py-10 font-black text-xl text-[#E4002B]">₱<?php echo number_format($row['rev'] ?? 0, 2); ?></td>
+                                <td class="px-10 py-10 text-xl text-zinc-600 font-bold text-center"><?php echo $row['vol'] ?? 0; ?></td>
+                                <td class="px-10 py-10 text-right">
+                                     <div class="flex items-center justify-end gap-3">
+                                          <span class="w-2.5 h-2.5 <?php echo $row['Brnch_Status'] == 'Y' ? 'bg-green-500 ring-4 ring-green-100' : 'bg-gray-300 ring-4 ring-gray-100'; ?> rounded-full"></span>
+                                          <span class="text-sm font-black uppercase <?php echo $row['Brnch_Status'] == 'Y' ? 'text-zinc-900' : 'text-gray-400'; ?>"><?php echo $row['Brnch_Status'] == 'Y' ? 'Online' : 'Offline'; ?></span>
+                                     </div>
+                                </td>
+                            </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <script>
+                async function updateStats() {
+                    try {
+                        const response = await fetch('api_stats.php');
+                        const data = await response.json();
+                        
+                        if (data.error) return;
+
+                        // Update Counters
+                        document.getElementById('stat-revenue').innerText = '₱' + data.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                        document.getElementById('stat-tickets').innerText = data.tickets.toLocaleString();
+                        document.getElementById('stat-customers').innerText = data.customers.toLocaleString();
+                        document.getElementById('stat-health').innerText = data.health;
+
+                        // Update Table
+                        const tbody = document.getElementById('branch-matrix-body');
+                        if (tbody) {
+                            tbody.innerHTML = data.branches.map(br => `
+                                <tr class="hover:bg-gray-50/50 transition-all duration-300">
+                                    <td class="px-10 py-10 font-black text-xl text-zinc-900">${br.name}</td>
+                                    <td class="px-10 py-10 font-black text-xl text-[#E4002B]">₱${br.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                    <td class="px-10 py-10 text-xl text-zinc-600 font-bold text-center">${br.volume}</td>
+                                    <td class="px-10 py-10 text-right">
+                                         <div class="flex items-center justify-end gap-3">
+                                              <span class="w-2.5 h-2.5 ${br.status === 'Online' ? 'bg-green-500 ring-4 ring-green-100' : 'bg-gray-300 ring-4 ring-gray-100'} rounded-full"></span>
+                                              <span class="text-sm font-black uppercase ${br.status === 'Online' ? 'text-zinc-900' : 'text-gray-400'}">${br.status}</span>
+                                         </div>
+                                    </td>
+                                </tr>
+                            `).join('');
+                        }
+
+                    } catch (err) {
+                        console.error('Failed to sync HQ stats:', err);
+                    }
+                }
+
+                // Initial poll and set interval
+                setInterval(updateStats, 5000);
+            </script>
+
+        <?php elseif($tab == 'customers'): ?>
+            <header class="mb-16">
+                <h1 class="kfc-font text-6xl text-zinc-900 uppercase italic tracking-tighter leading-none mb-4">Customer Intelligence</h1>
+                <p class="text-[12px] text-gray-400 font-extrabold uppercase tracking-[0.4em]">Active Member Profiles • Loyalty Data</p>
+            </header>
+
+            <div class="bg-white rounded-[4rem] border border-gray-100 shadow-2xl overflow-hidden">
+                <div class="px-12 py-12 border-b border-gray-50 flex justify-between items-center bg-gray-50/20">
+                    <h3 class="kfc-font text-4xl uppercase italic tracking-tighter">Registered Members Matrix</h3>
+                    <div class="bg-zinc-900 text-white px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">
+                        Total: <?php echo executeQuery("SELECT COUNT(*) as c FROM CUSTOMER")->fetch_assoc()['c']; ?>
+                    </div>
+                </div>
+                <div class="px-4">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">
+                                <th class="px-10 py-10">Member Name</th>
+                                <th class="px-10 py-10">Contact Intel</th>
+                                <th class="px-10 py-10 text-center">Loyalty Points</th>
+                                <th class="px-10 py-10 text-right">Join Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 italic">
+                            <?php 
+                            $cust_q = executeQuery("SELECT * FROM CUSTOMER ORDER BY Cust_Created DESC");
+                            while($c = $cust_q->fetch_assoc()):
+                            ?>
+                            <tr class="hover:bg-gray-50/50 transition-all duration-300">
+                                <td class="px-10 py-10">
+                                     <div class="flex items-center gap-4">
+                                          <div class="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center kfc-font text-2xl text-zinc-400 uppercase italic">
+                                               <?php echo substr($c['Cust_Fname'], 0, 1); ?>
+                                          </div>
+                                          <div>
+                                               <p class="font-black text-xl text-zinc-900"><?php echo $c['Cust_Fname'] . ' ' . $c['Cust_Lname']; ?></p>
+                                               <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">ID: #CUST-<?php echo str_pad($c['Cust_ID'], 5, '0', STR_PAD_LEFT); ?></p>
+                                          </div>
+                                     </div>
+                                </td>
+                                <td class="px-10 py-10">
+                                     <p class="text-sm font-bold text-zinc-600"><?php echo $c['Cust_Email']; ?></p>
+                                     <p class="text-[10px] font-black text-gray-400 uppercase italic"><?php echo $c['Cust_Phone']; ?></p>
+                                </td>
+                                <td class="px-10 py-10 text-center">
+                                     <span class="inline-block px-5 py-2 bg-amber-50 text-amber-600 rounded-2xl text-xl font-black kfc-font italic border border-amber-100">
+                                          ⭐ <?php echo number_format($c['Cust_Points']); ?>
+                                     </span>
+                                </td>
+                                <td class="px-10 py-10 text-right">
+                                     <p class="text-sm font-black text-zinc-900 uppercase italic tracking-tighter"><?php echo date('M d, Y', strtotime($c['Cust_Created'])); ?></p>
+                                     <p class="text-[9px] text-gray-400 font-bold uppercase"><?php echo date('h:i A', strtotime($c['Cust_Created'])); ?></p>
+                                </td>
+                            </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
         <?php endif; ?>

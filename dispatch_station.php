@@ -26,6 +26,21 @@ if (isset($_POST['dispatch_order'])) {
     exit();
 }
 
+// Handle Handover to Rider
+if (isset($_POST['handover_rider'])) {
+    $order_id = (int)$_POST['order_id'];
+    
+    // Update Order to Out for Delivery
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Out for Delivery')");
+    
+    // Update Delivery Status to In Transit
+    executeQuery("UPDATE DELIVERY SET Dlvry_Status = 'In Transit' WHERE Dlvry_Order_ID = $order_id");
+    
+    header("Location: dispatch_station.php?handed_over=$order_id");
+    exit();
+}
+
 // Fetch orders waiting for pickup
 $dispatch_orders = executeQuery("
     SELECT o.*, c.Cust_Fname, a.Addr_Street, a.Addr_Brgy
@@ -33,6 +48,17 @@ $dispatch_orders = executeQuery("
     JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
     JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
     WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Cooked'
+");
+
+// Fetch orders ready for pickup (assigned to rider but not yet handed over)
+$pickup_orders = executeQuery("
+    SELECT o.*, c.Cust_Fname, a.Addr_Street, a.Addr_Brgy, s.Staff_Fname as Rider_Name
+    FROM `ORDER` o 
+    JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
+    JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
+    JOIN DELIVERY d ON o.Order_ID = d.Dlvry_Order_ID
+    JOIN STAFF s ON d.Dlvry_Staff_ID = s.Staff_ID
+    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Ready for Pickup' AND d.Dlvry_Status = 'Waiting for Pickup'
 ");
 
 // Get available riders
@@ -103,66 +129,117 @@ function formatDispatchItems($order_id) {
     </nav>
 
     <main class="max-w-7xl mx-auto p-10">
-        <div class="flex items-center justify-between mb-10">
+        <div class="flex items-center justify-between mb-16">
             <div>
-                <h2 class="kfc-font text-5xl italic uppercase tracking-tighter">Service Handoff</h2>
-                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2 italic">Prepare cooked buckets for rider pickup</p>
+                <h2 class="kfc-font text-6xl italic uppercase tracking-tighter leading-none">Service Handoff</h2>
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2 italic">Prepare cooked buckets for rider pickup and delivery</p>
             </div>
-            <div class="bg-white px-8 py-6 rounded-3xl shadow-sm border border-gray-100 text-center">
-                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Waiting PDI</p>
-                <p class="text-4xl kfc-font text-gray-900 leading-none italic"><?php echo $dispatch_orders->num_rows; ?></p>
+            <div class="flex gap-4">
+                <div class="bg-white px-10 py-8 rounded-[2.5rem] shadow-sm border border-gray-100 text-center">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Unassigned</p>
+                    <p class="text-5xl kfc-font text-[#E4002B] leading-none italic"><?php echo $dispatch_orders->num_rows; ?></p>
+                </div>
+                <div class="bg-zinc-900 px-10 py-8 rounded-[2.5rem] shadow-sm text-center">
+                    <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">On Deck</p>
+                    <p class="text-5xl kfc-font text-white leading-none italic"><?php echo $pickup_orders->num_rows; ?></p>
+                </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-8">
-            <?php while($o = $dispatch_orders->fetch_assoc()): ?>
-            <div class="bg-white p-12 rounded-[3.5rem] shadow-xl border border-gray-100 flex flex-col lg:flex-row justify-between items-center gap-12 hover:shadow-2xl transition-all group overflow-hidden relative">
-                <div class="absolute top-0 left-0 w-2 h-full bg-[#E4002B]"></div>
-                
-                <div class="flex-1 w-full lg:w-auto">
-                    <div class="flex items-center gap-4 mb-6">
-                        <span class="bg-zinc-900 text-white px-6 py-2 rounded-2xl kfc-font text-3xl italic">#<?php echo $o['Order_Num']; ?></span>
-                        <span class="px-4 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest italic">● Fresh from Kitchen</span>
-                    </div>
-                    <div class="space-y-4">
-                        <div>
-                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Deliver to</p>
-                            <h3 class="kfc-font text-4xl text-gray-900 italic leading-none font-bold"><?php echo $o['Cust_Fname']; ?></h3>
+        <!-- Section 1: Awaiting Rider Assignment -->
+        <div class="mb-20">
+            <div class="flex items-center gap-4 mb-10">
+                 <h3 class="kfc-font text-3xl uppercase italic text-gray-900">1. Awaiting Assignment</h3>
+                 <div class="h-px flex-1 bg-gray-200"></div>
+            </div>
+            <div class="grid grid-cols-1 gap-8">
+                <?php while($o = $dispatch_orders->fetch_assoc()): ?>
+                <div class="bg-white p-12 rounded-[3.5rem] shadow-xl border border-gray-100 flex flex-col lg:flex-row justify-between items-center gap-12 group overflow-hidden relative">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-[#E4002B]"></div>
+                    
+                    <div class="flex-1 w-full lg:w-auto">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="bg-zinc-900 text-white px-6 py-2 rounded-2xl kfc-font text-3xl italic">#<?php echo $o['Order_Num']; ?></span>
+                            <span class="px-4 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest italic tracking-tighter">● Fresh from Kitchen</span>
                         </div>
-                        <p class="text-sm font-bold text-gray-400 uppercase italic flex items-center gap-2">
-                             🏠 <?php echo $o['Addr_Street']; ?>, <?php echo $o['Addr_Brgy']; ?>
-                        </p>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Deliver to</p>
+                                <h3 class="kfc-font text-4xl text-gray-900 italic leading-none font-bold"><?php echo $o['Cust_Fname']; ?></h3>
+                            </div>
+                            <p class="text-sm font-bold text-gray-400 uppercase italic flex items-center gap-2">
+                                 🏠 <?php echo $o['Addr_Street']; ?>, <?php echo $o['Addr_Brgy']; ?>
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-6 border-t border-gray-50 max-h-40 overflow-y-auto pr-4">
+                            <?php echo formatDispatchItems($o['Order_ID']); ?>
+                        </div>
                     </div>
-                    <div class="mt-6 pt-6 border-t border-gray-50">
-                        <?php echo formatDispatchItems($o['Order_ID']); ?>
-                    </div>
-                </div>
-                
-                <form method="POST" class="w-full lg:w-auto bg-gray-50 p-10 rounded-[2.5rem] border border-gray-100 flex flex-col md:flex-row gap-6 items-end">
-                    <input type="hidden" name="dispatch_order" value="1">
-                    <input type="hidden" name="order_id" value="<?php echo $o['Order_ID']; ?>">
-                    <div class="w-full md:w-80">
-                        <label class="block text-[10px] font-black text-[#E4002B] uppercase mb-3 tracking-widest ml-3 italic">Available Dispatch Riders</label>
-                        <select name="rider_id" required class="w-full bg-white border border-gray-200 rounded-2xl px-6 py-4 font-black text-sm uppercase appearance-none focus:ring-2 focus:ring-[#E4002B] outline-none">
+                    
+                    <form method="POST" class="w-full lg:w-80 bg-gray-50 p-10 rounded-[3rem] border border-gray-100">
+                        <input type="hidden" name="dispatch_order" value="1">
+                        <input type="hidden" name="order_id" value="<?php echo $o['Order_ID']; ?>">
+                        <label class="block text-[10px] font-black text-[#E4002B] uppercase mb-4 tracking-widest ml-3 italic">Assign Fleet Rider</label>
+                        <select name="rider_id" required class="w-full bg-white border border-gray-200 rounded-2xl px-6 py-4 font-black text-sm uppercase appearance-none mb-6 outline-none">
                             <option value="">-- Choose Rider --</option>
                             <?php foreach($riders as $r): ?>
                                 <option value="<?php echo $r['Staff_ID']; ?>"><?php echo $r['Staff_Fname']; ?> (Moto #<?php echo 100 + $r['Staff_ID']; ?>)</option>
                             <?php endforeach; ?>
                         </select>
-                    </div>
-                    <button type="submit" class="w-full md:w-auto bg-[#E4002B] text-white px-12 py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-100">
-                        Assign Rider 🛵
-                    </button>
-                </form>
-            </div>
-            <?php endwhile; ?>
-            
-            <?php if($dispatch_orders->num_rows == 0): ?>
-                <div class="py-40 text-center bg-white rounded-[4rem] border-2 border-dashed border-gray-200 opacity-30">
-                    <span class="text-[120px] block mb-8 grayscale">🍗</span>
-                    <p class="kfc-font text-4xl uppercase italic tracking-tighter">Handoff station clear. Awaiting kitchen signal...</p>
+                        <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-100">
+                            Deploy Rider 🛵
+                        </button>
+                    </form>
                 </div>
-            <?php endif; ?>
+                <?php endwhile; ?>
+                
+                <?php if($dispatch_orders->num_rows == 0): ?>
+                    <div class="py-20 text-center bg-white rounded-[4rem] border border-gray-100 opacity-50">
+                        <p class="kfc-font text-2xl uppercase italic text-gray-400">All buckets assigned.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- Section 2: Ready for Pickup (Handoff) -->
+        <div class="mb-20">
+            <div class="flex items-center gap-4 mb-10">
+                 <h3 class="kfc-font text-3xl uppercase italic text-zinc-900 underline decoration-[#E4002B] decoration-4 underline-offset-8">2. Ready for Pickup</h3>
+                 <div class="h-px flex-1 bg-gray-200"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <?php while($p = $pickup_orders->fetch_assoc()): ?>
+                <div class="bg-zinc-900 p-10 rounded-[3rem] shadow-2xl relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-[#E4002B]"></div>
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="bg-white text-zinc-900 px-4 py-1.5 rounded-xl kfc-font text-xl italic">#<?php echo $p['Order_Num']; ?></span>
+                        <div class="text-right">
+                             <p class="text-[8px] font-black text-zinc-500 uppercase tracking-widest leading-none mb-1">Rider Assigned</p>
+                             <p class="text-xs font-black text-white uppercase italic"><?php echo $p['Rider_Name']; ?></p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-10">
+                        <h4 class="kfc-font text-3xl text-white italic leading-none mb-1"><?php echo $p['Cust_Fname']; ?></h4>
+                        <p class="text-[10px] font-medium text-zinc-500 uppercase truncate"><?php echo $p['Addr_Street']; ?>, <?php echo $p['Addr_Brgy']; ?></p>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="handover_rider" value="1">
+                        <input type="hidden" name="order_id" value="<?php echo $p['Order_ID']; ?>">
+                        <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-xl italic uppercase tracking-widest hover:bg-white hover:text-[#E4002B] transition-all shadow-xl">
+                            Handover to Rider
+                        </button>
+                    </form>
+                </div>
+                <?php endwhile; ?>
+
+                <?php if($pickup_orders->num_rows == 0): ?>
+                    <div class="col-span-full py-20 text-center bg-gray-100 rounded-[4rem] border-2 border-dashed border-gray-200 opacity-40">
+                         <p class="kfc-font text-2xl uppercase italic text-gray-400">No riders awaiting pickup.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     </main>
 </body>

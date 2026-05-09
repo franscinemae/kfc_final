@@ -13,7 +13,6 @@ if ($_SESSION['role'] === 'Admin' && isset($_GET['branch_id'])) {
 if (isset($_POST['dispatch_order'])) {
     $order_id = (int)$_POST['order_id'];
     $rider_id = (int)$_POST['rider_id'];
-    $now = date('Y-m-d H:i:s');
     
     // Update Order
     executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id");
@@ -28,6 +27,16 @@ if (isset($_POST['dispatch_order'])) {
     }
     
     header("Location: manager_dashboard.php?tab=dispatch&dispatched=1");
+    exit();
+}
+
+// Handle Handover to Rider
+if (isset($_POST['handover_rider'])) {
+    $order_id = (int)$_POST['order_id'];
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Out for Delivery')");
+    executeQuery("UPDATE DELIVERY SET Dlvry_Status = 'In Transit' WHERE Dlvry_Order_ID = $order_id");
+    header("Location: manager_dashboard.php?tab=dispatch&handed_over=1");
     exit();
 }
 
@@ -319,7 +328,8 @@ $tab = $_GET['tab'] ?? 'dashboard';
              <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase">Dispatch Station</h1>
         </header>
         <div class="p-8">
-            <div class="grid grid-cols-1 gap-6">
+            <h3 class="kfc-font text-xl uppercase italic mb-6">1. Awaiting Rider Assignment</h3>
+            <div class="grid grid-cols-1 gap-6 mb-12">
                 <?php 
                 $dispatch_orders = executeQuery("
                     SELECT o.*, c.Cust_Fname, a.Addr_Street, a.Addr_Brgy
@@ -336,13 +346,13 @@ $tab = $_GET['tab'] ?? 'dashboard';
 
                 while($o = $dispatch_orders->fetch_assoc()):
                 ?>
-                <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-8 group relative overflow-hidden">
                     <div class="flex-1">
                         <div class="flex items-center gap-4 mb-4">
-                            <span class="bg-zinc-900 text-white p-3 rounded-2xl kfc-font text-2xl">#<?php echo $o['Order_Num']; ?></span>
+                            <span class="bg-zinc-900 text-white p-3 rounded-2xl kfc-font text-2xl italic">#<?php echo $o['Order_Num']; ?></span>
                             <span class="text-xs font-black text-green-500 uppercase tracking-widest italic">● Freshly Cooked</span>
                         </div>
-                        <h3 class="kfc-font text-3xl text-gray-900 italic"><?php echo $o['Cust_Fname']; ?></h3>
+                        <h3 class="kfc-font text-3xl text-gray-900 italic leading-none"><?php echo $o['Cust_Fname']; ?></h3>
                         <p class="text-xs font-bold text-gray-400 uppercase italic mt-1"><?php echo $o['Addr_Street']; ?>, <?php echo $o['Addr_Brgy']; ?></p>
                     </div>
                     
@@ -350,22 +360,58 @@ $tab = $_GET['tab'] ?? 'dashboard';
                         <input type="hidden" name="dispatch_order" value="1">
                         <input type="hidden" name="order_id" value="<?php echo $o['Order_ID']; ?>">
                         <div class="w-full md:w-64">
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 tracking-widest ml-2">Assign Available Rider</label>
-                            <select name="rider_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 font-black text-xs uppercase appearance-none">
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 tracking-widest ml-2 italic">Assign Fleet Rider</label>
+                            <select name="rider_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 font-black text-xs uppercase appearance-none outline-none focus:ring-2 focus:ring-[#E4002B]">
+                                <option value="">-- Select Rider --</option>
                                 <?php foreach($riders as $r): ?>
                                     <option value="<?php echo $r['Staff_ID']; ?>"><?php echo $r['Staff_Fname']; ?> (Rider)</option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <button type="submit" class="bg-[#E4002B] text-white px-10 py-5 rounded-2xl kfc-font text-xl italic uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-red-100">Send to Rider</button>
+                        <button type="submit" class="bg-[#E4002B] text-white px-10 py-5 rounded-2xl kfc-font text-xl italic uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-red-100">Deploy Rider</button>
                     </form>
                 </div>
                 <?php endwhile; ?>
                 
                 <?php if($dispatch_orders->num_rows == 0): ?>
                     <div class="p-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-gray-100 opacity-30">
-                        <span class="text-6xl block mb-6">🛵</span>
-                        <p class="kfc-font text-2xl uppercase italic tracking-widest">No orders waiting for dispatch...</p>
+                        <p class="kfc-font text-xl uppercase italic tracking-widest text-gray-400">All buckets assigned.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <h3 class="kfc-font text-xl uppercase italic mb-6">2. Ready for Pickup</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <?php 
+                $pickup_orders = executeQuery("
+                    SELECT o.*, c.Cust_Fname, s.Staff_Fname as Rider_Name
+                    FROM `ORDER` o 
+                    JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
+                    JOIN DELIVERY d ON o.Order_ID = d.Dlvry_Order_ID
+                    JOIN STAFF s ON d.Dlvry_Staff_ID = s.Staff_ID
+                    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Ready for Pickup' AND d.Dlvry_Status = 'Waiting for Pickup'
+                ");
+                while($p = $pickup_orders->fetch_assoc()):
+                ?>
+                <div class="bg-zinc-900 p-8 rounded-[2.5rem] shadow-xl">
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="bg-white text-zinc-900 px-4 py-1.5 rounded-xl kfc-font text-xl italic">#<?php echo $p['Order_Num']; ?></span>
+                        <div class="text-right">
+                             <p class="text-[8px] font-black text-zinc-500 uppercase tracking-widest leading-none mb-1 italic">Rider Assigned</p>
+                             <p class="text-xs font-black text-white uppercase italic"><?php echo $p['Rider_Name']; ?></p>
+                        </div>
+                    </div>
+                    <h4 class="kfc-font text-2xl text-white italic leading-none mb-6">Handover to <?php echo $p['Cust_Fname']; ?></h4>
+                    <form method="POST">
+                        <input type="hidden" name="handover_rider" value="1">
+                        <input type="hidden" name="order_id" value="<?php echo $p['Order_ID']; ?>">
+                        <button type="submit" class="w-full bg-[#E4002B] text-white py-4 rounded-2xl kfc-font text-lg italic uppercase tracking-widest hover:bg-white hover:text-[#E4002B] transition-all">Mark as Handed Over</button>
+                    </form>
+                </div>
+                <?php endwhile; ?>
+                <?php if($pickup_orders->num_rows == 0): ?>
+                    <div class="col-span-full p-12 text-center bg-gray-50 rounded-[2.5rem] border border-gray-100 italic opacity-40">
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">No riders waiting for handoff.</p>
                     </div>
                 <?php endif; ?>
             </div>

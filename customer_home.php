@@ -65,16 +65,10 @@ $points = $cust_q->fetch_assoc()['Cust_LoyaltyPoints'] ?? 0;
 $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
 $active_categ = $_GET['categ'] ?? 'All';
 
-// Handle URL Encoding issue with ampersand from previous versions
-$active_categ_db = $active_categ;
-if ($active_categ == 'Burgers ') { 
-    $active_categ_db = 'Burgers & Sandwiches';
-}
-
 // Fetch items with images
-$item_sql = "SELECT *, COALESCE(Item_Image, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500') as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y'";
-if ($active_categ_db != 'All') {
-    $item_sql .= " AND Item_Categ = '" . safeEscape($active_categ_db) . "'";
+$item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' ";
+if ($active_categ != 'All') {
+    $item_sql .= " AND Item_Categ = '" . safeEscape($active_categ) . "'";
 }
 $items_result = executeQuery($item_sql);
 
@@ -205,7 +199,7 @@ $tab = $_GET['tab'] ?? 'menu';
                 <div class="flex flex-wrap gap-4 mb-10">
                     <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo ($active_categ == 'All' || $active_categ == '') ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>">All</a>
                     <?php while($c = $categ_result->fetch_assoc()): ?>
-                        <a href="?tab=menu&categ=<?php echo urlencode($c['Item_Categ']); ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ_db == $c['Item_Categ'] ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
+                        <a href="?tab=menu&categ=<?php echo urlencode($c['Item_Categ']); ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $c['Item_Categ'] ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
                     <?php endwhile; ?>
                 </div>
 
@@ -478,16 +472,8 @@ $tab = $_GET['tab'] ?? 'menu';
                         <!-- Sides Selection -->
                         <div id="sides-section">
                             <h3 id="sides-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins (1)</h3>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <?php foreach(['Mashed Potato', 'Buttered Corn', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw'] as $side): ?>
-                                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-gray-100 transition-all group border-2 border-transparent has-[:checked]:border-[#E4002B] has-[:checked]:bg-red-50/50">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" name="sides[]" value="<?php echo $side; ?>" onchange="enforceLimit(this)" class="side-checkbox w-5 h-5 accent-[#E4002B] rounded-lg">
-                                        <span class="text-[10px] font-bold text-gray-700 italic"><?php echo $side; ?></span>
-                                    </div>
-                                    <span class="text-[8px] font-black text-gray-400 group-hover:text-[#E4002B]">FREE</span>
-                                </label>
-                                <?php endforeach; ?>
+                            <div id="sides-options" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <!-- Dynamically populated via JS -->
                             </div>
                         </div>
 
@@ -521,13 +507,13 @@ $tab = $_GET['tab'] ?? 'menu';
 
     <script>
         const customizationRules = <?php echo json_encode($KFC_ASSETS['customization_rules']); ?>;
+        const fixinsList = ['Mashed Potato', 'Buttered Corn', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw'];
         let currentLimit = 1;
 
         function enforceLimit(checkbox) {
             const checkedCount = document.querySelectorAll('.side-checkbox:checked').length;
             if (checkedCount > currentLimit) {
                 checkbox.checked = false;
-                alert(`You can only select up to ${currentLimit} fixins for this item.`);
             }
         }
 
@@ -538,19 +524,18 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('p-price').innerText = '₱' + parseFloat(item.Item_Price).toLocaleString(undefined, {minimumFractionDigits: 2});
             document.getElementById('p-price-hidden').value = item.Item_Price;
             
-            // Fix image display: ensure it loads or use fallback
             const imgElement = document.getElementById('p-image');
-            imgElement.src = item.Display_Image;
+            imgElement.src = item.Display_Image || 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
             document.getElementById('p-image-hidden').value = item.Display_Image;
             
             const categ = item.Item_Categ.toLowerCase();
             const name = item.Item_Name.toLowerCase();
 
-            // Recipe logic
+            // Recipe selection logic
             const isChicken = categ.includes('chicken') || name.includes('bucket') || categ.includes('buckets');
             document.getElementById('recipe-section').style.display = isChicken ? 'block' : 'none';
 
-            // Sides logic
+            // Distribution of Fixins calculation
             const hasSides = name.includes('combo') || name.includes('bucket') || categ.includes('meals') || name.includes('meal');
             document.getElementById('sides-section').style.display = hasSides ? 'block' : 'none';
 
@@ -558,13 +543,33 @@ $tab = $_GET['tab'] ?? 'menu';
             const hasDrinks = name.includes('combo') || name.includes('bucket') || name.includes('meal') || categ.includes('drinks');
             document.getElementById('drinks-section').style.display = hasDrinks ? 'block' : 'none';
             
-            // Adjust "Required" labels and logic
+            // Adjust "Required" labels and generate radio/checkbox inputs
             currentLimit = name.includes('6-pc') ? 2 : (name.includes('8-pc') ? 3 : (name.includes('10-pc') ? 4 : 1));
             document.getElementById('sides-label').innerText = `2. Select Fixins (${currentLimit})`;
 
-            // Clear previous selections
-            document.querySelectorAll('.side-checkbox').forEach(cb => cb.checked = false);
+            const sidesContainer = document.getElementById('sides-options');
+            sidesContainer.innerHTML = '';
+            
+            fixinsList.forEach(side => {
+                const inputType = currentLimit === 1 ? 'radio' : 'checkbox';
+                const inputClass = currentLimit === 1 ? '' : 'side-checkbox';
+                const onChange = currentLimit === 1 ? '' : 'onchange="enforceLimit(this)"';
+
+                sidesContainer.innerHTML += `
+                    <label class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-gray-100 transition-all group border-2 border-transparent has-[:checked]:border-[#E4002B] has-[:checked]:bg-red-50/50">
+                        <div class="flex items-center gap-3">
+                            <input type="${inputType}" name="sides[]" value="${side}" ${onChange} class="${inputClass} w-5 h-5 accent-[#E4002B] rounded-lg">
+                            <span class="text-[10px] font-bold text-gray-700 italic">${side}</span>
+                        </div>
+                        <span class="text-[8px] font-black text-gray-400 group-hover:text-[#E4002B]">FREE</span>
+                    </label>
+                `;
+            });
+
+            // Reset inputs
             document.querySelectorAll('input[type="radio"]').forEach(rb => rb.checked = false);
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelector("input[name='recipe'][value='Original Recipe']").checked = true;
             document.querySelector('textarea[name="instructions"]').value = '';
             
             document.getElementById('personalize-modal').classList.remove('hidden');
