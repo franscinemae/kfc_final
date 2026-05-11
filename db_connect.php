@@ -55,6 +55,45 @@ function executeQuery($sql) {
             $p = $this->pointer;
             $this->pointer++;
 
+            // Handle Email Filtering for Login simulation
+            if (strpos($this->sql, 'WHERE') !== false) {
+                if (strpos($this->sql, 'ADMIN@KFC.PH') !== false) {
+                    return [
+                        'id' => 1, 'pass' => 'password123', 'role' => 'Admin', 'name' => 'HQ Admin', 'branch_id' => 1, 'branch_name' => 'HQ', 'status' => 'Active',
+                        'Staff_ID' => 1, 'Staff_Fname' => 'HQ', 'Staff_Lname' => 'Admin', 'Staff_Email' => 'admin@kfc.ph', 'Role_Name' => 'Admin', 'Staff_PassHash' => 'password123'
+                    ];
+                }
+                if (strpos($this->sql, 'MANAGER@KFC.PH') !== false) {
+                    return [
+                        'id' => 2, 'pass' => 'password123', 'role' => 'Branch Manager', 'name' => 'Juan Manager', 'branch_id' => 1, 'branch_name' => 'BGC High Street', 'status' => 'Active',
+                        'Staff_ID' => 2, 'Staff_Fname' => 'Juan', 'Staff_Lname' => 'Manager', 'Staff_Email' => 'manager@kfc.ph', 'Role_Name' => 'Branch Manager', 'Staff_PassHash' => 'password123'
+                    ];
+                }
+                if (strpos($this->sql, 'KITCHEN@KFC.PH') !== false) {
+                    return [
+                        'id' => 3, 'pass' => 'password123', 'role' => 'Staff', 'name' => 'Kitchen Staff', 'branch_id' => 1, 'branch_name' => 'BGC High Street', 'status' => 'Active',
+                        'Staff_ID' => 3, 'Staff_Fname' => 'Kitchen', 'Staff_Lname' => 'Staff', 'Staff_Email' => 'kitchen@kfc.ph', 'Role_Name' => 'Staff', 'Staff_PassHash' => 'password123'
+                    ];
+                }
+                if (strpos($this->sql, 'RIDER@KFC.PH') !== false) {
+                    return [
+                        'id' => 4, 'pass' => 'password123', 'role' => 'Branch Rider', 'name' => 'Ricardo Rider', 'branch_id' => 1, 'branch_name' => 'BGC High Street', 'status' => 'Active',
+                        'Staff_ID' => 4, 'Staff_Fname' => 'Ricardo', 'Staff_Lname' => 'Rider', 'Staff_Email' => 'rider@kfc.ph', 'Role_Name' => 'Branch Rider', 'Staff_PassHash' => 'password123'
+                    ];
+                }
+                if (strpos($this->sql, 'USER@KFC.PH') !== false || strpos($this->sql, 'CUSTOMER') !== false) {
+                     // Only return customer if we are NOT in the Staff check block
+                     if (strpos($this->sql, 'CUSTOMER') !== false) {
+                        return [
+                            'id' => 10, 'pass' => 'password123', 'role' => 'Customer', 'name' => 'Francine',
+                            'Cust_ID' => 10, 'Cust_Fname' => 'Francine', 'Cust_Lname' => 'User', 'Cust_Email' => 'user@kfc.ph', 'Cust_PassHash' => 'password123'
+                        ];
+                     }
+                     // If it's the STAFF check looking for a customer email, return null to let index.php move to next check
+                     return null;
+                }
+            }
+
             if (strpos($this->sql, 'BRANCH') !== false) return ['Brnch_ID' => 1, 'Brnch_Name' => 'BGC High Street', 'Brnch_City' => 'Taguig', 'Brnch_Status' => 'Y', 'Brnch_Address' => 'High St.', 'Brnch_PhonNum' => '0917'];
             
             if (strpos($this->sql, 'MENU_ITEM') !== false) {
@@ -77,9 +116,8 @@ function executeQuery($sql) {
                     'Item_Image' => $item['Img']
                 ];
             }
-            if (strpos($this->sql, 'STAFF') !== false) return ['Staff_ID' => 1, 'Staff_Fname' => 'Admin', 'Staff_Lname' => 'KFC', 'Staff_Email' => 'admin@kfc.ph', 'Role_Name' => 'Admin', 'Staff_PassHash' => 'password123'];
-            if (strpos($this->sql, 'ORDER') !== false && strpos($this->sql, 'COUNT') !== false) return ['count' => 12];
-            if (strpos($this->sql, 'ORDER') !== false) return ['Order_ID' => 1, 'Order_Num' => 'KFC-DEMO', 'Order_Status' => 'Received', 'Order_TotalAmt' => 500, 'Order_DateTime' => date('Y-m-d H:i:s'), 'Brnch_Name' => 'BGC', 'Cust_Fname' => 'Guest'];
+            if (strpos($this->sql, 'ORDER') !== false && strpos($this->sql, 'COUNT') !== false) return ['count' => 12, 'c' => 12];
+            if (strpos($this->sql, 'ORDER') !== false) return ['Order_ID' => 1, 'Order_Num' => 'KFC-DEMO', 'Order_Status' => 'Received', 'Order_TotalAmt' => 500, 'Order_DateTime' => date('Y-m-d H:i:s'), 'Brnch_Name' => 'BGC', 'Cust_Fname' => 'Francine'];
             return [];
         }
     };
