@@ -134,7 +134,7 @@ $tab = $_GET['tab'] ?? 'menu';
         <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0">
             <div class="p-6 bg-[#E4002B] flex items-center justify-center space-x-2">
                 <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-red-600 font-bold text-xl">
-                   <img src="https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png" class="w-8">
+                   <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-8">
                 </div>
                 <span class="text-white kfc-font text-2xl tracking-tighter">PH DELIVERY</span>
             </div>

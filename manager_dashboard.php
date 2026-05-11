@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/assets.php';
 checkRole(['Branch Manager', 'Admin']);
 
 // Support Admin viewing specific branch
@@ -176,7 +177,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
 <body class="flex">
     <aside class="w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex flex-col">
         <div class="p-6 bg-[#E4002B] flex items-center justify-center space-x-2">
-            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#E4002B] font-bold">KFC</div>
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-7">
+            </div>
             <span class="text-white kfc-font text-2xl tracking-tighter">OPERATIONS</span>
         </div>
         <nav class="flex-1 mt-8">

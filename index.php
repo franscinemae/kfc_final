@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/assets.php';
 
 if (isset($_POST['login'])) {
     $email = $_POST['email'];
@@ -76,7 +77,7 @@ if (isset($_POST['login'])) {
     <div class="max-w-md w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden">
         <div class="bg-[#E4002B] p-10 text-center">
             <div class="w-24 h-24 bg-white rounded-full mx-auto flex items-center justify-center mb-6 shadow-xl">
-                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png" class="w-16">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-16">
             </div>
             <h1 class="kfc-font text-4xl text-white tracking-widest leading-none">KFC PHILIPPINES</h1>
             <p class="text-white/60 text-[10px] font-black uppercase tracking-[0.2em] mt-2">Operations Portal</p>

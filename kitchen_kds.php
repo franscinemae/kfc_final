@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/assets.php';
 checkRole(['Staff', 'Admin', 'Branch Manager']);
 
 $branch_id = $_SESSION['branch_id'];
@@ -78,8 +79,8 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
 <body class="min-h-screen p-8 bg-zinc-50">
     <header class="flex justify-between items-start mb-12 border-b border-gray-100 pb-8">
         <div class="flex items-center gap-8">
-            <div class="bg-[#E4002B] p-5 rounded-[2rem] shadow-xl shadow-red-100">
-                <span class="text-4xl">🍗</span>
+            <div class="bg-white border-2 border-[#E4002B] p-4 rounded-[2rem] shadow-xl shadow-red-100 flex items-center justify-center overflow-hidden">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-12">
             </div>
             <div>
                 <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Kitchen Display</h1>

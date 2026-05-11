@@ -167,8 +167,10 @@ $tab = $_GET['tab'] ?? 'staff';
 <body class="flex">
     <aside class="w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex flex-col">
         <div class="p-6 bg-zinc-900 flex items-center justify-center space-x-2">
-            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-zinc-900 font-bold italic">HQ</div>
-            <span class="text-white kfc-font text-2xl tracking-tighter">ADMIN</span>
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-7">
+            </div>
+            <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic">HQ Portal</span>
         </div>
         <nav class="flex-1 mt-8">
                     <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>

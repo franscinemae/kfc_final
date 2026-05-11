@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/assets.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -50,7 +51,9 @@ if (isset($_POST['register'])) {
         <div class="absolute top-0 left-0 w-full h-2 bg-[#E4002B]"></div>
         
         <div class="text-center mb-10">
-            <div class="w-16 h-16 bg-[#E4002B] rounded-full flex items-center justify-center mx-auto mb-4 text-white kfc-font text-2xl italic">KFC</div>
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-[#E4002B] overflow-hidden">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
+            </div>
             <h1 class="kfc-font text-3xl text-gray-900 uppercase">Create Account</h1>
             <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">Join the Bucket Life</p>
         </div>
