@@ -92,9 +92,14 @@ if (isset($_GET['dismiss_issue'])) {
 // Handle Request Revoke Staff
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
-    // Instead of deleting, mark for admin review
-    executeQuery("UPDATE STAFF SET Staff_Status = 'Pending Deactivation' WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
-    header("Location: manager_dashboard.php?tab=staff&requested=1");
+    if ($_SESSION['role'] === 'Admin') {
+        executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid");
+        header("Location: manager_dashboard.php?tab=staff&revoked=1");
+    } else {
+        // Instead of deleting, mark for admin review
+        executeQuery("UPDATE STAFF SET Staff_Status = 'Pending Deactivation' WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
+        header("Location: manager_dashboard.php?tab=staff&requested=1");
+    }
     exit();
 }
 
@@ -194,6 +199,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <div class="flex-1 overflow-hidden">
                 <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
                 <p class="text-[11px] font-bold text-gray-900 truncate"><?php echo $_SESSION['name']; ?></p>
+                <?php if($_SESSION['role'] === 'Branch Manager'): ?>
+                    <p class="text-[8px] font-bold text-amber-600 uppercase tracking-tighter mt-1 italic">Limited Permissions</p>
+                <?php endif; ?>
             </div>
             <a href="logout.php" class="text-[10px] font-black text-[#E4002B] uppercase hover:underline">Logout</a>
         </div>
@@ -448,7 +456,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Personnel Role</label>
                         <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm font-bold">
                             <?php 
-                            $roles_q = executeQuery("SELECT Role_ID, Role_Name FROM ROLE WHERE Role_Name IN ('Staff', 'Branch Rider')");
+                            // Restrict Roles for Branch Manager: Only Staff and Branch Rider
+                            $roles_filter = ($_SESSION['role'] === 'Admin') ? "('Branch Manager', 'Staff', 'Branch Rider')" : "('Staff', 'Branch Rider')";
+                            $roles_q = executeQuery("SELECT Role_ID, Role_Name FROM ROLE WHERE Role_Name IN $roles_filter");
                             while($rr = $roles_q->fetch_assoc()):
                             ?>
                                 <option value="<?php echo $rr['Role_ID']; ?>"><?php echo $rr['Role_Name']; ?></option>

@@ -180,8 +180,53 @@ $tab = $_GET['tab'] ?? 'staff';
                      <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Staff Management</h1>
                      <a href="dashboard_router.php?back=1" class="text-[10px] text-gray-400 font-bold uppercase hover:text-red-500 tracking-widest mt-2 flex items-center gap-1">← Back to HQ Dashboard</a>
                 </div>
-                <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Personnel</button>
+                <div class="flex gap-4">
+                    <?php 
+                    $pending_count = executeQuery("SELECT COUNT(*) as c FROM STAFF WHERE Staff_Status IN ('Pending Approval', 'Pending Deactivation')")->fetch_assoc()['c'];
+                    if($pending_count > 0): ?>
+                        <div class="bg-amber-100 text-amber-700 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center gap-2 border border-amber-200">
+                             <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                             </span>
+                             <?php echo $pending_count; ?> Pending Approvals Items
+                        </div>
+                    <?php endif; ?>
+                    <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Personnel</button>
+                </div>
             </header>
+
+            <?php 
+            $pending_actions = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID WHERE s.Staff_Status IN ('Pending Approval', 'Pending Deactivation')");
+            if($pending_actions->num_rows > 0):
+            ?>
+            <div class="mb-12 bg-zinc-900 p-8 rounded-[3rem] shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-10 opacity-10 text-9xl font-black italic text-white pointer-events-none">APPROVALS</div>
+                <h3 class="kfc-font text-2xl text-white uppercase italic mb-6">Action Required: Field Approvals</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <?php while($ps = $pending_actions->fetch_assoc()): ?>
+                    <div class="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/10 flex justify-between items-center group hover:bg-white/20 transition-all">
+                        <div>
+                            <p class="text-[10px] font-black <?php echo $ps['Staff_Status'] == 'Pending Approval' ? 'text-green-400' : 'text-red-400'; ?> uppercase tracking-widest mb-1 italic">
+                                <?php echo $ps['Staff_Status'] == 'Pending Approval' ? 'Admission Request' : 'Deactivation Request'; ?>
+                            </p>
+                            <h4 class="font-bold text-white text-lg"><?php echo $ps['Staff_Fname'] . ' ' . $ps['Staff_Lname']; ?></h4>
+                            <p class="text-xs text-zinc-400 uppercase font-black italic tracking-tighter"><?php echo $ps['Role_Name']; ?> @ <?php echo $ps['Brnch_Name']; ?></p>
+                        </div>
+                        <div class="flex gap-2">
+                             <?php if($ps['Staff_Status'] == 'Pending Approval'): ?>
+                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-green-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-green-600 shadow-lg shadow-green-900/20">Approve</a>
+                                 <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Reject</a>
+                             <?php else: ?>
+                                 <a href="?tab=staff&confirm_revoke=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 shadow-lg shadow-red-900/20">Confirm</a>
+                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Dismiss</a>
+                             <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php endwhile; ?>
+                </div>
+            </div>
+            <?php endif; ?>
 
             <div id="manager-modal" class="hidden mb-12 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden relative">
                 <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
