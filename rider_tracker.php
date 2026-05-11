@@ -22,9 +22,11 @@ if (isset($_GET['complete_delivery'])) {
     $order_id = (int)$_GET['complete_delivery'];
     $now = date('Y-m-d H:i:s');
     // Update Order
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Delivered' WHERE Order_ID = $order_id");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'Delivered', Order_Payment_Status = 'Paid' WHERE Order_ID = $order_id");
     // Update Delivery
     executeQuery("UPDATE DELIVERY SET Dlvry_CompleteTm = '$now', Dlvry_Status = 'Completed' WHERE Dlvry_Order_ID = $order_id");
+    // Update Payment table record
+    executeQuery("UPDATE PAYMENT SET Pay_Status = 'Paid' WHERE Pay_Order_ID = $order_id");
     header("Location: rider_tracker.php");
     exit();
 }

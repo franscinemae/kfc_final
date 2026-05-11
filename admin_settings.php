@@ -51,6 +51,21 @@ if (isset($_POST['onboard_personnel'])) {
     exit();
 }
 
+// Handle Update Menu Item
+if (isset($_POST['update_menu_item'])) {
+    $id = (int)$_POST['item_id'];
+    $name = safeEscape($_POST['name']);
+    $category = safeEscape($_POST['category']);
+    $desc = safeEscape($_POST['desc']);
+    $price = (float)$_POST['price'];
+    $image = safeEscape($_POST['image']);
+    
+    $sql = "UPDATE MENU_ITEM SET Item_Name='$name', Item_Categ='$category', Item_Desc='$desc', Item_Price=$price, Item_Image='$image' WHERE Item_ID=$id";
+    executeQuery($sql);
+    header("Location: admin_settings.php?tab=menu&updated=1");
+    exit();
+}
+
 // Handle Add Menu Item
 if (isset($_POST['add_menu_item'])) {
     $name = safeEscape($_POST['name']);
@@ -395,9 +410,65 @@ $tab = $_GET['tab'] ?? 'staff';
 
         <?php elseif($tab == 'menu'): ?>
             <header class="flex justify-between items-center mb-10">
-                <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">KFC Catalog</h1>
-                <button onclick="document.getElementById('menu-modal').classList.toggle('hidden')" class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
+                <div class="flex flex-col">
+                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog</h1>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic mt-1">Manage global menu items and local asset paths</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="bg-amber-50 border border-amber-200 px-6 py-3 rounded-2xl flex items-center gap-3">
+                         <span class="text-xl">📁</span>
+                         <div>
+                             <p class="text-[8px] font-black text-amber-600 uppercase leading-none mb-1">Local Assets Note</p>
+                             <p class="text-[10px] font-bold text-amber-800 leading-tight">Place images in <code class="bg-amber-200/50 px-1 rounded">uploads/</code> and use that path below.</p>
+                         </div>
+                    </div>
+                    <button onclick="document.getElementById('menu-modal').classList.toggle('hidden')" class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
+                </div>
             </header>
+
+            <div id="edit-menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-[#E4002B] border-2 shadow-2xl overflow-hidden relative">
+                <div class="absolute top-0 right-0 p-4">
+                    <button onclick="document.getElementById('edit-menu-modal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
+                </div>
+                <h3 class="kfc-font text-xl mb-6 uppercase text-[#E4002B] italic">Edit Menu Item Configuration</h3>
+                <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <input type="hidden" name="update_menu_item" value="1">
+                    <input type="hidden" name="item_id" id="edit-item-id">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
+                        <input type="text" name="name" id="edit-item-name" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
+                        <select name="category" id="edit-item-categ" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
+                            <option>Buckets</option>
+                            <option>Chicken Meals</option>
+                            <option>Burgers & Sandwiches</option>
+                            <option>Snacks</option>
+                            <option>Desserts</option>
+                            <option>Drinks</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
+                        <textarea name="desc" id="edit-item-desc" rows="2" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm"></textarea>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
+                        <input type="number" step="0.01" name="price" id="edit-item-price" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Local Path)</label>
+                        <input type="text" name="image" id="edit-item-image" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
+                        <img id="edit-item-preview" src="" class="h-full object-cover w-full">
+                    </div>
+                    <div class="md:col-span-3 flex justify-end gap-4 mt-4">
+                        <button type="submit" class="bg-zinc-900 text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">Update Changes</button>
+                    </div>
+                </form>
+            </div>
 
             <div id="menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden">
                 <h3 class="kfc-font text-xl mb-6 uppercase">New Item Registration</h3>
@@ -427,10 +498,10 @@ $tab = $_GET['tab'] ?? 'staff';
                         <input type="number" step="0.01" name="price" required placeholder="0.00" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image URL</label>
-                        <input type="url" name="image" id="menu-image-input" placeholder="https://..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Local Path)</label>
+                        <input type="text" name="image" id="menu-image-input" placeholder="e.g., uploads/item.jpg or https://..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
-                    <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px]">
+                    <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
                         <img id="menu-image-preview" src="https://images.unsplash.com/photo-1562967914-608f82629710?w=100" class="h-full object-cover w-full opacity-50">
                     </div>
                     <div class="md:col-span-3 flex justify-end gap-4 mt-4">
@@ -453,14 +524,23 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-                <?php while($item = $menu_result->fetch_assoc()): ?>
+                <?php while($item = $menu_result->fetch_assoc()): 
+                    $mapped_image = getKFCImage($item['Item_Name'], $item['Item_Image']);
+                ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $item['Item_Image']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                        <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="absolute top-4 right-4 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
-                            <?php echo $item['Item_IsAvail'] == 'Y' ? 'Available' : 'Sold Out'; ?>
-                        </a>
+                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
+                                <?php echo $item['Item_IsAvail'] == 'Y' ? 'Available' : 'Sold Out'; ?>
+                            </a>
+                        </div>
+                        <?php 
+                            $js_item = $item;
+                            $js_item['mapped_image'] = $mapped_image;
+                        ?>
+                        <button onclick='openEditMenu(<?php echo json_encode($js_item); ?>)' class="absolute bottom-4 left-4 bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">Edit Info</button>
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
                          <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
@@ -619,6 +699,23 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
 
             <script>
+                function openEditMenu(item) {
+                     document.getElementById('edit-item-id').value = item.Item_ID;
+                     document.getElementById('edit-item-name').value = item.Item_Name;
+                     document.getElementById('edit-item-categ').value = item.Item_Categ;
+                     document.getElementById('edit-item-desc').value = item.Item_Desc;
+                     document.getElementById('edit-item-price').value = item.Item_Price;
+                     document.getElementById('edit-item-image').value = item.Item_Image;
+                     document.getElementById('edit-item-preview').src = item.mapped_image;
+                     
+                     document.getElementById('edit-menu-modal').classList.remove('hidden');
+                     window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                document.getElementById('edit-item-image').addEventListener('input', function(e) {
+                    document.getElementById('edit-item-preview').src = e.target.value;
+                });
+
                 async function updateStats() {
                     try {
                         const response = await fetch('api_stats.php');

@@ -1,12 +1,14 @@
 <?php
 /**
  * Centralized Asset Management for KFC App
- * Maps items to images and customization rules
+ * Use this file to map item names to pictures. 
+ * You can use full URLs or local paths (e.g., 'uploads/my_chicken.jpg')
  */
 
-define('ASSETS_DIR', 'https://images.unsplash.com/');
-
 $KFC_ASSETS = [
+    'app_logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
+    'default_item' => 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
+    
     'categories' => [
         'Buckets' => [
             'icon' => '🍗',
@@ -82,7 +84,16 @@ $KFC_ASSETS = [
     ]
 ];
 
-function getKFCImage($name) {
+function getKFCImage($name, $db_image = null) {
     global $KFC_ASSETS;
-    return $KFC_ASSETS['menu_items'][$name] ?? 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
+    // Prefer database image if provided and not empty
+    if (!empty($db_image)) return $db_image;
+    
+    // Fallback to assets manifest
+    if (isset($KFC_ASSETS['menu_items'][$name])) {
+        return $KFC_ASSETS['menu_items'][$name];
+    }
+    
+    // Final fallback
+    return $KFC_ASSETS['default_item'] ?? 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
 }

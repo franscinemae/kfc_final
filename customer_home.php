@@ -194,10 +194,13 @@ $tab = $_GET['tab'] ?? 'menu';
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    <?php while($item = $items_result->fetch_assoc()): ?>
+                    <?php while($item = $items_result->fetch_assoc()): 
+                        $mapped_image = getKFCImage($item['Item_Name'], $item['Display_Image']);
+                        $item['Display_Image'] = $mapped_image; // Overwrite with mapped URL for JS
+                    ?>
                     <div class="bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all group flex flex-col relative">
                         <div class="aspect-[4/3] relative overflow-hidden bg-zinc-100">
-                             <img src="<?php echo $item['Display_Image']; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                             <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                              <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                         </div>
                         <div class="p-6 flex-1 flex flex-col">

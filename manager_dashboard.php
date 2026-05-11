@@ -299,6 +299,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                             <th class="px-8 py-4">Ticket</th>
                             <th class="px-8 py-4">Customer</th>
                             <th class="px-8 py-4">Total</th>
+                            <th class="px-8 py-4">Payment</th>
                             <th class="px-8 py-4">Status</th>
                             <th class="px-8 py-4">Actions</th>
                         </tr>
@@ -309,6 +310,10 @@ $tab = $_GET['tab'] ?? 'dashboard';
                             <td class="px-8 py-5 font-bold text-gray-900">#<?php echo $order['Order_Num']; ?></td>
                             <td class="px-8 py-5 font-medium text-gray-600">Customer #<?php echo $order['Order_Cust_ID']; ?></td>
                             <td class="px-8 py-5 font-black text-gray-900">₱<?php echo number_format($order['Order_TotalAmt'], 2); ?></td>
+                            <td class="px-8 py-5">
+                                 <p class="text-[10px] font-black text-gray-900 leading-none mb-1 uppercase tracking-tighter"><?php echo $order['Order_Payment_Method']; ?></p>
+                                 <span class="text-[9px] font-bold <?php echo $order['Order_Payment_Status'] == 'Paid' ? 'text-green-500' : 'text-amber-500'; ?> uppercase"><?php echo $order['Order_Payment_Status']; ?></span>
+                            </td>
                             <td class="px-8 py-5">
                                 <span class="px-3 py-1 <?php 
                                     echo $order['Order_Status'] == 'Delivered' ? 'bg-green-50 text-green-600' : 

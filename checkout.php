@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/assets.php';
 checkRole(['Customer']);
 
 $cust_id = $_SESSION['user_id'];
@@ -158,7 +159,7 @@ if (isset($_POST['place_order'])) {
                             <div class="flex items-center justify-between mb-6">
                                 <div class="flex items-center gap-6">
                                     <div class="w-20 h-20 bg-zinc-50 rounded-2xl overflow-hidden">
-                                        <img src="<?php echo $item['image']; ?>" class="w-full h-full object-cover">
+                                        <img src="<?php echo getKFCImage($item['name'], $item['image']); ?>" class="w-full h-full object-cover">
                                     </div>
                                     <div>
                                         <h4 class="text-gray-900 text-lg font-black italic uppercase leading-none mb-2"><?php echo $item['name']; ?></h4>

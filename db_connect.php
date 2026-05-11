@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $servername = "localhost";
 $username = "root";
-$password = "Cine92004"; // Your XAMPP password
+$password = ""; // Your XAMPP password
 $dbname = "kfc_delivery";
 
 try {
