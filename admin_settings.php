@@ -176,9 +176,25 @@ $tab = $_GET['tab'] ?? 'staff';
     <main class="flex-1 p-8">
         <?php if($tab == 'staff'): ?>
             <header class="flex justify-between items-center mb-10">
-                <div>
+                <div class="flex flex-col">
                      <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Staff Management</h1>
-                     <a href="dashboard_router.php?back=1" class="text-[10px] text-gray-400 font-bold uppercase hover:text-red-500 tracking-widest mt-2 flex items-center gap-1">← Back to HQ Dashboard</a>
+                     <div class="flex items-center gap-3 mt-2">
+                        <a href="dashboard_router.php?back=1" class="text-[10px] text-gray-400 font-bold uppercase hover:text-red-500 tracking-widest flex items-center gap-1">← Back to HQ Dashboard</a>
+                        <span class="text-gray-200">|</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Store Focus:</span>
+                            <select onchange="window.location.href='?tab=staff&f_branch=' + this.value" class="bg-transparent text-[10px] font-black uppercase text-[#E4002B] outline-none cursor-pointer">
+                                <option value="">All Branches</option>
+                                <?php 
+                                $f_brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
+                                $active_f = $_GET['f_branch'] ?? '';
+                                while($fb = $f_brs->fetch_assoc()):
+                                ?>
+                                    <option value="<?php echo $fb['Brnch_ID']; ?>" <?php echo $active_f == $fb['Brnch_ID'] ? 'selected' : ''; ?>><?php echo $fb['Brnch_Name']; ?></option>
+                                <?php endwhile; ?>
+                            </select>
+                        </div>
+                     </div>
                 </div>
                 <div class="flex gap-4">
                     <?php 
@@ -265,7 +281,11 @@ $tab = $_GET['tab'] ?? 'staff';
                         <select name="branch_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
                             <?php 
                             $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
-                            while($br = $brs->fetch_assoc()) echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
+                            $cur_f = $_GET['f_branch'] ?? '';
+                            while($br = $brs->fetch_assoc()) {
+                                $sel = ($cur_f == $br['Brnch_ID']) ? 'selected' : '';
+                                echo "<option value='{$br['Brnch_ID']}' $sel>{$br['Brnch_Name']}</option>";
+                            }
                             ?>
                         </select>
                     </div>
@@ -281,7 +301,12 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
 
             <?php 
-            $br_groups = executeQuery("SELECT * FROM BRANCH ORDER BY Brnch_Name ASC");
+            $f_branch_id = $_GET['f_branch'] ?? '';
+            $br_query = "SELECT * FROM BRANCH";
+            if($f_branch_id) $br_query .= " WHERE Brnch_ID = " . (int)$f_branch_id;
+            $br_query .= " ORDER BY Brnch_Name ASC";
+            
+            $br_groups = executeQuery($br_query);
             while($bg = $br_groups->fetch_assoc()):
                 $bid = $bg['Brnch_ID'];
                 $members = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $bid");
