@@ -42,15 +42,41 @@ function executeQuery($sql) {
 
     // PREVIEW FALLBACK: Returns mock data so you can see the UI design here
     return new class($sql) {
-        public $num_rows = 1;
+        public $num_rows = 3;
         private $sql;
         private $pointer = 0;
-        public function __construct($sql) { $this->sql = strtoupper($sql); }
+        public function __construct($sql) { 
+            $this->sql = strtoupper($sql); 
+            if (strpos($this->sql, 'DISTINCT ITEM_CATEG') !== false) $this->num_rows = 5;
+            if (strpos($this->sql, 'WHERE ITEM_CATEG') !== false) $this->num_rows = 2;
+        }
         public function fetch_assoc() {
-            if ($this->pointer > 0) return null;
+            if ($this->pointer >= $this->num_rows) return null;
+            $p = $this->pointer;
             $this->pointer++;
+
             if (strpos($this->sql, 'BRANCH') !== false) return ['Brnch_ID' => 1, 'Brnch_Name' => 'BGC High Street', 'Brnch_City' => 'Taguig', 'Brnch_Status' => 'Y', 'Brnch_Address' => 'High St.', 'Brnch_PhonNum' => '0917'];
-            if (strpos($this->sql, 'MENU_ITEM') !== false) return ['Item_ID' => 1, 'Item_Name' => '6pc Bucket Meal', 'Item_Price' => 499, 'Item_Categ' => 'Chicken', 'Item_IsAvail' => 'Y', 'Item_Image' => '🍗'];
+            
+            if (strpos($this->sql, 'MENU_ITEM') !== false) {
+                if (strpos($this->sql, 'DISTINCT ITEM_CATEG') !== false) {
+                    $cats = ['Buckets', 'Chicken Meals', 'Snacks', 'Desserts', 'Drinks'];
+                    return ['Item_Categ' => $cats[$p % count($cats)]];
+                }
+                $items = [
+                    ['ID' => 1, 'Name' => '6pc Bucket Meal', 'Price' => 675, 'Cat' => 'Buckets', 'Img' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b4'],
+                    ['ID' => 2, 'Name' => 'Chocolate Sundae', 'Price' => 45, 'Cat' => 'Desserts', 'Img' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800'],
+                    ['ID' => 3, 'Name' => 'Zinger Burger', 'Price' => 159, 'Cat' => 'Burgers & Sandwiches', 'Img' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d0']
+                ];
+                $item = $items[$p % count($items)];
+                return [
+                    'Item_ID' => $item['ID'], 
+                    'Item_Name' => $item['Name'], 
+                    'Item_Price' => $item['Price'], 
+                    'Item_Categ' => $item['Cat'], 
+                    'Item_IsAvail' => 'Y', 
+                    'Item_Image' => $item['Img']
+                ];
+            }
             if (strpos($this->sql, 'STAFF') !== false) return ['Staff_ID' => 1, 'Staff_Fname' => 'Admin', 'Staff_Lname' => 'KFC', 'Staff_Email' => 'admin@kfc.ph', 'Role_Name' => 'Admin', 'Staff_PassHash' => 'password123'];
             if (strpos($this->sql, 'ORDER') !== false && strpos($this->sql, 'COUNT') !== false) return ['count' => 12];
             if (strpos($this->sql, 'ORDER') !== false) return ['Order_ID' => 1, 'Order_Num' => 'KFC-DEMO', 'Order_Status' => 'Received', 'Order_TotalAmt' => 500, 'Order_DateTime' => date('Y-m-d H:i:s'), 'Brnch_Name' => 'BGC', 'Cust_Fname' => 'Guest'];
