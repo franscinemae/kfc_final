@@ -135,9 +135,19 @@ $db->exec($schema);
 // Seed basic data if empty
 $count = $db->query("SELECT COUNT(*) FROM ROLE")->fetchColumn();
 if ($count == 0) {
-    $db->exec("INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Staff'), ('Branch Rider')");
-    $db->exec("INSERT INTO BRANCH (Brnch_Name, Brnch_City, Brnch_Status) VALUES ('BGC High Street', 'Taguig', 'Y'), ('Makati Ave', 'Makati', 'Y')");
-    $db->exec("INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash) VALUES (1, 1, 'Admin', 'KFC', 'admin@kfc.ph', 'password123'), (1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', 'password123')");
+    $db->exec("INSERT INTO ROLE (Role_ID, Role_Name) VALUES (1, 'Admin'), (2, 'Branch Manager'), (3, 'Staff'), (4, 'Branch Rider')");
+    $db->exec("INSERT INTO BRANCH (Brnch_ID, Brnch_Name, Brnch_City, Brnch_Status) VALUES (1, 'BGC High Street', 'Taguig', 'Y'), (2, 'Makati Ave', 'Makati', 'Y')");
+    
+    // Users from the provided screenshot
+    $db->exec("INSERT INTO STAFF (Staff_ID, Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash, Staff_Status) VALUES 
+        (1, 1, 1, 'Admin', 'KFC', 'admin@kfc.ph', 'password123', 'Active'),
+        (2, 1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', 'password123', 'Active'),
+        (4, 1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', 'password123', 'Active'),
+        (5, 1, 3, 'brody', 'patual', 'brody@gmail.com', 'password123', 'Active'),
+        (6, 2, 2, 'kristine', 'namocatcat', 'kristine@gmail.com', 'password123', 'Active'),
+        (7, 2, 4, 'francis', 'ramirez', 'fran.cisemacon@gmail.com', 'password123', 'Active'),
+        (8, 2, 3, 'camela', 'patual', 'camela@gmail.com', 'password123', 'Active')
+    ");
     $db->exec("INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Image) VALUES 
         ('6pc Bucket Meal', 'Buckets', 499, '🍗'), 
         ('12pc Bucket Pack', 'Buckets', 899, '🍗'),
