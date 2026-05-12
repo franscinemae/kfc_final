@@ -149,5 +149,5 @@ if ($count == 0) {
     ");
 }
 
-echo "Database initialized with SQLite!";
+// echo "Database initialized with SQLite!";
 ?>
