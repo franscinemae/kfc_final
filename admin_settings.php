@@ -176,7 +176,8 @@ $tab = $_GET['tab'] ?? 'staff';
                     <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>
             <div class="px-6 mb-4">
                 <p class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                <p class="text-[11px] font-bold text-white truncate"><?php echo $_SESSION['name']; ?></p>
+                <p class="text-[11px] font-extrabold text-white truncate leading-tight"><?php echo $_SESSION['name']; ?></p>
+                <p class="text-[8px] font-bold text-gray-500 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ Operations'; ?></p>
             </div>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👤 Customer Matrix</a>

@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/assets.php';
 checkRole(['Branch Rider', 'Admin', 'Branch Manager']);
 
 $branch_id = $_SESSION['branch_id'] ?? 1;
@@ -73,14 +72,13 @@ $active_q = executeQuery("
     <div class="max-w-2xl w-full">
         <header class="flex justify-between items-start mb-12">
             <div class="flex items-center gap-6">
-                <div class="w-16 h-16 bg-white border-2 border-[#E4002B] rounded-[2rem] flex items-center justify-center shadow-xl shadow-red-100 overflow-hidden">
-                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
-                </div>
+                <div class="w-16 h-16 bg-[#E4002B] rounded-[2rem] flex items-center justify-center text-3xl shadow-xl shadow-red-100">🛵</div>
                 <div>
                     <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Moto Dispatch</h1>
                     <div class="flex flex-col mt-2 leading-none">
                         <span class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] mb-1 italic"><?php echo $_SESSION['role']; ?></span>
-                        <span class="text-sm font-bold text-gray-900"><?php echo $_SESSION['name']; ?></span>
+                        <span class="text-sm font-extrabold text-gray-900 leading-tight"><?php echo $_SESSION['name']; ?></span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?></span>
                     </div>
                     <div class="flex gap-4 mt-3">
                          <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>

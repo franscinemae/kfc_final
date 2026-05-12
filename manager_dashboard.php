@@ -121,6 +121,15 @@ if (isset($_POST['toggle_weather'])) {
     exit();
 }
 
+// Handle Toggle Menu Availability
+if (isset($_GET['toggle_item'])) {
+    $iid = (int)$_GET['toggle_item'];
+    $status = $_GET['status'] == 'Y' ? 'N' : 'Y';
+    executeQuery("UPDATE MENU_ITEM SET Item_IsAvail = '$status' WHERE Item_ID = $iid");
+    header("Location: manager_dashboard.php?tab=menu");
+    exit();
+}
+
 $branch_id = $_SESSION['branch_id'];
 $branch_q = executeQuery("SELECT * FROM BRANCH WHERE Brnch_ID = $branch_id");
 $branch = $branch_q->fetch_assoc();
@@ -186,6 +195,8 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Store Operations</div>
             <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Real-time Dashboard</a>
             <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📦 Order Handoff</a>
+            <a href="?tab=tracking" class="flex items-center px-6 py-4 <?php echo $tab == 'tracking' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📍 Order Tracking</a>
+            <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🛠️ Store Menu</a>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
             <a href="?tab=feedback" class="flex items-center px-6 py-4 <?php echo $tab == 'feedback' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">⭐ Feedbacks</a>
             
@@ -201,10 +212,8 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <div class="w-10 h-10 rounded-2xl bg-zinc-900 text-white flex items-center justify-center text-xs font-black italic"><?php echo substr($_SESSION['name'], 0, 1); ?></div>
             <div class="flex-1 overflow-hidden">
                 <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                <p class="text-[11px] font-bold text-gray-900 truncate"><?php echo $_SESSION['name']; ?></p>
-                <?php if($_SESSION['role'] === 'Branch Manager'): ?>
-                    <p class="text-[8px] font-bold text-amber-600 uppercase tracking-tighter mt-1 italic">Limited Permissions</p>
-                <?php endif; ?>
+                <p class="text-[11px] font-extrabold text-gray-900 truncate leading-tight"><?php echo $_SESSION['name']; ?></p>
+                <p class="text-[8px] font-bold text-gray-400 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?></p>
             </div>
             <a href="logout.php" class="text-[10px] font-black text-[#E4002B] uppercase hover:underline">Logout</a>
         </div>
@@ -433,7 +442,90 @@ $tab = $_GET['tab'] ?? 'dashboard';
             </div>
         </div>
 
-        <?php elseif($tab == 'staff'): ?>
+        <?php elseif($tab == 'tracking'): ?>
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
+             <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase">Rider & Delivery Tracking</h1>
+        </header>
+        <div class="p-8">
+            <div class="grid grid-cols-1 gap-6">
+                <?php 
+                $active_deliveries = executeQuery("
+                    SELECT d.*, o.Order_Num, o.Order_TotalAmt, c.Cust_Fname, s.Staff_Fname as Rider_Name, a.Addr_Street
+                    FROM DELIVERY d
+                    JOIN `ORDER` o ON d.Dlvry_Order_ID = o.Order_ID
+                    JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
+                    JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
+                    JOIN STAFF s ON d.Dlvry_Staff_ID = s.Staff_ID
+                    WHERE o.Order_Brnch_ID = $branch_id AND d.Dlvry_Status NOT IN ('Completed', 'Cancelled')
+                ");
+                while($ad = $active_deliveries->fetch_assoc()):
+                ?>
+                <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-8">
+                    <div class="flex items-center gap-6">
+                        <div class="w-16 h-16 bg-zinc-900 text-white rounded-3xl flex items-center justify-center text-2xl">🛵</div>
+                        <div>
+                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Ticket #<?php echo $ad['Order_Num']; ?></p>
+                            <h4 class="kfc-font text-2xl text-gray-900 italic"><?php echo $ad['Rider_Name']; ?></h4>
+                            <p class="text-xs font-bold text-[#E4002B] uppercase">Status: <?php echo $ad['Dlvry_Status']; ?></p>
+                        </div>
+                    </div>
+                    <div class="flex-1 border-x border-gray-50 px-8">
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Customer / Destination</p>
+                        <p class="text-sm font-bold text-gray-900"><?php echo $ad['Cust_Fname']; ?></p>
+                        <p class="text-[10px] text-gray-500 font-medium truncate"><?php echo $ad['Addr_Street']; ?></p>
+                    </div>
+                    <div class="text-right">
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Collection</p>
+                         <p class="font-black text-xl text-gray-900 leading-none">₱<?php echo number_format($ad['Order_TotalAmt'], 2); ?></p>
+                    </div>
+                </div>
+                <?php endwhile; ?>
+                <?php if($active_deliveries->num_rows == 0): ?>
+                    <div class="p-20 text-center bg-gray-50 rounded-[3rem] border border-gray-100 opacity-40 italic">
+                         <p class="kfc-font text-xl uppercase text-gray-400">No active delivery flights.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php elseif($tab == 'menu'): ?>
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
+             <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase">Store Menu Availability</h1>
+        </header>
+        <div class="p-8">
+            <div class="bg-amber-50 border border-amber-100 p-6 rounded-[2rem] mb-8 flex items-center gap-4">
+                <span class="text-2xl">💡</span>
+                <p class="text-xs font-bold text-amber-800 leading-relaxed italic">Managers can toggle item availability based on local stock. Only HQ Admins can modify global item details or register new catalog items.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <?php 
+                $menu_q = executeQuery("SELECT * FROM MENU_ITEM");
+                while($item = $menu_q->fetch_assoc()): 
+                    $mapped_image = getKFCImage($item['Item_Name'], $item['Item_Image']);
+                ?>
+                <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">
+                    <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
+                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="absolute bottom-4 left-4 right-4 text-center py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-sm transition-all <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600 hover:bg-green-50' : 'bg-red-500 text-white hover:bg-red-600'; ?>">
+                            <?php echo $item['Item_IsAvail'] == 'Y' ? 'Mark Sold Out' : 'Mark Available'; ?>
+                        </a>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                         <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
+                         <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-1"><?php echo $item['Item_Categ']; ?></p>
+                         <div class="flex items-center gap-2">
+                             <span class="w-1.5 h-1.5 rounded-full <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-green-500' : 'bg-red-500'; ?>"></span>
+                             <span class="text-[8px] font-black uppercase <?php echo $item['Item_IsAvail'] == 'Y' ? 'text-green-600' : 'text-red-600'; ?>">
+                                 <?php echo $item['Item_IsAvail'] == 'Y' ? 'In Stock' : 'Unavailable'; ?>
+                             </span>
+                         </div>
+                    </div>
+                </div>
+                <?php endwhile; ?>
+            </div>
+        </div>
         <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
              <h1 class="kfc-font text-2xl text-gray-900">Branch Personnel</h1>
              <button onclick="document.getElementById('staff-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all">Add Rider/Staff</button>
@@ -505,6 +597,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
                             </td>
                             <td class="px-8 py-5">
                                 <span class="px-3 py-1 bg-gray-100 text-gray-600 text-[10px] font-black rounded-full uppercase"><?php echo $s['Role_Name']; ?></span>
+                                <p class="text-[8px] font-bold text-gray-400 uppercase mt-1 italic"><?php echo $_SESSION['branch_name']; ?></p>
                             </td>
                             <td class="px-8 py-5">
                                 <div class="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">

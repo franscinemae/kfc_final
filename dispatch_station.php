@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/assets.php';
 checkRole(['Staff', 'Branch Manager', 'Admin']);
 
 $branch_id = $_SESSION['branch_id'];
@@ -112,9 +111,7 @@ function formatDispatchItems($order_id) {
 <body class="min-h-screen">
     <nav class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-10 shadow-sm">
         <div class="flex items-center gap-6">
-            <div class="w-12 h-12 bg-white border-2 border-[#E4002B] rounded-2xl flex items-center justify-center overflow-hidden">
-                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-8">
-            </div>
+            <div class="w-12 h-12 bg-[#E4002B] rounded-2xl flex items-center justify-center text-2xl">⚡</div>
             <div>
                 <h1 class="kfc-font text-3xl italic uppercase leading-none tracking-tighter">Dispatch Station</h1>
                 <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest mt-1"><?php echo $branch_name; ?> Operations</p>
