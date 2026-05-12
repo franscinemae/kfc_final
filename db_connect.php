@@ -55,7 +55,7 @@ function executeQuery($sql) {
             $p = $this->pointer;
             $this->pointer++;
 
-            if (strpos($this->sql, 'BRANCH') !== false) return ['Brnch_ID' => 1, 'Brnch_Name' => 'BGC High Street', 'Brnch_City' => 'Taguig', 'Brnch_Status' => 'Y', 'Brnch_Address' => 'High St.', 'Brnch_PhonNum' => '0917'];
+            if (strpos($this->sql, 'BRANCH') !== false && strpos($this->sql, 'WHERE') === false) return ['Brnch_ID' => 1, 'Brnch_Name' => 'BGC High Street', 'Brnch_City' => 'Taguig', 'Brnch_Status' => 'Y', 'Brnch_Address' => 'High St.', 'Brnch_PhonNum' => '0917', 'Brnch_OpStart' => '09:00:00', 'Brnch_OpEnd' => '23:00:00'];
             
             if (strpos($this->sql, 'MENU_ITEM') !== false) {
                 if (strpos($this->sql, 'DISTINCT ITEM_CATEG') !== false) {
@@ -74,13 +74,22 @@ function executeQuery($sql) {
                     'Item_Price' => $item['Price'], 
                     'Item_Categ' => $item['Cat'], 
                     'Item_IsAvail' => 'Y', 
-                    'Item_Image' => $item['Img']
+                    'Item_Image' => $item['Img'],
+                    'Item_Desc' => 'Delicious KFC signature recipe chicken buckets.'
                 ];
             }
-            if (strpos($this->sql, 'STAFF') !== false) return ['Staff_ID' => 1, 'Staff_Fname' => 'Admin', 'Staff_Lname' => 'KFC', 'Staff_Email' => 'admin@kfc.ph', 'Role_Name' => 'Admin', 'Staff_PassHash' => 'password123'];
+            if (strpos($this->sql, 'STAFF') !== false) return ['Staff_ID' => 1, 'Staff_Fname' => 'Admin', 'Staff_Lname' => 'KFC', 'Staff_Email' => 'admin@kfc.ph', 'Role_Name' => 'Admin', 'Staff_PassHash' => 'password123', 'Staff_Status' => 'Active'];
             if (strpos($this->sql, 'ORDER') !== false && strpos($this->sql, 'COUNT') !== false) return ['count' => 12];
-            if (strpos($this->sql, 'ORDER') !== false) return ['Order_ID' => 1, 'Order_Num' => 'KFC-DEMO', 'Order_Status' => 'Received', 'Order_TotalAmt' => 500, 'Order_DateTime' => date('Y-m-d H:i:s'), 'Brnch_Name' => 'BGC', 'Cust_Fname' => 'Guest'];
-            return [];
+            if (strpos($this->sql, 'ORDER') !== false) return [
+                'Order_ID' => 1, 
+                'Order_Num' => 'KFC-DEMO-' . $p, 
+                'Order_Status' => 'Preparing', 
+                'Order_TotalAmt' => 549.00, 
+                'Order_DateTime' => date('Y-m-d H:i:s'), 
+                'Brnch_Name' => 'BGC Global City', 
+                'Cust_Fname' => 'Guest User'
+            ];
+            return null; // Return null instead of [] to stop loops correctly
         }
     };
 }

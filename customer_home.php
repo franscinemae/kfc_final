@@ -109,7 +109,7 @@ if (isset($_POST['submit_feedback'])) {
 }
 
 // Fetch active orders for tracking
-$active_orders = executeQuery("SELECT o.*, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status NOT IN ('Delivered', 'Cancelled') ORDER BY o.Order_DateTime DESC");
+$active_orders = executeQuery("SELECT o.Order_ID, o.Order_Num, o.Order_Status, o.Order_TotalAmt, o.Order_DateTime, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status NOT IN ('Delivered', 'Cancelled') ORDER BY o.Order_DateTime DESC");
 
 // Fetch order history for feedback
 $order_history = executeQuery("SELECT o.*, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status = 'Delivered' ORDER BY o.Order_DateTime DESC");
@@ -228,34 +228,34 @@ $tab = $_GET['tab'] ?? 'menu';
                     <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row gap-10">
                         <div class="flex-1">
                             <div class="flex items-center gap-4 mb-4">
-                                <span class="text-xs font-black text-[#E4002B] uppercase tracking-widest border border-red-50 border-double p-2 bg-red-50 rounded-lg">#<?php echo $order['Order_Num']; ?></span>
+                                <span class="text-xs font-black text-[#E4002B] uppercase tracking-widest border border-red-50 border-double p-2 bg-red-50 rounded-lg">#<?php echo $order['Order_Num'] ?? '00000'; ?></span>
                                 <span class="text-xs font-black text-gray-400 uppercase tracking-widest"><?php echo $order['Brnch_Name']; ?></span>
                             </div>
-                            <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase"><?php echo $order['Order_Status']; ?></h2>
+                            <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase"><?php echo $order['Order_Status'] ?? 'Processing'; ?></h2>
                             
                             <!-- Tracking Bar -->
                             <div class="flex items-center gap-2 mb-8">
                                 <div class="flex-1 h-3 bg-red-500 rounded-full"></div>
-                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
-                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
-                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'], ['Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
-                                <div class="flex-1 h-3 <?php echo $order['Order_Status'] == 'Out for Delivery' ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo ($order['Order_Status'] ?? '') == 'Out for Delivery' ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                             </div>
 
                             <p class="text-sm font-bold text-gray-400 uppercase tracking-widest italic"><?php 
-                                if($order['Order_Status'] == 'Received') echo "Chef is checking the kitchen...";
-                                if($order['Order_Status'] == 'Preparing') echo "Your chicken is in the fryer!";
-                                if($order['Order_Status'] == 'Cooked') echo "Chicken cooked! Preparing packaging.";
-                                if($order['Order_Status'] == 'Ready for Pickup') echo "Packed and waiting for the rider.";
-                                if($order['Order_Status'] == 'Out for Delivery') echo "The rider is on the way!";
+                                if(($order['Order_Status'] ?? '') == 'Received') echo "Chef is checking the kitchen...";
+                                if(($order['Order_Status'] ?? '') == 'Preparing') echo "Your chicken is in the fryer!";
+                                if(($order['Order_Status'] ?? '') == 'Cooked') echo "Chicken cooked! Preparing packaging!";
+                                if(($order['Order_Status'] ?? '') == 'Ready for Pickup') echo "Packed and waiting for the rider.";
+                                if(($order['Order_Status'] ?? '') == 'Out for Delivery') echo "The rider is on the way!";
                             ?></p>
                         </div>
                         <div class="w-full md:w-64 bg-gray-50 rounded-[2rem] p-8 flex flex-col items-center justify-center text-center">
                             <span class="text-5xl mb-4"><?php 
-                                if($order['Order_Status'] == 'Out for Delivery') echo "🚲"; 
+                                if(($order['Order_Status'] ?? '') == 'Out for Delivery') echo "🚲"; 
                                 else echo "🍗";
                             ?></span>
-                            <p class="font-black text-gray-900">₱<?php echo number_format($order['Order_TotalAmt'], 2); ?></p>
+                            <p class="font-black text-gray-900">₱<?php echo number_format($order['Order_TotalAmt'] ?? 0, 2); ?></p>
                             <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Total Amount</p>
                         </div>
                     </div>
