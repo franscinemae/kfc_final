@@ -230,7 +230,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
         </nav>
         <div class="p-6 border-t border-gray-100 mt-auto">
              <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
-                <span>🚪</span> Logout
+                Logout
              </a>
         </div>
     </aside>
@@ -553,7 +553,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
         <?php elseif($tab == 'staff'): ?>
         <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
              <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase underline decoration-[#E4002B] decoration-4 underline-offset-8">Branch Personnel</h1>
-             <button onclick="openStaffModal()" class="bg-[#E4002B] text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all">Add Rider/Staff</button>
+             <button onclick="openStaffModal()" class="bg-[#E4002B] text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all">Add Staff</button>
         </header>
         <div class="p-8">
             <div id="staff-modal" class="hidden mb-8 bg-white p-8 rounded-3xl border border-gray-100 shadow-xl overflow-hidden relative">

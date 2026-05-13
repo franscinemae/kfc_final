@@ -100,7 +100,7 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                     </div>
                     <span class="text-gray-200 ml-2">|</span>
                     <a href="logout.php" class="bg-white border border-gray-100 text-red-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-50 transition-all flex items-center gap-2 shadow-sm">
-                        <span>🚪</span> Logout
+                        Logout
                     </a>
                 </div>
             </div>

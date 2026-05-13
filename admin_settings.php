@@ -209,7 +209,7 @@ $tab = $_GET['tab'] ?? 'staff';
         </nav>
         <div class="p-6 border-t border-gray-100 mt-auto">
              <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
-                <span>🚪</span> Logout
+                Logout
              </a>
         </div>
     </aside>
@@ -219,7 +219,7 @@ $tab = $_GET['tab'] ?? 'staff';
             <header class="flex justify-between items-center mb-10">
                 <div>
                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic leading-none">Command Hierarchy</h1>
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Authorize and manage Branch Managers and regional personnel</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Register and manage Branch Managers and system personnel</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="flex items-center gap-2">
@@ -235,7 +235,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             <?php endwhile; ?>
                         </select>
                     </div>
-                    <button onclick="openOnboardodal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Auth New Manager</button>
+                    <button onclick="openOnboardodal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Add Staff</button>
                 </div>
             </header>
 
@@ -302,9 +302,6 @@ $tab = $_GET['tab'] ?? 'staff';
                             <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
                             <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
                                 <option value="2">Branch Manager</option>
-                                <option value="3">Staff</option>
-                                <option value="4">Rider</option>
-                                <option value="1">Super Admin</option>
                             </select>
                         </div>
                         <div>
@@ -741,7 +738,7 @@ $tab = $_GET['tab'] ?? 'staff';
                     const passHint = document.getElementById('pass-hint');
                     if (passHint) passHint.innerText = 'Only enter a value if you wish to reset this user\'s access key.';
                     const submitBtn = document.getElementById('staff-submit');
-                    if (submitBtn) submitBtn.innerText = 'Update Authorization';
+                    if (submitBtn) submitBtn.innerText = 'Update Details';
                     document.getElementById('manager-modal').classList.remove('hidden');
                 }
 
