@@ -302,7 +302,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
                             <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
                                 <?php 
-                                $roles_q = executeQuery("SELECT * FROM ROLE ORDER BY Role_ID ASC");
+                                $roles_q = executeQuery("SELECT * FROM ROLE WHERE Role_Name = 'Branch Manager'");
                                 while($r = $roles_q->fetch_assoc()):
                                 ?>
                                 <option value="<?php echo $r['Role_ID']; ?>"><?php echo $r['Role_Name']; ?></option>
@@ -721,112 +721,6 @@ $tab = $_GET['tab'] ?? 'staff';
                 </div>
             </div>
 
-            <script>
-                function editStaff(staff) {
-                    document.getElementById('modal-title').innerText = 'Modify Personnel';
-                    document.getElementById('staff-action').name = 'update_personnel';
-                    document.getElementById('staff-id').value = staff.Staff_ID;
-                    document.getElementById('staff-fname').value = staff.Staff_Fname;
-                    document.getElementById('staff-lname').value = staff.Staff_Lname;
-                    document.getElementById('staff-email').value = staff.Staff_Email;
-                    document.getElementById('staff-phone').value = staff.Staff_Phone || '';
-                    document.getElementById('staff-role').value = staff.Staff_Role_ID;
-                    document.getElementById('staff-branch').value = staff.Staff_Brnch_ID;
-                    const passInput = document.getElementById('staff-pass');
-                    if (passInput) {
-                        passInput.placeholder = '••••••••';
-                        passInput.value = '';
-                        passInput.required = false;
-                    }
-                    const passLabel = document.getElementById('pass-label');
-                    if (passLabel) passLabel.innerText = 'Update Security Key (Leave blank to keep same)';
-                    const passHint = document.getElementById('pass-hint');
-                    if (passHint) passHint.innerText = 'Only enter a value if you wish to reset this user\'s access key.';
-                    const submitBtn = document.getElementById('staff-submit');
-                    if (submitBtn) submitBtn.innerText = 'Update Details';
-                    document.getElementById('manager-modal').classList.remove('hidden');
-                }
-
-                function openOnboardModal() {
-                    document.getElementById('modal-title').innerText = 'Onboard Personnel';
-                    document.getElementById('staff-action').name = 'onboard_personnel';
-                    document.getElementById('staff-id').value = '';
-                    document.getElementById('staff-fname').value = '';
-                    document.getElementById('staff-lname').value = '';
-                    document.getElementById('staff-email').value = '';
-                    document.getElementById('staff-phone').value = '';
-                    document.getElementById('staff-role').value = '2'; // Default Manager
-                    const passInput = document.getElementById('staff-pass');
-                    if (passInput) {
-                        passInput.value = 'password123';
-                        passInput.required = true;
-                    }
-                    const passLabel = document.getElementById('pass-label');
-                    if (passLabel) passLabel.innerText = 'Account Security Key';
-                    const passHint = document.getElementById('pass-hint');
-                    if (passHint) passHint.innerText = 'Default key is password123. Ensure user updates this upon first login.';
-                    const submitBtn = document.getElementById('staff-submit');
-                    if (submitBtn) submitBtn.innerText = 'Confirm Onboarding';
-                    document.getElementById('manager-modal').classList.remove('hidden');
-                }
-
-                function openEditMenu(item) {
-                     document.getElementById('edit-item-id').value = item.Item_ID;
-                     document.getElementById('edit-item-name').value = item.Item_Name;
-                     document.getElementById('edit-item-categ').value = item.Item_Categ;
-                     document.getElementById('edit-item-desc').value = item.Item_Desc;
-                     document.getElementById('edit-item-price').value = item.Item_Price;
-                     document.getElementById('edit-item-image').value = item.Item_Image;
-                     document.getElementById('edit-item-preview').src = item.mapped_image;
-                     
-                     document.getElementById('edit-menu-modal').classList.remove('hidden');
-                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-
-                document.getElementById('edit-item-image').addEventListener('input', function(e) {
-                    document.getElementById('edit-item-preview').src = e.target.value;
-                });
-
-                async function updateStats() {
-                    try {
-                        const response = await fetch('api_stats.php');
-                        const data = await response.json();
-                        
-                        if (data.error) return;
-
-                        // Update Counters
-                        document.getElementById('stat-revenue').innerText = '₱' + data.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                        document.getElementById('stat-tickets').innerText = data.tickets.toLocaleString();
-                        document.getElementById('stat-customers').innerText = data.customers.toLocaleString();
-                        document.getElementById('stat-health').innerText = data.health;
-
-                        // Update Table
-                        const tbody = document.getElementById('branch-matrix-body');
-                        if (tbody) {
-                            tbody.innerHTML = data.branches.map(br => `
-                                <tr class="hover:bg-gray-50/50 transition-all duration-300">
-                                    <td class="px-10 py-10 font-black text-xl text-zinc-900">${br.name}</td>
-                                    <td class="px-10 py-10 font-black text-xl text-[#E4002B]">₱${br.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                                    <td class="px-10 py-10 text-xl text-zinc-600 font-bold text-center">${br.volume}</td>
-                                    <td class="px-10 py-10 text-right">
-                                         <div class="flex items-center justify-end gap-3">
-                                              <span class="w-2.5 h-2.5 ${br.status === 'Online' ? 'bg-green-500 ring-4 ring-green-100' : 'bg-gray-300 ring-4 ring-gray-100'} rounded-full"></span>
-                                              <span class="text-sm font-black uppercase ${br.status === 'Online' ? 'text-zinc-900' : 'text-gray-400'}">${br.status}</span>
-                                         </div>
-                                    </td>
-                                </tr>
-                            `).join('');
-                        }
-
-                    } catch (err) {
-                        console.error('Failed to sync HQ stats:', err);
-                    }
-                }
-
-                // Initial poll and set interval
-                setInterval(updateStats, 5000);
-            </script>
-
         <?php elseif($tab == 'customers'): ?>
             <header class="mb-16">
                 <h1 class="kfc-font text-6xl text-zinc-900 uppercase italic tracking-tighter leading-none mb-4">Customer Intelligence</h1>
@@ -883,5 +777,117 @@ $tab = $_GET['tab'] ?? 'staff';
 
         <?php endif; ?>
     </main>
+    <script>
+        function editStaff(staff) {
+            document.getElementById('modal-title').innerText = 'Modify Personnel';
+            document.getElementById('staff-action').name = 'update_personnel';
+            document.getElementById('staff-id').value = staff.Staff_ID;
+            document.getElementById('staff-fname').value = staff.Staff_Fname;
+            document.getElementById('staff-lname').value = staff.Staff_Lname;
+            document.getElementById('staff-email').value = staff.Staff_Email;
+            document.getElementById('staff-phone').value = staff.Staff_Phone || '';
+            document.getElementById('staff-role').value = staff.Staff_Role_ID;
+            document.getElementById('staff-branch').value = staff.Staff_Brnch_ID;
+            const passInput = document.getElementById('staff-pass');
+            if (passInput) {
+                passInput.placeholder = '••••••••';
+                passInput.value = '';
+                passInput.required = false;
+            }
+            const passLabel = document.getElementById('pass-label');
+            if (passLabel) passLabel.innerText = 'Update Security Key (Leave blank to keep same)';
+            const passHint = document.getElementById('pass-hint');
+            if (passHint) passHint.innerText = 'Only enter a value if you wish to reset this user\'s access key.';
+            const submitBtn = document.getElementById('staff-submit');
+            if (submitBtn) submitBtn.innerText = 'Update Details';
+            document.getElementById('manager-modal').classList.remove('hidden');
+        }
+
+        function openOnboardModal() {
+            document.getElementById('modal-title').innerText = 'Onboard Personnel';
+            document.getElementById('staff-action').name = 'onboard_personnel';
+            document.getElementById('staff-id').value = '';
+            document.getElementById('staff-fname').value = '';
+            document.getElementById('staff-lname').value = '';
+            document.getElementById('staff-email').value = '';
+            document.getElementById('staff-phone').value = '';
+            document.getElementById('staff-role').value = '2'; // Default Manager
+            const passInput = document.getElementById('staff-pass');
+            if (passInput) {
+                passInput.value = 'password123';
+                passInput.required = true;
+            }
+            const passLabel = document.getElementById('pass-label');
+            if (passLabel) passLabel.innerText = 'Account Security Key';
+            const passHint = document.getElementById('pass-hint');
+            if (passHint) passHint.innerText = 'Default key is password123. Ensure user updates this upon first login.';
+            const submitBtn = document.getElementById('staff-submit');
+            if (submitBtn) submitBtn.innerText = 'Confirm Onboarding';
+            document.getElementById('manager-modal').classList.remove('hidden');
+        }
+
+        function openEditMenu(item) {
+             document.getElementById('edit-item-id').value = item.Item_ID;
+             document.getElementById('edit-item-name').value = item.Item_Name;
+             document.getElementById('edit-item-categ').value = item.Item_Categ;
+             document.getElementById('edit-item-desc').value = item.Item_Desc;
+             document.getElementById('edit-item-price').value = item.Item_Price;
+             document.getElementById('edit-item-image').value = item.Item_Image;
+             document.getElementById('edit-item-preview').src = item.mapped_image;
+             
+             document.getElementById('edit-menu-modal').classList.remove('hidden');
+             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const editImgInput = document.getElementById('edit-item-image');
+        if (editImgInput) {
+            editImgInput.addEventListener('input', function(e) {
+                document.getElementById('edit-item-preview').src = e.target.value;
+            });
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch('api_stats.php');
+                const data = await response.json();
+                
+                if (data.error) return;
+
+                // Update Counters
+                const revElem = document.getElementById('stat-revenue');
+                if (revElem) revElem.innerText = '₱' + data.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                const tickElem = document.getElementById('stat-tickets');
+                if (tickElem) tickElem.innerText = data.tickets.toLocaleString();
+                const custElem = document.getElementById('stat-customers');
+                if (custElem) custElem.innerText = data.customers.toLocaleString();
+                const healthElem = document.getElementById('stat-health');
+                if (healthElem) healthElem.innerText = data.health;
+
+                // Update Table
+                const tbody = document.getElementById('branch-matrix-body');
+                if (tbody) {
+                    tbody.innerHTML = data.branches.map(br => `
+                        <tr class="hover:bg-gray-50/50 transition-all duration-300">
+                            <td class="px-10 py-10 font-black text-xl text-zinc-900">${br.name}</td>
+                            <td class="px-10 py-10 font-black text-xl text-[#E4002B]">₱${br.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td class="px-10 py-10 text-xl text-zinc-600 font-bold text-center">${br.volume}</td>
+                            <td class="px-10 py-10 text-right">
+                                 <div class="flex items-center justify-end gap-3">
+                                      <span class="w-2.5 h-2.5 ${br.status === 'Online' ? 'bg-green-500 ring-4 ring-green-100' : 'bg-gray-300 ring-4 ring-gray-100'} rounded-full"></span>
+                                      <span class="text-sm font-black uppercase ${br.status === 'Online' ? 'text-zinc-900' : 'text-gray-400'}">${br.status}</span>
+                                 </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+            } catch (err) {
+                console.error('Failed to sync HQ stats:', err);
+            }
+        }
+
+        // Only run stats update if we are on reports tab or just poll regardless
+        setInterval(updateStats, 5000);
+    </script>
 </body>
 </html>
