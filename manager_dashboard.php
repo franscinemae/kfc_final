@@ -92,8 +92,8 @@ if (isset($_POST['update_staff'])) {
     
     $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Role_ID=$role_id WHERE Staff_ID=$id AND Staff_Brnch_ID=$branch_id";
     
-    if (!empty($_POST['new_password'])) {
-        $hashed = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
+    if (!empty($_POST['password'])) {
+        $hashed = password_hash($_POST['password'], PASSWORD_DEFAULT);
         $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Role_ID=$role_id, Staff_PassHash='$hashed' WHERE Staff_ID=$id AND Staff_Brnch_ID=$branch_id";
     }
     

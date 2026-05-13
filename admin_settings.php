@@ -62,8 +62,8 @@ if (isset($_POST['update_personnel'])) {
     
     $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id WHERE Staff_ID=$id";
     
-    if (!empty($_POST['new_password'])) {
-        $hashed = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
+    if (!empty($_POST['password'])) {
+        $hashed = password_hash($_POST['password'], PASSWORD_DEFAULT);
         $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id, Staff_PassHash='$hashed' WHERE Staff_ID=$id";
     }
     
@@ -235,7 +235,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             <?php endwhile; ?>
                         </select>
                     </div>
-                    <button onclick="openOnboardodal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Add Staff</button>
+                    <button onclick="openOnboardModal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Add Staff</button>
                 </div>
             </header>
 
@@ -301,7 +301,12 @@ $tab = $_GET['tab'] ?? 'staff';
                         <div>
                             <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
                             <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
-                                <option value="2">Branch Manager</option>
+                                <?php 
+                                $roles_q = executeQuery("SELECT * FROM ROLE ORDER BY Role_ID ASC");
+                                while($r = $roles_q->fetch_assoc()):
+                                ?>
+                                <option value="<?php echo $r['Role_ID']; ?>"><?php echo $r['Role_Name']; ?></option>
+                                <?php endwhile; ?>
                             </select>
                         </div>
                         <div>
@@ -317,7 +322,7 @@ $tab = $_GET['tab'] ?? 'staff';
                         </div>
                         <div class="md:col-span-2">
                              <label id="pass-label" class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Security Key</label>
-                             <input type="password" name="new_password" id="staff-pass" value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono text-sm tracking-widest">
+                             <input type="password" name="password" id="staff-pass" value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono text-sm tracking-widest">
                              <p id="pass-hint" class="text-[9px] text-gray-400 italic mt-2 ml-2 uppercase tracking-tighter">Default key is password123. Ensure user updates this upon first login.</p>
                         </div>
                         <div class="md:col-span-2 pt-4">
@@ -742,7 +747,7 @@ $tab = $_GET['tab'] ?? 'staff';
                     document.getElementById('manager-modal').classList.remove('hidden');
                 }
 
-                function openOnboardodal() {
+                function openOnboardModal() {
                     document.getElementById('modal-title').innerText = 'Onboard Personnel';
                     document.getElementById('staff-action').name = 'onboard_personnel';
                     document.getElementById('staff-id').value = '';
