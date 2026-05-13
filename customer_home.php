@@ -593,9 +593,12 @@ $tab = $_GET['tab'] ?? 'menu';
                     <div class="space-y-10">
                         <!-- Recipe Selection -->
                         <div id="recipe-section">
-                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 flex justify-between">
-                                <span>1. Select Recipe</span>
-                                <span class="text-[#E4002B]">Required</span>
+                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 flex justify-between items-center group">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[#E4002B] rounded-full"></span>
+                                    1. Select Recipe
+                                </span>
+                                <span class="bg-red-50 text-[#E4002B] px-2 py-1 rounded text-[8px] font-black italic">REQUIRED</span>
                             </h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <label class="cursor-pointer group">
@@ -611,7 +614,13 @@ $tab = $_GET['tab'] ?? 'menu';
 
                         <!-- Sides Selection -->
                         <div id="sides-section">
-                            <h3 id="sides-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">2. Select Fixins (1)</h3>
+                            <h3 id="sides-label" class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 flex justify-between items-center">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[#E4002B] rounded-full"></span>
+                                    <span id="sides-text">2. Select Fixins</span>
+                                </span>
+                                <span class="bg-red-50 text-[#E4002B] px-2 py-1 rounded text-[8px] font-black italic">REQUIRED</span>
+                            </h3>
                             <div id="sides-options" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <!-- Dynamically populated via JS -->
                             </div>
@@ -619,7 +628,13 @@ $tab = $_GET['tab'] ?? 'menu';
 
                         <!-- Drinks Selection -->
                         <div id="drinks-section">
-                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">3. Select Drinks</h3>
+                            <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 flex justify-between items-center">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[#E4002B] rounded-full"></span>
+                                    3. Select Drink
+                                </span>
+                                <span class="bg-red-50 text-[#E4002B] px-2 py-1 rounded text-[8px] font-black italic">REQUIRED</span>
+                            </h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <?php foreach(['Coke', 'Sprite', 'Iced Tea', 'Mango Fizz'] as $drink): ?>
                                 <label class="cursor-pointer group">
@@ -729,7 +744,7 @@ $tab = $_GET['tab'] ?? 'menu';
             
             // Adjust "Required" labels and generate radio/checkbox inputs
             currentLimit = name.includes('6-pc') ? 2 : (name.includes('8-pc') ? 3 : (name.includes('10-pc') ? 4 : 1));
-            document.getElementById('sides-label').innerText = `2. Select Fixins (${currentLimit})`;
+            document.getElementById('sides-text').innerText = `2. Select Fixins (${currentLimit})`;
 
             const sidesContainer = document.getElementById('sides-options');
             sidesContainer.innerHTML = '';

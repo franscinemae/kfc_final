@@ -167,11 +167,9 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                 const res = await fetch('api_sync_orders.php');
                 const data = await res.json();
                 if (data.orders) {
-                    const existingCards = document.querySelectorAll('.bg-white.rounded-\\[3rem\\]');
-                    // Simple check: if count of orders in Received/Preparing changes, reload
-                    // In a production app we'd do incremental DOM updates
+                    const filteredOrders = data.orders.filter(o => ['Received', 'Preparing'].includes(o.Order_Status));
                     const currentOrdersCount = <?php echo $kds_orders->num_rows; ?>;
-                    if (data.orders.length !== currentOrdersCount) {
+                    if (filteredOrders.length !== currentOrdersCount) {
                         window.location.reload();
                     }
                 }
