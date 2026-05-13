@@ -298,6 +298,12 @@ $tab = $_GET['tab'] ?? 'menu';
             <?php elseif($tab == 'track'): ?>
                  <header class="mb-10">
                     <h1 class="kfc-font text-4xl text-gray-900 italic">TRACK MY CHICKEN</h1>
+<?php if(isset($_GET['ordered'])): ?>
+    <div class="mt-4 bg-red-50 text-[#E4002B] p-4 rounded-2xl border border-red-100 font-black uppercase tracking-widest text-[9px] flex items-center gap-3">
+        <span class="w-1.5 h-1.5 bg-[#E4002B] rounded-full"></span>
+        Bucket secured! We are preparing it now.
+    </div>
+<?php endif; ?>
                  </header>
                  <div class="space-y-6" id="order-tracking-list">
                     <?php while($order = $active_orders->fetch_assoc()): ?>

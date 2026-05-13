@@ -71,59 +71,63 @@ if (isset($_POST['place_order'])) {
     if (!$branch_id) {
         $error = "Please select a branch first.";
     } else {
-        // Promo logic
-        $disc = 0;
-        if ($promo_code) {
-            $p_q = executeQuery("SELECT * FROM PROMOTION WHERE Promo_Code = '$promo_code'");
-            if ($p = $p_q->fetch_assoc()) {
-                if ($subtotal >= $p['Promo_MinAmt']) {
-                    if ($p['Promo_DiscType'] == 'Percentage') {
-                        $disc = $subtotal * ($p['Promo_DiscVal'] / 100);
-                    } else {
-                        $disc = $p['Promo_DiscVal'];
+        try {
+            // Promo logic
+            $disc = 0;
+            if ($promo_code) {
+                $p_q = executeQuery("SELECT * FROM PROMOTION WHERE Promo_Code = '$promo_code'");
+                if ($p = $p_q->fetch_assoc()) {
+                    if ($subtotal >= $p['Promo_MinAmt']) {
+                        if ($p['Promo_DiscType'] == 'Percentage') {
+                            $disc = $subtotal * ($p['Promo_DiscVal'] / 100);
+                        } else {
+                            $disc = $p['Promo_DiscVal'];
+                        }
                     }
                 }
             }
-        }
-        
-        $total = $subtotal + $del_fee - $disc;
-        $order_num = "KFC-" . strtoupper(substr(uniqid(), -6));
-        
-        // Insert Order
-        $sql_order = "INSERT INTO `ORDER` (Order_Cust_ID, Order_Brnch_ID, Order_Addr_ID, Order_Num, Order_Subtotal, Order_TotalAmt, Order_PromoCode, Order_DiscAmt, Order_IsExtrWthr, Order_Payment_Method, Order_Payment_Status) 
-                      VALUES ($cust_id, $branch_id, $addr_id, '$order_num', $subtotal, $total, '$promo_code', $disc, '$is_extr_wthr', '$pay_method', '$payment_status')";
-        executeQuery($sql_order);
-        $order_id = $conn->insert_id;
-        
-        // Insert All Order Items from Cart with Options
-        foreach ($_SESSION['cart'] as $ckey => $item) {
-            $item_id = (int)$item['item_id'];
-            $qty = (int)$item['qty'];
-            $price = (float)$item['price'];
-            $item_sub = $price * $qty;
             
-            // Serialize options and instructions
-            $opts = safeEscape(json_encode($item['options'] ?? []));
-            $instr = safeEscape($item['options']['instructions'] ?? '');
+            $total = $subtotal + $del_fee - $disc;
+            $order_num = "KFC-" . strtoupper(substr(uniqid(), -6));
             
-            $sql_item = "INSERT INTO ORDER_ITEM (OItem_Order_ID, OItem_Item_ID, OItem_Qty, OItem_UnitPrice, OItem_Subtotal, OItem_Options, OItem_Instructions) 
-                         VALUES ($order_id, $item_id, $qty, $price, $item_sub, '$opts', '$instr')";
-            executeQuery($sql_item);
+            // Insert Order
+            $sql_order = "INSERT INTO `ORDER` (Order_Cust_ID, Order_Brnch_ID, Order_Addr_ID, Order_Num, Order_Subtotal, Order_TotalAmt, Order_PromoCode, Order_DiscAmt, Order_IsExtrWthr, Order_Payment_Method, Order_Payment_Status) 
+                          VALUES ($cust_id, $branch_id, $addr_id, '$order_num', $subtotal, $total, '$promo_code', $disc, '$is_extr_wthr', '$pay_method', '$payment_status')";
+            executeQuery($sql_order);
+            $order_id = getLastInsertId();
+            
+            // Insert All Order Items from Cart with Options
+            foreach ($_SESSION['cart'] as $ckey => $item) {
+                $item_id = (int)$item['item_id'];
+                $qty = (int)$item['qty'];
+                $price = (float)$item['price'];
+                $item_sub = $price * $qty;
+                
+                // Serialize options and instructions
+                $opts = safeEscape(json_encode($item['options'] ?? []));
+                $instr = safeEscape($item['options']['instructions'] ?? '');
+                
+                $sql_item = "INSERT INTO ORDER_ITEM (OItem_Order_ID, OItem_Item_ID, OItem_Qty, OItem_UnitPrice, OItem_Subtotal, OItem_Options, OItem_Instructions) 
+                             VALUES ($order_id, $item_id, $qty, $price, $item_sub, '$opts', '$instr')";
+                executeQuery($sql_item);
+            }
+            
+            // Insert Payment
+            $sql_pay = "INSERT INTO PAYMENT (Pay_Order_ID, Pay_Method, Pay_Amount, Pay_Status) 
+                        VALUES ($order_id, '$pay_method', $total, '$payment_status')";
+            executeQuery($sql_pay);
+            
+            // Insert Log
+            executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Received')");
+    
+            // Clear Cart
+            unset($_SESSION['cart']);
+    
+            header("Location: customer_home.php?tab=track&ordered=1");
+            exit();
+        } catch (Exception $e) {
+            $error = "Transaction failed: " . $e->getMessage();
         }
-        
-        // Insert Payment
-        $sql_pay = "INSERT INTO PAYMENT (Pay_Order_ID, Pay_Method, Pay_Amount, Pay_Status) 
-                    VALUES ($order_id, '$pay_method', $total, '$payment_status')";
-        executeQuery($sql_pay);
-        
-        // Insert Log
-        executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Received')");
-
-        // Clear Cart
-        unset($_SESSION['cart']);
-
-        header("Location: customer_home.php?tab=track&ordered=1");
-        exit();
     }
 }
 ?>
@@ -147,6 +151,13 @@ if (isset($_POST['place_order'])) {
         </div>
 
         <h1 class="kfc-font text-5xl text-zinc-900 mb-12 italic uppercase tracking-tighter leading-none">Bucket Checkout</h1>
+        
+        <?php if(isset($error)): ?>
+            <div class="bg-red-50 text-red-600 p-8 rounded-[2rem] border border-red-100 mb-12 font-black uppercase tracking-widest text-xs flex items-center gap-4">
+                <span class="w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
+                <?php echo $error; ?>
+            </div>
+        <?php endif; ?>
 
         <form method="POST" class="grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div class="lg:col-span-2 space-y-10 text-xs font-bold uppercase tracking-widest">

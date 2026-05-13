@@ -56,6 +56,8 @@ function executeQuery($sql) {
     if ($use_sqlite) {
         try {
             $sqlite_sql = str_ireplace('MYSQL_TIMESTAMP', 'CURRENT_TIMESTAMP', $sql);
+            $sqlite_sql = str_ireplace('CURDATE()', "DATE('now')", $sqlite_sql);
+            $sqlite_sql = str_ireplace('NOW()', "DATETIME('now')", $sqlite_sql);
             $stmt = $sqlite_conn->query($sqlite_sql);
             if (!$stmt) return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
             
@@ -92,6 +94,14 @@ function executeQuery($sql) {
         }
         throw $e; // Re-throw for dangerous write operations
     }
+}
+
+function getLastInsertId() {
+    global $conn, $sqlite_conn, $use_sqlite;
+    if ($use_sqlite) {
+        return $sqlite_conn->lastInsertId();
+    }
+    return $conn->insert_id;
 }
 
 ?>

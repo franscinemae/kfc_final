@@ -71,13 +71,20 @@ CREATE TABLE IF NOT EXISTS `ORDER` (
     Order_Cust_ID INTEGER,
     Order_Brnch_ID INTEGER,
     Order_Addr_ID INTEGER,
+    Order_Staff_ID INTEGER,
+    Order_Rider_Name TEXT,
     Order_Num TEXT UNIQUE,
     Order_DateTime TEXT DEFAULT CURRENT_TIMESTAMP,
     Order_Status TEXT DEFAULT 'Received',
     Order_Subtotal REAL,
+    Order_DelFee REAL DEFAULT 49.00,
     Order_DiscAmt REAL DEFAULT 0,
+    Order_TotalAmt REAL,
     Order_PromoCode TEXT,
-    Order_TotalAmt REAL
+    Order_Instruction TEXT,
+    Order_IsExtrWthr TEXT DEFAULT 'N',
+    Order_Payment_Method TEXT DEFAULT 'Cash',
+    Order_Payment_Status TEXT DEFAULT 'Unpaid'
 );
 
 CREATE TABLE IF NOT EXISTS ORDER_ITEM (
@@ -86,18 +93,28 @@ CREATE TABLE IF NOT EXISTS ORDER_ITEM (
     OItem_Item_ID INTEGER,
     OItem_Qty INTEGER,
     OItem_UnitPrice REAL,
-    OItem_Subtotal REAL
+    OItem_Subtotal REAL,
+    OItem_Options TEXT,
+    OItem_Instructions TEXT
+);
+
+CREATE TABLE IF NOT EXISTS ORDER_STATUS_LOG (
+    Log_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Log_Order_ID INTEGER,
+    Log_Status TEXT,
+    Log_DateTime TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS DELIVERY (
     Dlvry_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Dlvry_Order_ID INTEGER,
     Dlvry_Staff_ID INTEGER,
-    Dlvry_Status TEXT,
     Dlvry_PickupTm TEXT,
     Dlvry_CompleteTm TEXT,
+    Dlvry_Status TEXT,
     Dlvry_IssueRrpt TEXT DEFAULT 'N',
-    Dlvry_IssueDesc TEXT
+    Dlvry_IssueDesc TEXT,
+    Dlvry_EstTime TEXT
 );
 
 CREATE TABLE IF NOT EXISTS PAYMENT (
@@ -105,7 +122,9 @@ CREATE TABLE IF NOT EXISTS PAYMENT (
     Pay_Order_ID INTEGER,
     Pay_Method TEXT,
     Pay_Amount REAL,
+    Pay_TransacID TEXT,
     Pay_DateTime TEXT DEFAULT CURRENT_TIMESTAMP,
+    Pay_RefundAmt REAL DEFAULT 0.00,
     Pay_Status TEXT
 );
 
@@ -113,9 +132,11 @@ CREATE TABLE IF NOT EXISTS FEEDBACK (
     Fdbk_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Fdbk_Order_ID INTEGER,
     Fdbk_Cust_ID INTEGER,
+    Fdbk_Staff_ID INTEGER,
     Fdbk_Type TEXT,
     Fdbk_Rating INTEGER,
     Fdbk_Desc TEXT,
+    Fdbk_DateTime TEXT DEFAULT CURRENT_TIMESTAMP,
     Fdbk_Status TEXT DEFAULT 'Pending',
     Fdbk_Notes TEXT
 );
