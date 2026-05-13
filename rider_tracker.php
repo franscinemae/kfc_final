@@ -85,7 +85,9 @@ $active_q = executeQuery("
                             <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Control Panel</a>
                             <span class="text-gray-200">|</span>
                          <?php endif; ?>
-                         <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest">Logout</a>
+                         <a href="logout.php" class="bg-white border border-gray-100 text-red-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-50 transition-all flex items-center gap-2 shadow-sm">
+                            <span>🚪</span> Logout
+                         </a>
                     </div>
                 </div>
             </div>

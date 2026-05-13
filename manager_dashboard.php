@@ -208,14 +208,10 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 </div>
             </div>
         </nav>
-        <div class="p-6 border-t border-gray-100 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-zinc-900 text-white flex items-center justify-center text-xs font-black italic"><?php echo substr($_SESSION['name'], 0, 1); ?></div>
-            <div class="flex-1 overflow-hidden">
-                <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                <p class="text-[11px] font-extrabold text-gray-900 truncate leading-tight"><?php echo $_SESSION['name']; ?></p>
-                <p class="text-[8px] font-bold text-gray-400 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?></p>
-            </div>
-            <a href="logout.php" class="text-[10px] font-black text-[#E4002B] uppercase hover:underline">Logout</a>
+        <div class="p-6 border-t border-gray-100 mt-auto">
+             <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
+                <span>🚪</span> Logout
+             </a>
         </div>
     </aside>
 
@@ -533,8 +529,10 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 <?php endwhile; ?>
             </div>
         </div>
+
+        <?php elseif($tab == 'staff'): ?>
         <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
-             <h1 class="kfc-font text-2xl text-gray-900">Branch Personnel</h1>
+             <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase underline decoration-[#E4002B] decoration-4 underline-offset-8">Branch Personnel</h1>
              <button onclick="document.getElementById('staff-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all">Add Rider/Staff</button>
         </header>
         <div class="p-8">

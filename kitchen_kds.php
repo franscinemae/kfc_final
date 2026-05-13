@@ -99,7 +99,9 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
                         <span class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?></span>
                     </div>
                     <span class="text-gray-200 ml-2">|</span>
-                    <a href="logout.php" class="text-[10px] font-black uppercase text-red-500 hover:underline tracking-widest ml-2">Logout</a>
+                    <a href="logout.php" class="bg-white border border-gray-100 text-red-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-50 transition-all flex items-center gap-2 shadow-sm">
+                        <span>🚪</span> Logout
+                    </a>
                 </div>
             </div>
         </div>

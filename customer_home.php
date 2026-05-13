@@ -212,8 +212,10 @@ $tab = $_GET['tab'] ?? 'menu';
                 <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-xs"><?php echo strtoupper($_SESSION['name'][0]); ?></div>
                 <div class="flex-1 overflow-hidden">
                     <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                    <p class="text-xs font-bold text-gray-900 truncate"><?php echo $_SESSION['name']; ?></p>
-                    <a href="logout.php" class="text-[10px] text-red-500 font-bold uppercase hover:underline">Logout</a>
+                    <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter leading-tight mb-3"><?php echo $_SESSION['name']; ?></p>
+                    <a href="logout.php" class="inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-md shadow-zinc-200">
+                        <span>🚪</span> Logout
+                    </a>
                 </div>
             </div>
         </aside>

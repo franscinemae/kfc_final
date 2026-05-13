@@ -187,8 +187,10 @@ $tab = $_GET['tab'] ?? 'staff';
             <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🔥 Promotions</a>
             <a href="?tab=reports" class="flex items-center px-6 py-4 <?php echo $tab == 'reports' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📈 Reports</a>
         </nav>
-        <div class="p-6 border-t border-gray-100 flex items-center gap-3">
-             <a href="logout.php" class="bg-gray-50 p-2 rounded-xl text-xs font-black w-full text-center hover:bg-gray-100 transition-all text-red-600 uppercase tracking-widest">Logout</a>
+        <div class="p-6 border-t border-gray-100 mt-auto">
+             <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
+                <span>🚪</span> Logout
+             </a>
         </div>
     </aside>
 
@@ -417,7 +419,7 @@ $tab = $_GET['tab'] ?? 'staff';
                 <div class="flex flex-col flex-1">
                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog</h1>
                     <div class="flex items-center gap-4 mt-2">
-                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Manage global menu items and local asset paths</p>
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Manage global menu items across all branches</p>
                          <form class="flex-1 max-w-sm">
                              <input type="hidden" name="tab" value="menu">
                              <div class="relative">
@@ -428,13 +430,6 @@ $tab = $_GET['tab'] ?? 'staff';
                     </div>
                 </div>
                 <div class="flex gap-4">
-                    <div class="bg-amber-50 border border-amber-200 px-6 py-3 rounded-2xl flex items-center gap-3">
-                         <span class="text-xl">📁</span>
-                         <div>
-                             <p class="text-[8px] font-black text-amber-600 uppercase leading-none mb-1">Local Assets Note</p>
-                             <p class="text-[10px] font-bold text-amber-800 leading-tight">Place images in <code class="bg-amber-200/50 px-1 rounded">uploads/</code> and use that path below.</p>
-                         </div>
-                    </div>
                     <button onclick="document.getElementById('menu-modal').classList.toggle('hidden')" class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
                 </div>
             </header>
