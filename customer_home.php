@@ -287,7 +287,7 @@ $tab = $_GET['tab'] ?? 'menu';
                             <p class="text-gray-400 text-[10px] font-medium leading-relaxed mb-6 flex-1"><?php echo $item['Item_Desc']; ?></p>
                             
                             <button onclick='openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-2xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center justify-center gap-3">
-                                <span class="text-[10px] font-black uppercase tracking-widest italic">Personalize Bucket</span>
+                                <span class="text-[10px] font-black uppercase tracking-widest italic">Add to Bucket</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
                             </button>
                         </div>
@@ -299,18 +299,18 @@ $tab = $_GET['tab'] ?? 'menu';
                  <header class="mb-10">
                     <h1 class="kfc-font text-4xl text-gray-900 italic">TRACK MY CHICKEN</h1>
                  </header>
-                 <div class="space-y-6">
+                 <div class="space-y-6" id="order-tracking-list">
                     <?php while($order = $active_orders->fetch_assoc()): ?>
-                    <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row gap-10">
+                    <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row gap-10 order-card" data-order-id="<?php echo $order['Order_ID']; ?>" data-status="<?php echo $order['Order_Status']; ?>">
                         <div class="flex-1">
                             <div class="flex items-center gap-4 mb-4">
                                 <span class="text-xs font-black text-[#E4002B] uppercase tracking-widest border border-red-50 border-double p-2 bg-red-50 rounded-lg">#<?php echo $order['Order_Num'] ?? '00000'; ?></span>
                                 <span class="text-xs font-black text-gray-400 uppercase tracking-widest"><?php echo $order['Brnch_Name']; ?></span>
                             </div>
-                            <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase"><?php echo $order['Order_Status'] ?? 'Processing'; ?></h2>
+                            <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase status-text"><?php echo $order['Order_Status'] ?? 'Processing'; ?></h2>
                             
                             <!-- Tracking Bar -->
-                            <div class="flex items-center gap-2 mb-8">
+                            <div class="flex items-center gap-2 mb-8 tracking-bar">
                                 <div class="flex-1 h-3 bg-red-500 rounded-full"></div>
                                 <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                                 <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
@@ -318,7 +318,7 @@ $tab = $_GET['tab'] ?? 'menu';
                                 <div class="flex-1 h-3 <?php echo ($order['Order_Status'] ?? '') == 'Out for Delivery' ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                             </div>
 
-                            <p class="text-sm font-bold text-gray-400 uppercase tracking-widest italic"><?php 
+                            <p class="text-sm font-bold text-gray-400 uppercase tracking-widest italic status-hint"><?php 
                                 if(($order['Order_Status'] ?? '') == 'Received') echo "Chef is checking the kitchen...";
                                 if(($order['Order_Status'] ?? '') == 'Preparing') echo "Your chicken is in the fryer!";
                                 if(($order['Order_Status'] ?? '') == 'Cooked') echo "Chicken cooked! Preparing packaging!";
@@ -327,7 +327,7 @@ $tab = $_GET['tab'] ?? 'menu';
                             ?></p>
                         </div>
                         <div class="w-full md:w-64 bg-gray-50 rounded-[2rem] p-8 flex flex-col items-center justify-center text-center">
-                            <span class="text-5xl mb-4"><?php 
+                            <span class="text-5xl mb-4 status-emoji"><?php 
                                 if(($order['Order_Status'] ?? '') == 'Out for Delivery') echo "🚲"; 
                                 else echo "🍗";
                             ?></span>
@@ -575,7 +575,7 @@ $tab = $_GET['tab'] ?? 'menu';
             </div>
             
             <div class="flex-1 p-10 overflow-y-auto">
-                <form method="POST" id="p-form">
+                <form method="POST" id="p-form" onsubmit="return validatePersonalization()">
                     <input type="hidden" name="add_to_cart" value="1">
                     <input type="hidden" name="item_id" id="p-id">
                     <input type="hidden" name="item_name" id="p-name-hidden">
@@ -585,6 +585,11 @@ $tab = $_GET['tab'] ?? 'menu';
                     <h2 class="kfc-font text-5xl italic uppercase mb-2 tracking-tighter" id="p-name">Product Name</h2>
                     <p class="text-[#E4002B] text-2xl font-black mb-8 italic" id="p-price">₱0.00</p>
                     
+                    <div id="p-validation-error" class="hidden bg-red-50 text-red-500 p-4 rounded-2xl mb-6 text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-3">
+                        <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        <span id="p-error-text">Please complete all required selections</span>
+                    </div>
+
                     <div class="space-y-10">
                         <!-- Recipe Selection -->
                         <div id="recipe-section">
@@ -652,7 +657,51 @@ $tab = $_GET['tab'] ?? 'menu';
             }
         }
 
+        function validatePersonalization() {
+            const errorBox = document.getElementById('p-validation-error');
+            const errorText = document.getElementById('p-error-text');
+            errorBox.classList.add('hidden');
+
+            const recipeVisible = document.getElementById('recipe-section').style.display !== 'none';
+            if (recipeVisible) {
+                const recipeChecked = document.querySelector('input[name="recipe"]:checked');
+                if (!recipeChecked) {
+                    showPError("Please select a recipe (Original or Hot & Crispy)");
+                    return false;
+                }
+            }
+
+            const sidesVisible = document.getElementById('sides-section').style.display !== 'none';
+            if (sidesVisible) {
+                const sidesChecked = document.querySelectorAll('input[name="sides[]"]:checked');
+                if (sidesChecked.length < currentLimit) {
+                    showPError(`Please select exactly ${currentLimit} fixin(s)`);
+                    return false;
+                }
+            }
+
+            const drinksVisible = document.getElementById('drinks-section').style.display !== 'none';
+            if (drinksVisible) {
+                const drinksChecked = document.querySelector('input[name="drinks[]"]:checked');
+                if (!drinksChecked) {
+                    showPError("Please select a drink");
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function showPError(msg) {
+            const errorBox = document.getElementById('p-validation-error');
+            const errorText = document.getElementById('p-error-text');
+            errorText.innerText = msg;
+            errorBox.classList.remove('hidden');
+            document.querySelector('.flex-1.p-10.overflow-y-auto').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function openPersonalize(item) {
+            document.getElementById('p-validation-error').classList.add('hidden');
             document.getElementById('p-id').value = item.Item_ID;
             document.getElementById('p-name').innerText = item.Item_Name;
             document.getElementById('p-name-hidden').value = item.Item_Name;
@@ -715,6 +764,40 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('personalize-modal').classList.add('hidden');
             document.body.style.overflow = 'auto';
         }
+
+        // Poll for order updates
+        async function syncOrders() {
+            const trackTab = new URLSearchParams(window.location.search).get('tab') === 'track';
+            if (!trackTab) return;
+
+            try {
+                const res = await fetch('api_sync_orders.php');
+                const data = await res.json();
+                if (data.orders) {
+                    let needsReload = false;
+                    const existingOrders = document.querySelectorAll('.order-card');
+                    
+                    if (data.orders.length !== existingOrders.length) {
+                        needsReload = true;
+                    } else {
+                        data.orders.forEach(o => {
+                            const card = document.querySelector(`.order-card[data-order-id="${o.Order_ID}"]`);
+                            if (!card || card.dataset.status !== o.Order_Status) {
+                                needsReload = true;
+                            }
+                        });
+                    }
+
+                    if (needsReload) {
+                        window.location.reload();
+                    }
+                }
+            } catch (err) {
+                console.error('Sync failed:', err);
+            }
+        }
+
+        setInterval(syncOrders, 5000);
 
         function editAddress(addr) {
             document.getElementById('addr-modal-title').innerText = 'Modify Address';

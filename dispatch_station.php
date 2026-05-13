@@ -247,5 +247,27 @@ function formatDispatchItems($order_id) {
             </div>
         </div>
     </main>
+    <script>
+        async function syncDispatch() {
+            try {
+                const res = await fetch('api_sync_orders.php');
+                const data = await res.json();
+                if (data.orders) {
+                    // Simple logic to detect if there are changes in 'Cooked' or 'Ready for Pickup' orders
+                    // For now, we'll reload if the count of relevant orders differs from the current PHP counts
+                    const currentDispatchCount = <?php echo $dispatch_orders->num_rows; ?>;
+                    const currentPickupCount = <?php echo $pickup_orders->num_rows; ?>;
+                    
+                    const dispatchOrders = data.orders.filter(o => o.Order_Status === 'Cooked').length;
+                    const pickupOrders = data.orders.filter(o => o.Order_Status === 'Ready for Pickup').length;
+                    
+                    if (dispatchOrders !== currentDispatchCount || pickupOrders !== currentPickupCount) {
+                        window.location.reload();
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+        setInterval(syncDispatch, 5000);
+    </script>
 </body>
 </html>

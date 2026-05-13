@@ -721,6 +721,20 @@ $tab = $_GET['tab'] ?? 'dashboard';
             document.getElementById('mgr-staff-submit').innerText = 'Verify & Create Account';
             document.getElementById('staff-modal').classList.remove('hidden');
         }
+        async function syncManager() {
+            try {
+                const res = await fetch('api_sync_orders.php');
+                const data = await res.json();
+                if (data.orders) {
+                    // Simple check for tickets count
+                    const currentTickets = <?php echo (int)$active_tickets; ?>;
+                    if (data.orders.length !== currentTickets) {
+                        window.location.reload();
+                    }
+                }
+            } catch (e) {}
+        }
+        setInterval(syncManager, 5000);
     </script>
 </body>
 </html>

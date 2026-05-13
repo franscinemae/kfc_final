@@ -161,5 +161,23 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
             </div>
         <?php endif; ?>
     </div>
+    <script>
+        async function syncKDS() {
+            try {
+                const res = await fetch('api_sync_orders.php');
+                const data = await res.json();
+                if (data.orders) {
+                    const existingCards = document.querySelectorAll('.bg-white.rounded-\\[3rem\\]');
+                    // Simple check: if count of orders in Received/Preparing changes, reload
+                    // In a production app we'd do incremental DOM updates
+                    const currentOrdersCount = <?php echo $kds_orders->num_rows; ?>;
+                    if (data.orders.length !== currentOrdersCount) {
+                        window.location.reload();
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+        setInterval(syncKDS, 5000);
+    </script>
 </body>
 </html>
