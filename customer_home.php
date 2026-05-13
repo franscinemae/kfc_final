@@ -284,7 +284,7 @@ $tab = $_GET['tab'] ?? 'menu';
                         $mapped_image = getKFCImage($item['Item_Name'], $item['Display_Image']);
                         $item['Display_Image'] = $mapped_image; // Overwrite with mapped URL for JS
                     ?>
-                    <div class="bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all group flex flex-col relative">
+                    <div class="bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
                         <div class="aspect-[4/3] relative overflow-hidden bg-zinc-100">
                              <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                              <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
@@ -296,7 +296,7 @@ $tab = $_GET['tab'] ?? 'menu';
                             </div>
                             <p class="text-gray-400 text-[10px] font-medium leading-relaxed mb-6 flex-1"><?php echo $item['Item_Desc']; ?></p>
                             
-                            <button onclick='openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-2xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center justify-center gap-3">
+                            <button onclick='event.stopPropagation(); openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-2xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center justify-center gap-3">
                                 <span class="text-[10px] font-black uppercase tracking-widest italic">Add to Bucket</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
                             </button>

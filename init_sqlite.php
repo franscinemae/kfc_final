@@ -1,6 +1,7 @@
 <?php
 // init_sqlite.php - RUN ONCE TO SETUP PREVIEW DB
-$db = new PDO('sqlite:kfc_delivery.sqlite');
+$db_file = __DIR__ . '/kfc_delivery.sqlite';
+$db = new PDO('sqlite:' . $db_file);
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $schema = "
@@ -153,6 +154,46 @@ CREATE TABLE IF NOT EXISTS PROMOTION (
 ";
 
 $db->exec($schema);
+
+// Migrations for existing tables
+function ensureColumn($db, $table, $column, $definition) {
+    $found = false;
+    try {
+        $q = $db->query("PRAGMA table_info(`$table`)");
+        $cols = $q->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($cols as $col) {
+            if (strtolower($col['name']) === strtolower($column)) {
+                $found = true;
+                break;
+            }
+        }
+        if (!$found) {
+            $db->exec("ALTER TABLE `$table` ADD COLUMN $column $definition");
+        }
+    } catch (Exception $e) {
+        // Fallback or silent fail if table itself doesn't exist yet
+    }
+}
+
+ensureColumn($db, 'ORDER', 'Order_Staff_ID', 'INTEGER');
+ensureColumn($db, 'ORDER', 'Order_Rider_Name', 'TEXT');
+ensureColumn($db, 'ORDER', 'Order_DelFee', "REAL DEFAULT 49.00");
+ensureColumn($db, 'ORDER', 'Order_TotalAmt', 'REAL');
+ensureColumn($db, 'ORDER', 'Order_Instruction', 'TEXT');
+ensureColumn($db, 'ORDER', 'Order_IsExtrWthr', "TEXT DEFAULT 'N'");
+ensureColumn($db, 'ORDER', 'Order_Payment_Method', "TEXT DEFAULT 'Cash'");
+ensureColumn($db, 'ORDER', 'Order_Payment_Status', "TEXT DEFAULT 'Unpaid'");
+
+ensureColumn($db, 'ORDER_ITEM', 'OItem_Options', 'TEXT');
+ensureColumn($db, 'ORDER_ITEM', 'OItem_Instructions', 'TEXT');
+
+ensureColumn($db, 'DELIVERY', 'Dlvry_EstTime', 'TEXT');
+
+ensureColumn($db, 'PAYMENT', 'Pay_TransacID', 'TEXT');
+ensureColumn($db, 'PAYMENT', 'Pay_RefundAmt', "REAL DEFAULT 0.00");
+
+ensureColumn($db, 'FEEDBACK', 'Fdbk_Staff_ID', 'INTEGER');
+ensureColumn($db, 'FEEDBACK', 'Fdbk_DateTime', "TEXT DEFAULT CURRENT_TIMESTAMP");
 
 // Seed basic data if empty
 $count = $db->query("SELECT COUNT(*) FROM ROLE")->fetchColumn();

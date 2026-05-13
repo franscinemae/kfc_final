@@ -27,9 +27,8 @@ try {
         $sqlite_conn = new PDO('sqlite:' . $sqlite_path);
         $sqlite_conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         
-        if ($needs_init) {
-            require_once __DIR__ . '/init_sqlite.php';
-        }
+        // Always include to ensure migrations/schema updates are applied
+        require_once __DIR__ . '/init_sqlite.php';
         
         $use_sqlite = true;
         $db_active = true;
@@ -58,6 +57,14 @@ function executeQuery($sql) {
             $sqlite_sql = str_ireplace('MYSQL_TIMESTAMP', 'CURRENT_TIMESTAMP', $sql);
             $sqlite_sql = str_ireplace('CURDATE()', "DATE('now')", $sqlite_sql);
             $sqlite_sql = str_ireplace('NOW()', "DATETIME('now')", $sqlite_sql);
+            
+            // Handle TIMESTAMPDIFF(MINUTE, start, end) -> (strftime('%s', end) - strftime('%s', start)) / 60
+            if (preg_match('/TIMESTAMPDIFF\(MINUTE,\s*([^,]+),\s*([^)]+)\)/i', $sqlite_sql, $matches)) {
+                $start = trim($matches[1]);
+                $end = trim($matches[2]);
+                $sqlite_sql = str_ireplace($matches[0], "(strftime('%s', $end) - strftime('%s', $start)) / 60", $sqlite_sql);
+            }
+            
             $stmt = $sqlite_conn->query($sqlite_sql);
             if (!$stmt) {
                 // If query() returns false and didn't throw (unlikely with ERRMODE_EXCEPTION)

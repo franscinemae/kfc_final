@@ -22,14 +22,20 @@ if ($role === 'Customer') {
     $response['orders'] = $active_orders;
 } 
 else if (in_array($role, ['Staff', 'Branch Manager', 'Admin'])) {
-    $branch_id = $_SESSION['branch_id'] ?? 1; // Default to 1 if not set for Admin
-    // For Managers/Staff, show all active orders in their branch
-    $orders = executeQuery("SELECT Order_ID, Order_Num, Order_Status, Order_DateTime FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status NOT IN ('Delivered', 'Cancelled') ORDER BY Order_DateTime ASC");
-    $branch_orders = [];
-    while($o = $orders->fetch_assoc()) {
-        $branch_orders[] = $o;
+    $branch_id = $_SESSION['branch_id'] ?? null;
+    
+    $sql = "SELECT Order_ID, Order_Num, Order_Status, Order_DateTime FROM `ORDER` WHERE Order_Status NOT IN ('Delivered', 'Cancelled') ";
+    if ($role !== 'Admin' && $branch_id) {
+        $sql .= " AND Order_Brnch_ID = $branch_id ";
     }
-    $response['orders'] = $branch_orders;
+    $sql .= " ORDER BY Order_DateTime ASC";
+    
+    $orders = executeQuery($sql);
+    $all_orders = [];
+    while($o = $orders->fetch_assoc()) {
+        $all_orders[] = $o;
+    }
+    $response['orders'] = $all_orders;
 }
 else if ($role === 'Branch Rider') {
     $staff_id = $_SESSION['user_id'];

@@ -162,16 +162,18 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
         <?php endif; ?>
     </div>
     <script>
+        let lastSyncState = "";
         async function syncKDS() {
             try {
                 const res = await fetch('api_sync_orders.php');
                 const data = await res.json();
                 if (data.orders) {
                     const filteredOrders = data.orders.filter(o => ['Received', 'Preparing'].includes(o.Order_Status));
-                    const currentOrdersCount = <?php echo $kds_orders->num_rows; ?>;
-                    if (filteredOrders.length !== currentOrdersCount) {
+                    const currentState = JSON.stringify(filteredOrders);
+                    if (lastSyncState !== "" && currentState !== lastSyncState) {
                         window.location.reload();
                     }
+                    lastSyncState = currentState;
                 }
             } catch (e) { console.error(e); }
         }

@@ -59,12 +59,13 @@ if (isset($_POST['update_personnel'])) {
     $phone = safeEscape($_POST['phone']);
     $branch_id = (int)$_POST['branch_id'];
     $role_id = (int)$_POST['role_id'];
+    $status = safeEscape($_POST['status'] ?? 'Active');
     
-    $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id WHERE Staff_ID=$id";
+    $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id, Staff_Status='$status' WHERE Staff_ID=$id";
     
     if (!empty($_POST['password'])) {
         $hashed = password_hash($_POST['password'], PASSWORD_DEFAULT);
-        $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id, Staff_PassHash='$hashed' WHERE Staff_ID=$id";
+        $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id, Staff_Status='$status', Staff_PassHash='$hashed' WHERE Staff_ID=$id";
     }
     
     executeQuery($sql);
@@ -302,7 +303,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
                             <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
                                 <?php 
-                                $roles_q = executeQuery("SELECT * FROM ROLE WHERE Role_Name = 'Branch Manager'");
+                                $roles_q = executeQuery("SELECT * FROM ROLE WHERE Role_Name != 'Admin'");
                                 while($r = $roles_q->fetch_assoc()):
                                 ?>
                                 <option value="<?php echo $r['Role_ID']; ?>"><?php echo $r['Role_Name']; ?></option>
@@ -318,6 +319,15 @@ $tab = $_GET['tab'] ?? 'staff';
                                     echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
                                 }
                                 ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Status</label>
+                            <select name="status" id="staff-status" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
+                                <option value="Active">Active</option>
+                                <option value="Pending Approval">Pending Approval</option>
+                                <option value="Pending Deactivation">Pending Deactivation</option>
+                                <option value="Suspended">Suspended</option>
                             </select>
                         </div>
                         <div class="md:col-span-2">
@@ -370,7 +380,7 @@ $tab = $_GET['tab'] ?? 'staff';
                                 <?php if($s['Staff_Status'] === 'Pending Deactivation'): ?>
                                      <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
                                 <?php else: ?>
-                                    <button onclick='editStaff(<?php echo json_encode($s); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic underline hover:text-black transition-colors">Edit Personnel</button>
+                                <button onclick='editStaff(<?php echo htmlspecialchars(json_encode($s), ENT_QUOTES, "UTF-8"); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic underline hover:text-black transition-colors">Edit Personnel</button>
                                     <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-gray-400 text-[10px] font-black uppercase tracking-widest hover:text-red-500 italic">Deactivate</a>
                                 <?php endif; ?>
                             </div>
@@ -563,7 +573,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             $js_item = $item;
                             $js_item['mapped_image'] = $mapped_image;
                         ?>
-                        <button onclick='openEditMenu(<?php echo json_encode($js_item); ?>)' class="absolute bottom-4 left-4 bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">Edit Info</button>
+                        <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="absolute bottom-4 left-4 bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">Edit Info</button>
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
                          <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
@@ -780,7 +790,10 @@ $tab = $_GET['tab'] ?? 'staff';
     <script>
         function editStaff(staff) {
             document.getElementById('modal-title').innerText = 'Modify Personnel';
-            document.getElementById('staff-action').name = 'update_personnel';
+            const actionInput = document.getElementById('staff-action');
+            actionInput.name = 'update_personnel';
+            actionInput.value = '1';
+            
             document.getElementById('staff-id').value = staff.Staff_ID;
             document.getElementById('staff-fname').value = staff.Staff_Fname;
             document.getElementById('staff-lname').value = staff.Staff_Lname;
@@ -788,6 +801,7 @@ $tab = $_GET['tab'] ?? 'staff';
             document.getElementById('staff-phone').value = staff.Staff_Phone || '';
             document.getElementById('staff-role').value = staff.Staff_Role_ID;
             document.getElementById('staff-branch').value = staff.Staff_Brnch_ID;
+            document.getElementById('staff-status').value = staff.Staff_Status || 'Active';
             const passInput = document.getElementById('staff-pass');
             if (passInput) {
                 passInput.placeholder = '••••••••';

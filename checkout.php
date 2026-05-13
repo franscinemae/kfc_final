@@ -125,6 +125,9 @@ if (isset($_POST['place_order'])) {
             
             // Insert Log
             executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Received')");
+            
+            // Explicitly set Order_Status in ORDER table if not already defaulted (safety)
+            executeQuery("UPDATE `ORDER` SET Order_Status = 'Received' WHERE Order_ID = $order_id");
     
             // Clear Cart
             unset($_SESSION['cart']);

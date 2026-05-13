@@ -200,21 +200,18 @@ $active_q = executeQuery("
         </div>
     </div>
     <script>
+        let lastRiderSync = "";
         async function syncRider() {
             try {
                 const res = await fetch('api_sync_orders.php');
                 const data = await res.json();
                 
-                const currentPickupCount = <?php echo $pickup_q->num_rows; ?>;
-                const currentActiveCount = <?php echo $active_q->num_rows; ?>;
-                
                 if (data.orders) {
-                    const pickupOrders = data.orders.filter(o => o.Order_Status === 'Ready for Pickup').length;
-                    const activeOrders = data.orders.filter(o => o.Order_Status === 'Out for Delivery').length;
-                    
-                    if (pickupOrders !== currentPickupCount || activeOrders !== currentActiveCount) {
+                    const currentState = JSON.stringify(data.orders);
+                    if (lastRiderSync !== "" && currentState !== lastRiderSync) {
                         window.location.reload();
                     }
+                    lastRiderSync = currentState;
                 }
             } catch (e) { console.error(e); }
         }
