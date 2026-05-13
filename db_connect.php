@@ -42,7 +42,7 @@ try {
 function safeEscape($str) {
     global $conn, $db_active, $use_sqlite;
     if (!$db_active) return addslashes($str);
-    if ($use_sqlite) return $str; // PDO handles escaping via prepared statements or we assume simple queries
+    if ($use_sqlite) return str_replace("'", "''", $str); 
     return mysqli_real_escape_string($conn, $str);
 }
 
