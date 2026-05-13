@@ -194,15 +194,20 @@ INSERT INTO ROLE (Role_Name) VALUES ('Admin'), ('Branch Manager'), ('Staff'), ('
 
 -- Branch
 INSERT INTO BRANCH (Brnch_Name, Brnch_Address, Brnch_City, Brnch_PhonNum, Brnch_OpStart, Brnch_OpEnd, Brnch_LNDelivery) 
-VALUES ('BGC High Street', '7th Ave, BGC', 'Taguig', '09171234567', '09:00:00', '23:00:00', 'Y');
+VALUES 
+('BGC High Street', '7th Ave, BGC', 'Taguig', '09171234567', '09:00:00', '23:00:00', 'Y'),
+('Makati Ave', 'Ayala Center, Makati', 'Makati', '09177654321', '10:00:00', '21:00:00', 'Y');
 
 -- Staff
-INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate)
+INSERT INTO STAFF (Staff_ID, Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate)
 VALUES 
-(1, 1, 'Admin', 'KFC', 'admin@kfc.ph', '09991111111', 'password123', '2024-01-01'),
-(1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', '09992222222', 'password123', '2024-01-01'),
-(1, 3, 'Kitchen', 'Staff', 'kitchen@kfc.ph', '09993333333', 'password123', '2024-01-01'),
-(1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', '09994444444', 'password123', '2024-01-01');
+(1, 1, 1, 'Admin', 'KFC', 'admin@kfc.ph', '09991111111', 'password123', '2024-01-01'),
+(2, 1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', '09992222222', 'password123', '2024-01-01'),
+(4, 1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', '09994444444', 'password123', '2024-01-01'),
+(5, 1, 3, 'brody', 'patual', 'brody@gmail.com', '09279549400', 'password123', '2026-05-09'),
+(6, 2, 2, 'kristine', 'namocatcat', 'kristine@gmail.com', '09153341655', 'password123', '2026-05-11'),
+(7, 2, 4, 'francis', 'ramirez', 'fran.cisemacon@gmail.com', '09279549401', 'password123', '2026-05-11'),
+(8, 2, 3, 'camela', 'patual', 'camela@gmail.com', '09123456789', 'password123', '2026-05-11');
 
 -- Customer
 INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate, Cust_LoyaltyPoints)

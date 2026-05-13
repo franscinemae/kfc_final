@@ -3,7 +3,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/assets.php';
 
 if (isset($_POST['login'])) {
-    $email = $_POST['email'];
+    $email = safeEscape($_POST['email']);
     $password = $_POST['password'];
 
     // For Demo: we check against the STAFF or CUSTOMER table

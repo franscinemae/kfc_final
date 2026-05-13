@@ -5,6 +5,14 @@ checkRole(['Customer']);
 
 $cust_id = $_SESSION['user_id'];
 
+// Verify customer exists to prevent foreign key errors with stale sessions
+$verify_cust = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_ID = $cust_id");
+if (!$verify_cust || $verify_cust->num_rows == 0) {
+    session_destroy();
+    header("Location: index.php?error=Session+Invalid.+Please+login+again.");
+    exit();
+}
+
 // Handle Cart Logic
 if (isset($_POST['add_to_cart'])) {
     $item_id = (int)$_POST['item_id'];
@@ -80,11 +88,15 @@ if (isset($_POST['add_address'])) {
         executeQuery("UPDATE CUSTOMER_ADDRESS SET Addr_IsDflt = 'N' WHERE Addr_Cust_ID = $cust_id");
     }
     
-    $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
-            VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
-    executeQuery($sql);
-    header("Location: customer_home.php?tab=profile&success=1");
-    exit();
+    try {
+        $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
+                VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
+        executeQuery($sql);
+        header("Location: customer_home.php?tab=profile&success=1");
+        exit();
+    } catch (Exception $e) {
+        $error = "Failed to add address: " . $e->getMessage();
+    }
 }
 
 // Fetch Addresses
@@ -273,8 +285,14 @@ $tab = $_GET['tab'] ?? 'menu';
                     <button onclick="document.getElementById('addr-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest">Add New Address</button>
                 </header>
 
-                <div id="addr-modal" class="hidden mb-12 bg-white p-8 rounded-[3rem] border border-gray-100 shadow-xl overflow-hidden relative">
+                <div id="addr-modal" class="<?php echo isset($error) ? '' : 'hidden'; ?> mb-12 bg-white p-8 rounded-[3rem] border border-gray-100 shadow-xl overflow-hidden relative">
                     <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
+                    <?php if(isset($error)): ?>
+                        <div class="bg-red-50 text-red-500 p-6 rounded-2xl mb-8 text-xs font-bold border border-red-100 flex items-center gap-3">
+                            <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                            <?php echo $error; ?>
+                        </div>
+                    <?php endif; ?>
                     <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <input type="hidden" name="add_address" value="1">
                         <div>

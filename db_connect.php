@@ -50,7 +50,6 @@ function executeQuery($sql) {
     global $conn, $sqlite_conn, $db_active, $use_sqlite;
     
     if (!$db_active) {
-        // Final fallback if everything fails
         return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
     }
 
@@ -79,11 +78,20 @@ function executeQuery($sql) {
         }
     }
 
-    $result = $conn->query($sql);
-    if (!$result) {
-        return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+    try {
+        $result = $conn->query($sql);
+        if (!$result) {
+            return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+        }
+        return $result;
+    } catch (Exception $e) {
+        // If it's a constraint error, we might want to throw it to the caller (who should handle it with try-catch)
+        // But for generic queries, we return empty result to avoid fatal crash
+        if (stripos($sql, 'SELECT') === 0) {
+            return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+        }
+        throw $e; // Re-throw for dangerous write operations
     }
-    return $result;
 }
 
 ?>
