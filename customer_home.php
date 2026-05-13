@@ -3,6 +3,16 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/assets.php';
 checkRole(['Customer']);
 
+// Verify session branch still exists
+if (isset($_SESSION['selected_branch_id'])) {
+    $br_id = (int)$_SESSION['selected_branch_id'];
+    $br_check = executeQuery("SELECT Brnch_ID FROM BRANCH WHERE Brnch_ID = $br_id");
+    if (!$br_check || $br_check->num_rows == 0) {
+        unset($_SESSION['selected_branch_id']);
+        unset($_SESSION['selected_branch_name']);
+    }
+}
+
 $cust_id = $_SESSION['user_id'];
 
 // Verify customer exists to prevent foreign key errors with stale sessions
@@ -171,10 +181,10 @@ if (isset($_POST['submit_feedback'])) {
 }
 
 // Fetch active orders for tracking
-$active_orders = executeQuery("SELECT o.Order_ID, o.Order_Num, o.Order_Status, o.Order_TotalAmt, o.Order_DateTime, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status NOT IN ('Delivered', 'Cancelled') ORDER BY o.Order_DateTime DESC");
+$active_orders = executeQuery("SELECT o.Order_ID, o.Order_Num, o.Order_Status, o.Order_TotalAmt, o.Order_DateTime, b.Brnch_Name FROM `ORDER` o LEFT JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status NOT IN ('Delivered', 'Cancelled') ORDER BY o.Order_DateTime DESC");
 
 // Fetch order history for feedback
-$order_history = executeQuery("SELECT o.*, b.Brnch_Name FROM `ORDER` o JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status = 'Delivered' ORDER BY o.Order_DateTime DESC");
+$order_history = executeQuery("SELECT o.*, b.Brnch_Name FROM `ORDER` o LEFT JOIN BRANCH b ON o.Order_Brnch_ID = b.Brnch_ID WHERE o.Order_Cust_ID = $cust_id AND o.Order_Status = 'Delivered' ORDER BY o.Order_DateTime DESC");
 
 $tab = $_GET['tab'] ?? 'menu';
 ?>
@@ -310,8 +320,8 @@ $tab = $_GET['tab'] ?? 'menu';
                     <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row gap-10 order-card" data-order-id="<?php echo $order['Order_ID']; ?>" data-status="<?php echo $order['Order_Status']; ?>">
                         <div class="flex-1">
                             <div class="flex items-center gap-4 mb-4">
-                                <span class="text-xs font-black text-[#E4002B] uppercase tracking-widest border border-red-50 border-double p-2 bg-red-50 rounded-lg">#<?php echo $order['Order_Num'] ?? '00000'; ?></span>
-                                <span class="text-xs font-black text-gray-400 uppercase tracking-widest"><?php echo $order['Brnch_Name']; ?></span>
+                                <span class="text-xs font-black text-[#E4002B] uppercase tracking-widest border border-red-50 border-double p-2 bg-red-50 rounded-lg">#<?php echo htmlspecialchars($order['Order_Num'] ?? '00000'); ?></span>
+                                <span class="text-xs font-black text-gray-400 uppercase tracking-widest"><?php echo htmlspecialchars($order['Brnch_Name'] ?? 'General Branch'); ?></span>
                             </div>
                             <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase status-text"><?php echo $order['Order_Status'] ?? 'Processing'; ?></h2>
                             

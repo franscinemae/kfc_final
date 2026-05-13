@@ -59,23 +59,36 @@ function executeQuery($sql) {
             $sqlite_sql = str_ireplace('CURDATE()', "DATE('now')", $sqlite_sql);
             $sqlite_sql = str_ireplace('NOW()', "DATETIME('now')", $sqlite_sql);
             $stmt = $sqlite_conn->query($sqlite_sql);
-            if (!$stmt) return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+            if (!$stmt) {
+                // If query() returns false and didn't throw (unlikely with ERRMODE_EXCEPTION)
+                throw new Exception("SQLite Query Failed: " . implode(" ", $sqlite_conn->errorInfo()));
+            }
             
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            return new class($rows) {
-                private $rows;
-                private $pointer = 0;
-                public $num_rows;
-                public function __construct($rows) {
-                    $this->rows = $rows;
-                    $this->num_rows = count($rows);
-                }
-                public function fetch_assoc() {
-                    if ($this->pointer >= $this->num_rows) return null;
-                    return $this->rows[$this->pointer++];
-                }
-            };
+            // Only try to fetch if it's a SELECT query
+            if (stripos(trim($sqlite_sql), 'SELECT') === 0) {
+                $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                return new class($rows) {
+                    private $rows;
+                    private $pointer = 0;
+                    public $num_rows;
+                    public function __construct($rows) {
+                        $this->rows = $rows;
+                        $this->num_rows = count($rows);
+                    }
+                    public function fetch_assoc() {
+                        if ($this->pointer >= $this->num_rows) return null;
+                        return $this->rows[$this->pointer++];
+                    }
+                };
+            }
+            // For INSERT/UPDATE/DELETE, return a dummy object that indicates success
+            return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+            
         } catch (Exception $e) {
+            // Re-throw if it's a write operation so calling code can catch/display it
+            if (stripos(trim($sql), 'SELECT') !== 0) {
+                throw $e;
+            }
             return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
         }
     }
@@ -83,16 +96,15 @@ function executeQuery($sql) {
     try {
         $result = $conn->query($sql);
         if (!$result) {
-            return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+            throw new Exception("MySQL Query Failed: " . $conn->error . " | SQL: " . $sql);
         }
         return $result;
     } catch (Exception $e) {
-        // If it's a constraint error, we might want to throw it to the caller (who should handle it with try-catch)
-        // But for generic queries, we return empty result to avoid fatal crash
-        if (stripos($sql, 'SELECT') === 0) {
+        // Only return dummy for SELECT queries to avoid fatal crashes on read
+        if (stripos(trim($sql), 'SELECT') === 0) {
             return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
         }
-        throw $e; // Re-throw for dangerous write operations
+        throw $e; // Re-throw for write operations
     }
 }
 

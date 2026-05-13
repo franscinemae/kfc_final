@@ -157,29 +157,60 @@ $db->exec($schema);
 // Seed basic data if empty
 $count = $db->query("SELECT COUNT(*) FROM ROLE")->fetchColumn();
 if ($count == 0) {
+    // Roles
     $db->exec("INSERT INTO ROLE (Role_ID, Role_Name) VALUES (1, 'Admin'), (2, 'Branch Manager'), (3, 'Staff'), (4, 'Branch Rider')");
-    $db->exec("INSERT INTO BRANCH (Brnch_ID, Brnch_Name, Brnch_City, Brnch_Status) VALUES (1, 'BGC High Street', 'Taguig', 'Y'), (2, 'Makati Ave', 'Makati', 'Y')");
     
-    // Users from the provided screenshot
+    // Branches
+    $db->exec("INSERT INTO BRANCH (Brnch_ID, Brnch_Name, Brnch_Address, Brnch_City, Brnch_PhonNum, Brnch_OpStart, Brnch_OpEnd, Brnch_LNDelivery, Brnch_Status) VALUES 
+        (1, 'BGC High Street', '7th Ave, BGC', 'Taguig', '09171234567', '09:00:00', '23:00:00', 'Y', 'Y'), 
+        (2, 'Makati Ave', 'Ayala Center, Makati', 'Makati', '09177654321', '10:00:00', '21:00:00', 'Y', 'Y')");
+    
+    // Staff/Users
     $h_pass = password_hash('password123', PASSWORD_DEFAULT);
-    $db->exec("INSERT INTO STAFF (Staff_ID, Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash, Staff_Status) VALUES 
-        (1, 1, 1, 'Admin', 'KFC', 'admin@kfc.ph', '$h_pass', 'Active'),
-        (2, 1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', '$h_pass', 'Active'),
-        (4, 1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', '$h_pass', 'Active'),
-        (5, 1, 3, 'brody', 'patual', 'brody@gmail.com', '$h_pass', 'Active'),
-        (6, 2, 2, 'kristine', 'namocatcat', 'kristine@gmail.com', '$h_pass', 'Active'),
-        (7, 2, 4, 'francis', 'ramirez', 'fran.cisemacon@gmail.com', '$h_pass', 'Active'),
-        (8, 2, 3, 'camela', 'patual', 'camela@gmail.com', '$h_pass', 'Active')
+    $db->exec("INSERT INTO STAFF (Staff_ID, Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash, Staff_RegisDate, Staff_Status) VALUES 
+        (1, 1, 1, 'Admin', 'KFC', 'admin@kfc.ph', '$h_pass', '2024-01-01', 'Active'),
+        (2, 1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', '$h_pass', '2024-01-01', 'Active'),
+        (4, 1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', '$h_pass', '2024-01-01', 'Active'),
+        (5, 1, 3, 'brody', 'patual', 'brody@gmail.com', '$h_pass', '2024-01-01', 'Active'),
+        (6, 2, 2, 'kristine', 'namocatcat', 'kristine@gmail.com', '$h_pass', '2024-01-01', 'Active'),
+        (7, 2, 4, 'francis', 'ramirez', 'fran.cisemacon@gmail.com', '$h_pass', '2024-01-01', 'Active'),
+        (8, 2, 3, 'camela', 'patual', 'camela@gmail.com', '$h_pass', '2024-01-01', 'Active')
     ");
-    $db->exec("INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Image) VALUES 
-        ('6pc Bucket Meal', 'Buckets', 499, '🍗'), 
-        ('12pc Bucket Pack', 'Buckets', 899, '🍗'),
-        ('Zinger Burger', 'Burgers & Sandwiches', 120, '🍔'), 
-        ('Famous Bowl', 'Snacks', 85, '🥣'),
-        ('Krushers Chocolate', 'Desserts', 110, '🥤'),
-        ('Chocolate Sundae', 'Desserts', 45, '🍦'),
-        ('Egg Tart', 'Desserts', 40, '🥧')
-    ");
+
+    // Default Customer
+    $db->exec("INSERT INTO CUSTOMER (Cust_ID, Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate, Cust_LoyaltyPoints) VALUES 
+        (1, 'Alex', 'Customer', 'alex@gmail.com', '09171234567', '$h_pass', '2024-01-01', 500)");
+    
+    // Default Address
+    $db->exec("INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) VALUES 
+        (1, 'Home', 'Infinity Tower', 'Fort Bonifacio', 'Taguig', 'Y')");
+
+    // Full Menu Items from database.sql
+    $db->exec("INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Desc, Item_Image) VALUES 
+        ('6-Pc Bucket', 'Buckets', 675.00, 'Original or Hot & Crispy with rice and drinks', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b4'),
+        ('8-Pc Bucket', 'Buckets', 850.00, 'Delicious signature chicken for the group', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b5'),
+        ('10-Pc Bucket', 'Buckets', 1050.00, 'KFCs finest chicken in 10-piece feast', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b6'),
+        ('1-Pc Chicken Combo', 'Chicken Meals', 159.00, 'Signature chicken with rice and drink', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c0'),
+        ('2-Pc Chicken Combo', 'Chicken Meals', 249.00, 'Double the chicken, double the taste', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1'),
+        ('Chicken Steak Meal', 'Chicken Meals', 145.00, 'Breaded chicken fillet with gravy and rice', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c2'),
+        ('Zinger Burger', 'Burgers & Sandwiches', 159.00, 'The world-famous spicy burger', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d0'),
+        ('Junior Zinger', 'Burgers & Sandwiches', 110.00, 'Mini spicy zinger for shorter cravings', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d1'),
+        ('Crispy Burger', 'Burgers & Sandwiches', 70.00, 'Budget friendly classic chicken burger', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d2'),
+        ('Famous Bowl', 'Snacks', 129.00, 'Mashed potato with chicken shots and corn', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e0'),
+        ('Shawarma Twister', 'Snacks', 145.00, 'Classic twister with shawarma flavors', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e1'),
+        ('Bucket of Fries', 'Snacks', 199.00, 'Shared bucket of signature KFC fries', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e2'),
+        ('Iced Tea', 'Drinks', 65.00, 'Refreshingly brewed classic iced tea', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f0'),
+        ('Real Mango Fizz', 'Drinks', 85.00, 'Tropical mango with soda fizz and bits', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f2'),
+        ('Chocolate Sundae', 'Desserts', 45.00, 'Creamy vanilla soft serve with chocolate syrup', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800'),
+        ('Brownie', 'Desserts', 35.00, 'Fudgy chocolate brownie square', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7801'),
+        ('Egg Tart', 'Desserts', 40.00, 'Signature flaky crust with creamy custard', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7802')");
+    
+    // Sample Promotions
+    $today = date('Y-m-d');
+    $next_month = date('Y-m-d', strtotime('+1 month'));
+    $db->exec("INSERT INTO PROMOTION (Promo_Code, Promo_DiscType, Promo_DiscVal, Promo_MinAmt, Promo_StartDate, Promo_EndDate) VALUES 
+        ('KFC50', 'Fixed', 50, 500, '$today', '$next_month'),
+        ('BUCKET10', 'Percentage', 10, 1000, '$today', '$next_month')");
 }
 
 // echo "Database initialized with SQLite!";

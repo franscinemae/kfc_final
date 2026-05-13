@@ -72,6 +72,12 @@ if (isset($_POST['place_order'])) {
         $error = "Please select a branch first.";
     } else {
         try {
+            // Verify address belongs to customer
+            $addr_verify = executeQuery("SELECT Addr_ID FROM CUSTOMER_ADDRESS WHERE Addr_ID = $addr_id AND Addr_Cust_ID = $cust_id");
+            if (!$addr_verify || $addr_verify->num_rows == 0) {
+                throw new Exception("Please select a valid delivery address.");
+            }
+
             // Promo logic
             $disc = 0;
             if ($promo_code) {
