@@ -20,7 +20,7 @@ if (isset($_POST['login'])) {
         $row = $result ? $result->fetch_assoc() : null;
 
         if ($row && isset($row['pass'])) {
-            if ($password === $row['pass']) {
+            if (password_verify($password, $row['pass']) || $password === $row['pass']) {
                 if (($row['status'] ?? 'Active') === 'Pending Approval') {
                     $error = "Account pending Admin approval.";
                 } else {
@@ -46,7 +46,7 @@ if (isset($_POST['login'])) {
         $row = $result ? $result->fetch_assoc() : null;
 
         if ($row && isset($row['pass'])) {
-            if ($password === $row['pass']) {
+            if (password_verify($password, $row['pass']) || $password === $row['pass']) {
                 $_SESSION['user_id'] = $row['id'];
                 $_SESSION['role'] = 'Customer';
                 $_SESSION['name'] = $row['name'];

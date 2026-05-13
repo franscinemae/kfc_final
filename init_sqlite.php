@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS BRANCH (
     Brnch_OpStart TEXT,
     Brnch_OpEnd TEXT,
     Brnch_IsLateNight TEXT DEFAULT 'N',
+    Brnch_Weather_Void INTEGER DEFAULT 0,
     Brnch_Status TEXT DEFAULT 'Y'
 );
 
@@ -139,14 +140,15 @@ if ($count == 0) {
     $db->exec("INSERT INTO BRANCH (Brnch_ID, Brnch_Name, Brnch_City, Brnch_Status) VALUES (1, 'BGC High Street', 'Taguig', 'Y'), (2, 'Makati Ave', 'Makati', 'Y')");
     
     // Users from the provided screenshot
+    $h_pass = password_hash('password123', PASSWORD_DEFAULT);
     $db->exec("INSERT INTO STAFF (Staff_ID, Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_PassHash, Staff_Status) VALUES 
-        (1, 1, 1, 'Admin', 'KFC', 'admin@kfc.ph', 'password123', 'Active'),
-        (2, 1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', 'password123', 'Active'),
-        (4, 1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', 'password123', 'Active'),
-        (5, 1, 3, 'brody', 'patual', 'brody@gmail.com', 'password123', 'Active'),
-        (6, 2, 2, 'kristine', 'namocatcat', 'kristine@gmail.com', 'password123', 'Active'),
-        (7, 2, 4, 'francis', 'ramirez', 'fran.cisemacon@gmail.com', 'password123', 'Active'),
-        (8, 2, 3, 'camela', 'patual', 'camela@gmail.com', 'password123', 'Active')
+        (1, 1, 1, 'Admin', 'KFC', 'admin@kfc.ph', '$h_pass', 'Active'),
+        (2, 1, 2, 'Juan', 'Dela Cruz', 'manager@kfc.ph', '$h_pass', 'Active'),
+        (4, 1, 4, 'Ricardo', 'Rider', 'rider@kfc.ph', '$h_pass', 'Active'),
+        (5, 1, 3, 'brody', 'patual', 'brody@gmail.com', '$h_pass', 'Active'),
+        (6, 2, 2, 'kristine', 'namocatcat', 'kristine@gmail.com', '$h_pass', 'Active'),
+        (7, 2, 4, 'francis', 'ramirez', 'fran.cisemacon@gmail.com', '$h_pass', 'Active'),
+        (8, 2, 3, 'camela', 'patual', 'camela@gmail.com', '$h_pass', 'Active')
     ");
     $db->exec("INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Price, Item_Image) VALUES 
         ('6pc Bucket Meal', 'Buckets', 499, '🍗'), 

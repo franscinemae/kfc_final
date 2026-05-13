@@ -11,7 +11,8 @@ if (isset($_POST['register'])) {
     $lname = safeEscape($_POST['lname']);
     $email = safeEscape($_POST['email']);
     $phone = safeEscape($_POST['phone']);
-    $password = safeEscape($_POST['password']);
+    $raw_password = $_POST['password'];
+    $password_hash = password_hash($raw_password, PASSWORD_DEFAULT);
     $date = date('Y-m-d');
 
     // Basic check if user exists
@@ -24,7 +25,7 @@ if (isset($_POST['register'])) {
         $error = "Phone number already registered.";
     } else {
         $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
-                VALUES ('$fname', '$lname', '$email', '$phone', '$password', '$date')";
+                VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
         executeQuery($sql);
         header("Location: index.php?registered=1");
         exit();

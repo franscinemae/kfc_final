@@ -88,13 +88,20 @@ if (isset($_POST['update_profile'])) {
     $lname = safeEscape($_POST['lname']);
     $email = safeEscape($_POST['email']);
     $phone = safeEscape($_POST['phone']);
+    $new_pass = $_POST['new_password'] ?? '';
     
     // Check if email already exists for another user
     $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$email' AND Cust_ID != $cust_id");
     if ($check_email && $check_email->num_rows > 0) {
         $profile_error = "Email is already taken by another account.";
     } else {
-        $sql = "UPDATE CUSTOMER SET Cust_Fname = '$fname', Cust_Lname = '$lname', Cust_Email = '$email', Cust_Phone = '$phone' WHERE Cust_ID = $cust_id";
+        $sql = "UPDATE CUSTOMER SET Cust_Fname = '$fname', Cust_Lname = '$lname', Cust_Email = '$email', Cust_Phone = '$phone' ";
+        if (!empty($new_pass)) {
+            $hashed = password_hash($new_pass, PASSWORD_DEFAULT);
+            $sql .= ", Cust_PassHash = '$hashed' ";
+        }
+        $sql .= " WHERE Cust_ID = $cust_id";
+        
         executeQuery($sql);
         $_SESSION['name'] = $fname . ' ' . $lname;
         header("Location: customer_home.php?tab=profile&profile_success=1");
@@ -374,6 +381,10 @@ $tab = $_GET['tab'] ?? 'menu';
                                 <div>
                                     <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Contact Number</label>
                                     <input type="text" name="phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Update Security Key (Leave blank to keep current)</label>
+                                    <input type="password" name="new_password" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
                                 </div>
                                 <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2rem] kfc-font text-xl italic uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-[1.02] active:scale-95 transition-all">Update My Info</button>
                             </form>

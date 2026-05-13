@@ -227,20 +227,19 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest italic">Store Intelligence Portal</p>
             </div>
             <div class="flex items-center space-x-6">
-                <!-- Weather Guarantee Toggle -->
                 <form method="POST" class="bg-gray-50 border border-gray-100 rounded-2xl px-4 py-2 flex items-center gap-4">
                     <div class="flex items-center gap-3">
-                        <span class="text-lg"><?php echo $branch['Brnch_Weather_Void'] ? '⛈️' : '☀️'; ?></span>
+                        <span class="text-lg"><?php echo (isset($branch['Brnch_Weather_Void']) && $branch['Brnch_Weather_Void']) ? '⛈️' : '☀️'; ?></span>
                         <div>
                             <p class="text-[9px] font-black uppercase text-gray-400 tracking-widest leading-none">30-Min Guarantee</p>
-                            <p class="text-[11px] font-bold <?php echo $branch['Brnch_Weather_Void'] ? 'text-amber-600' : 'text-green-600'; ?> uppercase">
-                                <?php echo $branch['Brnch_Weather_Void'] ? 'Voided' : 'Active'; ?>
+                            <p class="text-[11px] font-bold <?php echo (isset($branch['Brnch_Weather_Void']) && $branch['Brnch_Weather_Void']) ? 'text-amber-600' : 'text-green-600'; ?> uppercase">
+                                <?php echo (isset($branch['Brnch_Weather_Void']) && $branch['Brnch_Weather_Void']) ? 'Voided' : 'Active'; ?>
                             </p>
                         </div>
                     </div>
-                    <input type="hidden" name="weather_void" value="<?php echo $branch['Brnch_Weather_Void'] ? '0' : '1'; ?>">
-                    <button type="submit" name="toggle_weather" class="text-[10px] font-black uppercase <?php echo $branch['Brnch_Weather_Void'] ? 'bg-amber-100 text-amber-700' : 'bg-zinc-200 text-zinc-700'; ?> px-3 py-1.5 rounded-lg hover:opacity-80 transition-all">
-                        <?php echo $branch['Brnch_Weather_Void'] ? 'Restore' : 'Void (Rain)'; ?>
+                    <input type="hidden" name="weather_void" value="<?php echo (isset($branch['Brnch_Weather_Void']) && $branch['Brnch_Weather_Void']) ? '0' : '1'; ?>">
+                    <button type="submit" name="toggle_weather" class="text-[10px] font-black uppercase <?php echo (isset($branch['Brnch_Weather_Void']) && $branch['Brnch_Weather_Void']) ? 'bg-amber-100 text-amber-700' : 'bg-zinc-200 text-zinc-700'; ?> px-3 py-1.5 rounded-lg hover:opacity-80 transition-all">
+                        <?php echo (isset($branch['Brnch_Weather_Void']) && $branch['Brnch_Weather_Void']) ? 'Restore' : 'Void (Rain)'; ?>
                     </button>
                 </form>
 
@@ -500,10 +499,6 @@ $tab = $_GET['tab'] ?? 'dashboard';
              </form>
         </header>
         <div class="p-8">
-            <div class="bg-amber-50 border border-amber-100 p-6 rounded-[2rem] mb-8 flex items-center gap-4">
-                <span class="text-2xl">💡</span>
-                <p class="text-xs font-bold text-amber-800 leading-relaxed italic">Managers can toggle item availability based on local stock. Only HQ Admins can modify global item details or register new catalog items.</p>
-            </div>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <?php 
