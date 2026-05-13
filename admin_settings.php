@@ -28,27 +28,47 @@ if (isset($_POST['onboard_personnel'])) {
     $lname = safeEscape($_POST['lname']);
     $email = safeEscape($_POST['email']);
     $phone = safeEscape($_POST['phone'] ?? '');
-    if (empty($phone)) {
-        $phone = '09' . rand(100000000, 999999999);
-    }
-    $password = safeEscape($_POST['password']);
+    if (empty($phone)) $phone = '09' . rand(100000000, 999999999);
+    
+    $password_raw = $_POST['password'];
+    $pass_hash = password_hash($password_raw, PASSWORD_DEFAULT);
+    
     $branch_id = (int)$_POST['branch_id'];
     $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');
     
-    // Unique Check
     $check_email = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email'");
-    $check_phone = executeQuery("SELECT * FROM STAFF WHERE Staff_Phone = '$phone'");
-
-    if (($check_email && $check_email->num_rows > 0) || ($check_phone && $check_phone->num_rows > 0)) {
+    if ($check_email && $check_email->num_rows > 0) {
         header("Location: admin_settings.php?tab=staff&error=exists");
         exit();
     }
     
-    $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) 
-            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password', '$date')";
+    $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
+            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$pass_hash', '$date', 'Active')";
     executeQuery($sql);
     header("Location: admin_settings.php?tab=staff&onboarded=1");
+    exit();
+}
+
+// Handle Personnel Update
+if (isset($_POST['update_personnel'])) {
+    $id = (int)$_POST['staff_id'];
+    $fname = safeEscape($_POST['fname']);
+    $lname = safeEscape($_POST['lname']);
+    $email = safeEscape($_POST['email']);
+    $phone = safeEscape($_POST['phone']);
+    $branch_id = (int)$_POST['branch_id'];
+    $role_id = (int)$_POST['role_id'];
+    
+    $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id WHERE Staff_ID=$id";
+    
+    if (!empty($_POST['new_password'])) {
+        $hashed = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
+        $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Brnch_ID=$branch_id, Staff_Role_ID=$role_id, Staff_PassHash='$hashed' WHERE Staff_ID=$id";
+    }
+    
+    executeQuery($sql);
+    header("Location: admin_settings.php?tab=staff&updated=1");
     exit();
 }
 
@@ -197,39 +217,25 @@ $tab = $_GET['tab'] ?? 'staff';
     <main class="flex-1 p-8">
         <?php if($tab == 'staff'): ?>
             <header class="flex justify-between items-center mb-10">
-                <div class="flex flex-col">
-                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic">Staff Management</h1>
-                     <div class="flex items-center gap-3 mt-2">
-                        <a href="dashboard_router.php?back=1" class="text-[10px] text-gray-400 font-bold uppercase hover:text-red-500 tracking-widest flex items-center gap-1">← Back to HQ Dashboard</a>
-                        <span class="text-gray-200">|</span>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Store Focus:</span>
-                            <select onchange="window.location.href='?tab=staff&f_branch=' + this.value" class="bg-transparent text-[10px] font-black uppercase text-[#E4002B] outline-none cursor-pointer">
-                                <option value="">All Branches</option>
-                                <?php 
-                                $f_brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
-                                $active_f = $_GET['f_branch'] ?? '';
-                                while($fb = $f_brs->fetch_assoc()):
-                                ?>
-                                    <option value="<?php echo $fb['Brnch_ID']; ?>" <?php echo $active_f == $fb['Brnch_ID'] ? 'selected' : ''; ?>><?php echo $fb['Brnch_Name']; ?></option>
-                                <?php endwhile; ?>
-                            </select>
-                        </div>
-                     </div>
+                <div>
+                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic leading-none">Command Hierarchy</h1>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Authorize and manage Branch Managers and regional personnel</p>
                 </div>
-                <div class="flex gap-4">
-                    <?php 
-                    $pending_count = executeQuery("SELECT COUNT(*) as c FROM STAFF WHERE Staff_Status IN ('Pending Approval', 'Pending Deactivation')")->fetch_assoc()['c'];
-                    if($pending_count > 0): ?>
-                        <div class="bg-amber-100 text-amber-700 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center gap-2 border border-amber-200">
-                             <span class="relative flex h-2 w-2">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                             </span>
-                             <?php echo $pending_count; ?> Pending Approvals Items
-                        </div>
-                    <?php endif; ?>
-                    <button onclick="document.getElementById('manager-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Onboard Personnel</button>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Store Focus:</span>
+                        <select onchange="window.location.href='?tab=staff&f_branch=' + this.value" class="bg-transparent text-[10px] font-black uppercase text-[#E4002B] outline-none cursor-pointer">
+                            <option value="">All Branches</option>
+                            <?php 
+                            $f_brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
+                            $active_f = $_GET['f_branch'] ?? '';
+                            while($fb = $f_brs->fetch_assoc()):
+                            ?>
+                                <option value="<?php echo $fb['Brnch_ID']; ?>" <?php echo $active_f == $fb['Brnch_ID'] ? 'selected' : ''; ?>><?php echo $fb['Brnch_Name']; ?></option>
+                            <?php endwhile; ?>
+                        </select>
+                    </div>
+                    <button onclick="openOnboardodal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Auth New Manager</button>
                 </div>
             </header>
 
@@ -265,60 +271,63 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
             <?php endif; ?>
 
-            <div id="manager-modal" class="hidden mb-12 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden relative">
-                <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
-                <h3 class="kfc-font text-xl mb-6 uppercase tracking-tight italic">Onboard New Personnel</h3>
-                <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <input type="hidden" name="onboard_personnel" value="1">
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
-                        <input type="text" name="fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
-                        <input type="text" name="lname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Work Email</label>
-                        <input type="email" name="email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Contact Phone</label>
-                        <input type="text" name="phone" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:bg-white focus:ring-2 focus:ring-red-500 transition-all outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Role</label>
-                        <select name="role_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
-                            <?php 
-                            $roles_q = executeQuery("SELECT Role_ID, Role_Name FROM ROLE WHERE Role_Name IN ('Branch Manager', 'Staff', 'Branch Rider')");
-                            while($rr = $roles_q->fetch_assoc()):
-                            ?>
-                                <option value="<?php echo $rr['Role_ID']; ?>"><?php echo $rr['Role_Name']; ?></option>
-                            <?php endwhile; ?>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Branch</label>
-                        <select name="branch_id" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none">
-                            <?php 
-                            $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
-                            $cur_f = $_GET['f_branch'] ?? '';
-                            while($br = $brs->fetch_assoc()) {
-                                $sel = ($cur_f == $br['Brnch_ID']) ? 'selected' : '';
-                                echo "<option value='{$br['Brnch_ID']}' $sel>{$br['Brnch_Name']}</option>";
-                            }
-                            ?>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">System Password</label>
-                        <input type="password" name="password" required value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono">
-                    </div>
-                    <div class="md:col-span-2 pt-4">
-                        <button type="submit" class="bg-zinc-900 text-white w-full py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl">Authorize Account</button>
-                        <button type="button" onclick="document.getElementById('manager-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 text-[10px] font-black uppercase hover:underline">Cancel Onboarding</button>
-                    </div>
-                </form>
+            <!-- Personnel Modal (Add/Edit) -->
+            <div id="manager-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+                <div class="bg-white w-full max-w-2xl p-10 rounded-[3rem] shadow-2xl relative">
+                    <button onclick="document.getElementById('manager-modal').classList.add('hidden')" class="absolute top-8 right-10 text-gray-400 hover:text-red-500 font-bold text-lg">✕</button>
+                    
+                    <h2 id="modal-title" class="kfc-font text-3xl mb-8 uppercase italic underline decoration-[#E4002B] decoration-4 underline-offset-8">Onboard Personnel</h2>
+                    
+                    <form method="POST" id="staff-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <input type="hidden" name="onboard_personnel" id="staff-action" value="1">
+                        <input type="hidden" name="staff_id" id="staff-id">
+
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
+                            <input type="text" name="fname" id="staff-fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
+                            <input type="text" name="lname" id="staff-lname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Official Email</label>
+                            <input type="email" name="email" id="staff-email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Phone Number</label>
+                            <input type="text" name="phone" id="staff-phone" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
+                            <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
+                                <option value="2">Branch Manager</option>
+                                <option value="3">Staff</option>
+                                <option value="4">Rider</option>
+                                <option value="1">Super Admin</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Deployment Branch</label>
+                            <select name="branch_id" id="staff-branch" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
+                                <?php 
+                                $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
+                                while($br = $brs->fetch_assoc()) {
+                                    echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                             <label id="pass-label" class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Security Key</label>
+                             <input type="password" name="new_password" id="staff-pass" value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono text-sm tracking-widest">
+                             <p id="pass-hint" class="text-[9px] text-gray-400 italic mt-2 ml-2 uppercase tracking-tighter">Default key is password123. Ensure user updates this upon first login.</p>
+                        </div>
+                        <div class="md:col-span-2 pt-4">
+                            <button type="submit" id="staff-submit" class="bg-zinc-900 text-white w-full py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100">Confirm Onboarding</button>
+                        </div>
+                    </form>
+                </div>
             </div>
 
             <?php 
@@ -358,12 +367,9 @@ $tab = $_GET['tab'] ?? 'staff';
                             <div class="flex gap-4">
                                 <?php if($s['Staff_Status'] === 'Pending Deactivation'): ?>
                                      <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
-                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="text-gray-400 text-[10px] font-black uppercase tracking-widest hover:underline">Keep Active</a>
                                 <?php else: ?>
-                                    <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest hover:underline">Deactivate</a>
-                                    <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
-                                        <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="text-green-600 text-[10px] font-black uppercase tracking-widest hover:underline">Approve Admission</a>
-                                    <?php endif; ?>
+                                    <button onclick='editStaff(<?php echo json_encode($s); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic underline hover:text-black transition-colors">Edit Personnel</button>
+                                    <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-gray-400 text-[10px] font-black uppercase tracking-widest hover:text-red-500 italic">Deactivate</a>
                                 <?php endif; ?>
                             </div>
                             <span class="text-[9px] text-gray-300 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
@@ -714,6 +720,54 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
 
             <script>
+                function editStaff(staff) {
+                    document.getElementById('modal-title').innerText = 'Modify Personnel';
+                    document.getElementById('staff-action').name = 'update_personnel';
+                    document.getElementById('staff-id').value = staff.Staff_ID;
+                    document.getElementById('staff-fname').value = staff.Staff_Fname;
+                    document.getElementById('staff-lname').value = staff.Staff_Lname;
+                    document.getElementById('staff-email').value = staff.Staff_Email;
+                    document.getElementById('staff-phone').value = staff.Staff_Phone || '';
+                    document.getElementById('staff-role').value = staff.Staff_Role_ID;
+                    document.getElementById('staff-branch').value = staff.Staff_Brnch_ID;
+                    const passInput = document.getElementById('staff-pass');
+                    if (passInput) {
+                        passInput.placeholder = '••••••••';
+                        passInput.value = '';
+                        passInput.required = false;
+                    }
+                    const passLabel = document.getElementById('pass-label');
+                    if (passLabel) passLabel.innerText = 'Update Security Key (Leave blank to keep same)';
+                    const passHint = document.getElementById('pass-hint');
+                    if (passHint) passHint.innerText = 'Only enter a value if you wish to reset this user\'s access key.';
+                    const submitBtn = document.getElementById('staff-submit');
+                    if (submitBtn) submitBtn.innerText = 'Update Authorization';
+                    document.getElementById('manager-modal').classList.remove('hidden');
+                }
+
+                function openOnboardodal() {
+                    document.getElementById('modal-title').innerText = 'Onboard Personnel';
+                    document.getElementById('staff-action').name = 'onboard_personnel';
+                    document.getElementById('staff-id').value = '';
+                    document.getElementById('staff-fname').value = '';
+                    document.getElementById('staff-lname').value = '';
+                    document.getElementById('staff-email').value = '';
+                    document.getElementById('staff-phone').value = '';
+                    document.getElementById('staff-role').value = '2'; // Default Manager
+                    const passInput = document.getElementById('staff-pass');
+                    if (passInput) {
+                        passInput.value = 'password123';
+                        passInput.required = true;
+                    }
+                    const passLabel = document.getElementById('pass-label');
+                    if (passLabel) passLabel.innerText = 'Account Security Key';
+                    const passHint = document.getElementById('pass-hint');
+                    if (passHint) passHint.innerText = 'Default key is password123. Ensure user updates this upon first login.';
+                    const submitBtn = document.getElementById('staff-submit');
+                    if (submitBtn) submitBtn.innerText = 'Confirm Onboarding';
+                    document.getElementById('manager-modal').classList.remove('hidden');
+                }
+
                 function openEditMenu(item) {
                      document.getElementById('edit-item-id').value = item.Item_ID;
                      document.getElementById('edit-item-name').value = item.Item_Name;
