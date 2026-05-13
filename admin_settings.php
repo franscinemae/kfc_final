@@ -350,7 +350,7 @@ $tab = $_GET['tab'] ?? 'staff';
                                 <span class="ml-2 bg-red-100 text-red-700 text-[8px] px-2 py-0.5 rounded font-black uppercase">Deactivation Requested</span>
                             <?php endif; ?>
                         </h4>
-                        <p class="text-xs text-gray-400 font-medium mb-6"><?php echo $s['Staff_Email']; ?></p>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-6 italic"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
                         <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
                             <div class="flex gap-4">
                                 <?php if($s['Staff_Status'] === 'Pending Deactivation'): ?>
@@ -413,9 +413,18 @@ $tab = $_GET['tab'] ?? 'staff';
 
         <?php elseif($tab == 'menu'): ?>
             <header class="flex justify-between items-center mb-10">
-                <div class="flex flex-col">
+                <div class="flex flex-col flex-1">
                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog</h1>
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic mt-1">Manage global menu items and local asset paths</p>
+                    <div class="flex items-center gap-4 mt-2">
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Manage global menu items and local asset paths</p>
+                         <form class="flex-1 max-w-sm">
+                             <input type="hidden" name="tab" value="menu">
+                             <div class="relative">
+                                 <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search catalog..." class="w-full bg-white border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-bold outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm">
+                                 <button type="submit" class="absolute right-3 top-2 text-gray-400">🔍</button>
+                             </div>
+                         </form>
+                    </div>
                 </div>
                 <div class="flex gap-4">
                     <div class="bg-amber-50 border border-amber-200 px-6 py-3 rounded-2xl flex items-center gap-3">
@@ -527,7 +536,14 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-                <?php while($item = $menu_result->fetch_assoc()): 
+                <?php 
+                $search = safeEscape($_GET['search'] ?? '');
+                $menu_sql = "SELECT * FROM MENU_ITEM";
+                if ($search) {
+                    $menu_sql .= " WHERE Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%'";
+                }
+                $menu_res = executeQuery($menu_sql);
+                while($item = $menu_res->fetch_assoc()): 
                     $mapped_image = getKFCImage($item['Item_Name'], $item['Item_Image']);
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">

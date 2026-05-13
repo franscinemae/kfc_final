@@ -491,6 +491,13 @@ $tab = $_GET['tab'] ?? 'dashboard';
         <?php elseif($tab == 'menu'): ?>
         <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
              <h1 class="kfc-font text-2xl text-gray-900 tracking-tighter italic uppercase">Store Menu Availability</h1>
+             <form class="flex-1 max-w-xs mx-6">
+                 <input type="hidden" name="tab" value="menu">
+                 <div class="relative">
+                     <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search menu..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-bold outline-none focus:ring-1 focus:ring-[#E4002B]">
+                     <button type="submit" class="absolute right-2 top-1.5 text-gray-400">🔍</button>
+                 </div>
+             </form>
         </header>
         <div class="p-8">
             <div class="bg-amber-50 border border-amber-100 p-6 rounded-[2rem] mb-8 flex items-center gap-4">
@@ -500,7 +507,12 @@ $tab = $_GET['tab'] ?? 'dashboard';
             
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <?php 
-                $menu_q = executeQuery("SELECT * FROM MENU_ITEM");
+                $search = safeEscape($_GET['search'] ?? '');
+                $menu_sql = "SELECT * FROM MENU_ITEM";
+                if ($search) {
+                    $menu_sql .= " WHERE Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%'";
+                }
+                $menu_q = executeQuery($menu_sql);
                 while($item = $menu_q->fetch_assoc()): 
                     $mapped_image = getKFCImage($item['Item_Name'], $item['Item_Image']);
                 ?>

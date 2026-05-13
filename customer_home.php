@@ -69,15 +69,44 @@ if (isset($_POST['select_branch'])) {
 $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
 $active_categ = $_GET['categ'] ?? 'All';
 
+// Handle Search
+$search = safeEscape($_GET['search'] ?? '');
+
 // Fetch items with images
 $item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' ";
 if ($active_categ != 'All') {
     $item_sql .= " AND Item_Categ = '" . safeEscape($active_categ) . "'";
 }
+if ($search) {
+    $item_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Desc LIKE '%$search%')";
+}
 $items_result = executeQuery($item_sql);
 
-// Handle Address Addition
-if (isset($_POST['add_address'])) {
+// Handle Customer Profile Update
+if (isset($_POST['update_profile'])) {
+    $fname = safeEscape($_POST['fname']);
+    $lname = safeEscape($_POST['lname']);
+    $email = safeEscape($_POST['email']);
+    $phone = safeEscape($_POST['phone']);
+    
+    // Check if email already exists for another user
+    $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$email' AND Cust_ID != $cust_id");
+    if ($check_email && $check_email->num_rows > 0) {
+        $profile_error = "Email is already taken by another account.";
+    } else {
+        $sql = "UPDATE CUSTOMER SET Cust_Fname = '$fname', Cust_Lname = '$lname', Cust_Email = '$email', Cust_Phone = '$phone' WHERE Cust_ID = $cust_id";
+        executeQuery($sql);
+        $_SESSION['name'] = $fname . ' ' . $lname;
+        header("Location: customer_home.php?tab=profile&profile_success=1");
+        exit();
+    }
+}
+
+// Fetch Customer Details
+$cust_details = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_ID = $cust_id")->fetch_assoc();
+
+// Handle Address Addition or Update
+if (isset($_POST['add_address']) || isset($_POST['update_address'])) {
     $label = safeEscape($_POST['label']);
     $street = safeEscape($_POST['street']);
     $brgy = safeEscape($_POST['brgy']);
@@ -89,14 +118,28 @@ if (isset($_POST['add_address'])) {
     }
     
     try {
-        $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
-                VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
+        if (isset($_POST['update_address'])) {
+            $aid = (int)$_POST['address_id'];
+            $sql = "UPDATE CUSTOMER_ADDRESS SET Addr_Label = '$label', Addr_Street = '$street', Addr_Brgy = '$brgy', Addr_City = '$city', Addr_IsDflt = '$is_default' 
+                    WHERE Addr_ID = $aid AND Addr_Cust_ID = $cust_id";
+        } else {
+            $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
+                    VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
+        }
         executeQuery($sql);
         header("Location: customer_home.php?tab=profile&success=1");
         exit();
     } catch (Exception $e) {
-        $error = "Failed to add address: " . $e->getMessage();
+        $error = "Failed to save address: " . $e->getMessage();
     }
+}
+
+// Handle Address Delete
+if (isset($_GET['delete_address'])) {
+    $aid = (int)$_GET['delete_address'];
+    executeQuery("DELETE FROM CUSTOMER_ADDRESS WHERE Addr_ID = $aid AND Addr_Cust_ID = $cust_id");
+    header("Location: customer_home.php?tab=profile&deleted=1");
+    exit();
 }
 
 // Fetch Addresses
@@ -155,7 +198,7 @@ $tab = $_GET['tab'] ?? 'menu';
                 <div class="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Main Menu</div>
                 <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">🍗</span> Bucket Menu</a>
                 <a href="?tab=track" class="flex items-center px-6 py-4 <?php echo $tab == 'track' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📍</span> Tracking</a>
-                <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">👤</span> My Addresses</a>
+                <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">👤</span> My Account</a>
                 <a href="?tab=history" class="flex items-center px-6 py-4 <?php echo $tab == 'history' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📜</span> Order History</a>
             </nav>
             <div class="p-6 border-t border-gray-100 flex items-center gap-3">
@@ -172,7 +215,19 @@ $tab = $_GET['tab'] ?? 'menu';
         <main class="flex-1 p-8">
             <?php if($tab == 'menu'): ?>
                 <header class="flex justify-between items-center mb-10">
-                    <h1 class="kfc-font text-4xl text-gray-900 italic">Finger Lickin' Good™ Deals</h1>
+                    <div class="flex-1">
+                        <h1 class="kfc-font text-4xl text-gray-900 italic">Finger Lickin' Good™ Deals</h1>
+                        <form class="mt-4 flex max-w-md">
+                            <input type="hidden" name="tab" value="menu">
+                            <input type="hidden" name="categ" value="<?php echo $active_categ; ?>">
+                            <div class="relative w-full">
+                                <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search for buckets, burgers, sides..." class="w-full bg-white border border-gray-100 rounded-2xl px-6 py-3 text-xs shadow-sm focus:ring-2 focus:ring-[#E4002B] outline-none">
+                                <button type="submit" class="absolute right-3 top-2 bg-[#E4002B] text-white p-1 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                     <div class="flex items-center gap-4">
                         <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
                             <span class="text-red-500 text-xl">🏪</span>
@@ -280,45 +335,101 @@ $tab = $_GET['tab'] ?? 'menu';
                     <?php endif; ?>
                  </div>
             <?php elseif($tab == 'profile'): ?>
-                <header class="mb-10 flex justify-between items-center">
-                    <h1 class="kfc-font text-4xl text-gray-900 italic">MY DELIVERY ADDRESSES</h1>
-                    <button onclick="document.getElementById('addr-modal').classList.toggle('hidden')" class="bg-[#E4002B] text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest">Add New Address</button>
-                </header>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                    <!-- Profile Info -->
+                    <div class="lg:col-span-1">
+                        <header class="mb-10">
+                            <h1 class="kfc-font text-4xl text-gray-900 italic uppercase">Account Settings</h1>
+                        </header>
+                        <div class="bg-white p-8 rounded-[3rem] border border-gray-100 shadow-xl relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
+                                <svg class="w-24 h-24 text-[#E4002B]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            </div>
+                            
+                            <?php if(isset($_GET['profile_success'])): ?>
+                                <div class="bg-green-50 text-green-600 p-4 rounded-xl mb-6 text-[10px] font-black uppercase text-center border border-green-100">
+                                    ✓ Profile Updated Successfully
+                                </div>
+                            <?php endif; ?>
+                            <?php if(isset($profile_error)): ?>
+                                <div class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-[10px] font-black uppercase text-center border border-red-100">
+                                    <?php echo $profile_error; ?>
+                                </div>
+                            <?php endif; ?>
 
-                <div id="addr-modal" class="<?php echo isset($error) ? '' : 'hidden'; ?> mb-12 bg-white p-8 rounded-[3rem] border border-gray-100 shadow-xl overflow-hidden relative">
-                    <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
-                    <?php if(isset($error)): ?>
-                        <div class="bg-red-50 text-red-500 p-6 rounded-2xl mb-8 text-xs font-bold border border-red-100 flex items-center gap-3">
-                            <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
-                            <?php echo $error; ?>
+                            <form method="POST" class="space-y-6">
+                                <input type="hidden" name="update_profile" value="1">
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
+                                    <input type="text" name="fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
+                                    <input type="text" name="lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Email Address</label>
+                                    <input type="email" name="email" value="<?php echo htmlspecialchars($cust_details['Cust_Email']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Contact Number</label>
+                                    <input type="text" name="phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                </div>
+                                <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2rem] kfc-font text-xl italic uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-[1.02] active:scale-95 transition-all">Update My Info</button>
+                            </form>
                         </div>
-                    <?php endif; ?>
-                    <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <input type="hidden" name="add_address" value="1">
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Address Label (Home/Office)</label>
-                            <input type="text" name="label" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Street / House No.</label>
-                            <input type="text" name="street" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Barangay</label>
-                            <input type="text" name="brgy" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">City</label>
-                            <input type="text" name="city" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-3">
-                        </div>
-                        <div class="md:col-span-2 flex items-center gap-3">
-                            <input type="checkbox" name="is_default" value="Y" class="w-5 h-5 accent-[#E4002B]">
-                            <label class="text-xs font-bold text-gray-600 uppercase">Set as Default Delivery Address</label>
-                        </div>
-                        <div class="md:col-span-2">
-                            <button type="submit" class="bg-black text-white w-full py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all">Save Address</button>
-                        </div>
-                    </form>
+                    </div>
+
+                    <!-- Addresses -->
+                    <div class="lg:col-span-2">
+                        <header class="mb-10 flex justify-between items-center">
+                            <h1 class="kfc-font text-4xl text-gray-900 italic uppercase">Delivery Addresses</h1>
+                            <button onclick="openAddAddress()" class="bg-black text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-gray-200">Add New</button>
+                        </header>
+
+                <div id="addr-modal" class="<?php echo isset($error) ? '' : 'hidden'; ?> fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+                    <div class="bg-white w-full max-w-2xl p-10 rounded-[3rem] shadow-2xl relative">
+                        <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
+                        <button onclick="document.getElementById('addr-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
+                        
+                        <h3 id="addr-modal-title" class="kfc-font text-3xl mb-8 uppercase italic"><?php echo isset($_GET['edit_id']) ? 'Modify Address' : 'Register New Address'; ?></h3>
+                        
+                        <?php if(isset($error)): ?>
+                            <div class="bg-red-50 text-red-500 p-6 rounded-2xl mb-8 text-xs font-bold border border-red-100 flex items-center gap-3">
+                                <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                                <?php echo $error; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <form method="POST" id="addr-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <input type="hidden" name="add_address" id="addr-modal-action" value="1">
+                            <input type="hidden" name="address_id" id="addr-modal-id">
+                            
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Address Label (Home/Office)</label>
+                                <input type="text" name="label" id="addr-modal-label" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Street / House No.</label>
+                                <input type="text" name="street" id="addr-modal-street" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Barangay</label>
+                                <input type="text" name="brgy" id="addr-modal-brgy" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">City</label>
+                                <input type="text" name="city" id="addr-modal-city" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
+                            </div>
+                            <div class="md:col-span-2 flex items-center gap-3 italic">
+                                <input type="checkbox" name="is_default" id="addr-modal-default" value="Y" class="w-5 h-5 accent-[#E4002B]">
+                                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Set as default delivery address</label>
+                            </div>
+                            <div class="md:col-span-2 pt-4">
+                                <button type="submit" id="addr-modal-submit" class="bg-zinc-900 text-white w-full py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest shadow-xl shadow-red-100 hover:bg-[#E4002B] transition-all">Save Location</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -333,8 +444,8 @@ $tab = $_GET['tab'] ?? 'menu';
                             <?php echo $addr['Addr_City']; ?>
                         </p>
                         <div class="flex gap-4">
-                            <button class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500">Edit</button>
-                            <button class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500">Delete</button>
+                            <button onclick='editAddress(<?php echo json_encode($addr); ?>)' class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Edit Info</button>
+                            <a href="?tab=profile&delete_address=<?php echo $addr['Addr_ID']; ?>" onclick="return confirm('Found a better bucket spot? Permanently remove this entry?')" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Discard</a>
                         </div>
                     </div>
                     <?php endwhile; ?>
@@ -590,5 +701,31 @@ $tab = $_GET['tab'] ?? 'menu';
         function closePersonalize() {
             document.getElementById('personalize-modal').classList.add('hidden');
             document.body.style.overflow = 'auto';
+        }
+
+        function editAddress(addr) {
+            document.getElementById('addr-modal-title').innerText = 'Modify Address';
+            document.getElementById('addr-modal-action').name = 'update_address';
+            document.getElementById('addr-modal-id').value = addr.Addr_ID;
+            document.getElementById('addr-modal-label').value = addr.Addr_Label;
+            document.getElementById('addr-modal-street').value = addr.Addr_Street;
+            document.getElementById('addr-modal-brgy').value = addr.Addr_Brgy;
+            document.getElementById('addr-modal-city').value = addr.Addr_City;
+            document.getElementById('addr-modal-default').checked = (addr.Addr_IsDflt === 'Y');
+            document.getElementById('addr-modal-submit').innerText = 'Update Location';
+            document.getElementById('addr-modal').classList.remove('hidden');
+        }
+
+        function openAddAddress() {
+            document.getElementById('addr-modal-title').innerText = 'Register New Address';
+            document.getElementById('addr-modal-action').name = 'add_address';
+            document.getElementById('addr-modal-id').value = '';
+            document.getElementById('addr-modal-label').value = '';
+            document.getElementById('addr-modal-street').value = '';
+            document.getElementById('addr-modal-brgy').value = '';
+            document.getElementById('addr-modal-city').value = '';
+            document.getElementById('addr-modal-default').checked = false;
+            document.getElementById('addr-modal-submit').innerText = 'Save Location';
+            document.getElementById('addr-modal').classList.remove('hidden');
         }
     </script>
