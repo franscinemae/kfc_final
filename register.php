@@ -6,24 +6,53 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+$errors = [];
+
 if (isset($_POST['register'])) {
     $fname = safeEscape($_POST['fname']);
     $lname = safeEscape($_POST['lname']);
     $email = safeEscape($_POST['email']);
     $phone = safeEscape($_POST['phone']);
     $raw_password = $_POST['password'];
-    $password_hash = password_hash($raw_password, PASSWORD_DEFAULT);
-    $date = date('Y-m-d');
 
-    // Basic check if user exists
-    $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
-    $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
-
-    if ($check_email && $check_email->num_rows > 0) {
-        $error = "Email already registered.";
-    } elseif ($check_phone && $check_phone->num_rows > 0) {
-        $error = "Phone number already registered.";
+    // 1. Basic empty checks
+    if (empty($fname)) $errors[] = "First name is required.";
+    if (empty($lname)) $errors[] = "Last name is required.";
+    
+    // 2. Email Validation
+    if (empty($email)) {
+        $errors[] = "Email is required.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Invalid email format.";
     } else {
+        $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
+        if ($check_email && $check_email->num_rows > 0) {
+            $errors[] = "Email is already taken.";
+        }
+    }
+
+    // 3. Phone Validation (11 digits)
+    if (empty($phone)) {
+        $errors[] = "Phone number is required.";
+    } elseif (!preg_match('/^[0-9]{11}$/', $phone)) {
+        $errors[] = "Phone number must be exactly 11 digits (e.g., 09170000000).";
+    } else {
+        $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
+        if ($check_phone && $check_phone->num_rows > 0) {
+            $errors[] = "Phone number is already taken.";
+        }
+    }
+
+    // 4. Password validation
+    if (empty($raw_password)) {
+        $errors[] = "Password is required.";
+    } elseif (strlen($raw_password) < 6) {
+        $errors[] = "Password must be at least 6 characters long.";
+    }
+
+    if (empty($errors)) {
+        $password_hash = password_hash($raw_password, PASSWORD_DEFAULT);
+        $date = date('Y-m-d');
         $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
                 VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
         executeQuery($sql);
@@ -59,30 +88,42 @@ if (isset($_POST['register'])) {
             <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">Join the Bucket Life</p>
         </div>
 
-        <?php if(isset($error)): ?>
-            <div class="bg-red-50 text-red-500 p-4 rounded-2xl mb-6 text-xs font-bold border border-red-100"><?php echo $error; ?></div>
+        <?php if(!empty($errors)): ?>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6 mb-8">
+                <p class="text-[10px] font-black text-red-600 uppercase tracking-[0.2em] mb-3">Registration Errors</p>
+                <ul class="space-y-1">
+                <?php foreach($errors as $e): ?>
+                    <li class="text-xs text-red-500 font-bold flex items-center gap-2">
+                        <span class="w-1 h-1 bg-red-400 rounded-full"></span>
+                        <?php echo $e; ?>
+                    </li>
+                <?php endforeach; ?>
+                </ul>
+            </div>
         <?php endif; ?>
 
         <form method="POST" class="space-y-4">
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">First Name</label>
-                    <input type="text" name="fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
+                    <input type="text" name="fname" value="<?php echo isset($_POST['fname']) ? htmlspecialchars($_POST['fname']) : ''; ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
                 </div>
                 <div>
                     <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Last Name</label>
-                    <input type="text" name="lname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
+                    <input type="text" name="lname" value="<?php echo isset($_POST['lname']) ? htmlspecialchars($_POST['lname']) : ''; ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
                 </div>
             </div>
             
             <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Email Address</label>
-                <input type="email" name="email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
+                <input type="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
             </div>
 
             <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Phone Number</label>
-                <input type="text" name="phone" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20" placeholder="09170000000">
+                <input type="text" name="phone" value="<?php echo isset($_POST['phone']) ? htmlspecialchars($_POST['phone']) : ''; ?>" required 
+                       pattern="[0-9]{11}" maxlength="11"
+                       class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20" placeholder="09170000000">
             </div>
 
             <div>
