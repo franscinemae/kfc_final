@@ -19,7 +19,7 @@ $cust_id = $_SESSION['user_id'];
 $verify_cust = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_ID = $cust_id");
 if (!$verify_cust || $verify_cust->num_rows == 0) {
     session_destroy();
-    header("Location: index.php?error=Session+Invalid.+Please+login+again.");
+    header("Location: login.php?error=Session+Invalid.+Please+login+again.");
     exit();
 }
 

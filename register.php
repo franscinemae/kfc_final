@@ -27,7 +27,7 @@ if (isset($_POST['register'])) {
         $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
                 VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
         executeQuery($sql);
-        header("Location: index.php?registered=1");
+        header("Location: login.php?registered=1");
         exit();
     }
 }
@@ -95,7 +95,7 @@ if (isset($_POST['register'])) {
 
         <div class="mt-8 text-center">
             <p class="text-xs text-gray-400 font-bold uppercase tracking-widest leading-loose">Already have a bucket?<br>
-                <a href="index.php" class="text-[#E4002B] hover:underline">Sign In Here</a>
+                <a href="login.php" class="text-[#E4002B] hover:underline">Sign In Here</a>
             </p>
         </div>
     </div>

@@ -16,7 +16,7 @@ if (!function_exists('executeQuery')) {
 
 function checkRole($allowed_roles) {
     if (!isset($_SESSION['user_id'])) {
-        header("Location: index.php?error=Session+expired.+Please+login.");
+        header("Location: login.php?error=Session+expired.+Please+login.");
         exit();
     }
     if (!in_array($_SESSION['role'], $allowed_roles)) {
