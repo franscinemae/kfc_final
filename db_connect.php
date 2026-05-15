@@ -8,11 +8,11 @@ if (session_status() === PHP_SESSION_NONE) {
  * XAMPP LOCAL CONFIGURATION
  * Update these if you changed your MySQL settings in XAMPP
  */
-$servername = "localhost";
+$servername = "127.0.0.1"; // More reliable for custom ports like 3307
 $username = "root";
 $password = ""; 
 $dbname = "kfc_delivery";
-$port = 3307; // Updated from 3306 based on your XAMPP screenshot
+$port = 3307; 
 
 $db_active = false;
 $use_sqlite = false;
