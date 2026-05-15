@@ -8,7 +8,7 @@ $servername = "localhost";
 $username = "root";
 $password = "Cine92004"; 
 $dbname = "kfc_delivery";
-$port = 3307;
+$port = 3306;
 
 try {
     $conn = new mysqli($servername, $username, $password, $dbname, $port);
