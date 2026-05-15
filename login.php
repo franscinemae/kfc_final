@@ -92,6 +92,7 @@ if (isset($_POST['login'])) {
             <p class="text-white/60 text-[10px] font-black uppercase tracking-[0.2em] mt-2 mb-4">Operations Portal</p>
             
             <!-- DB Connection Status Badge -->
+        
             <div class="flex flex-col items-center gap-4 mt-6">
                 <?php if($db_active && !$use_sqlite): ?>
                     <div class="bg-green-500/20 text-white text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border border-green-500/40 flex items-center gap-3 backdrop-blur-md">

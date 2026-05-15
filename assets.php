@@ -6,7 +6,7 @@
  */
 
 $KFC_ASSETS = [
-    'app_logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
+    'app_logo' => 'C:\xampp\htdocs\logo.png',
     'default_item' => 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
     
     'categories' => [
