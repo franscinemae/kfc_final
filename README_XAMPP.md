@@ -16,7 +16,14 @@ This project is built using **PHP 8.x** and **MySQL 8.0**. It is designed to run
 3. Select the `kfc_delivery` database and click the **Import** tab.
 4. Choose the `database.sql` file from the project directory and click **Go**.
 
-## 4. Troubleshooting Connection
+## 4. Why don't I see same data as the Online Preview?
+The data you create in the **Online Preview** is stored in a temporary cloud file (`.sqlite`). 
+When you run it on **XAMPP**, the website starts using your **Local MySQL Database**.
+
+- **To sync accounts:** You must manually create them on your local machine or export/import the SQL.
+- **Always Import:** Make sure you have imported `database.sql` to your local phpMyAdmin to have the initial staff and menu items.
+
+## 5. Troubleshooting Connection
 If you get a "Database Connection Error":
 - Open `db_connect.php`.
 - Check if your MySQL has a password (default XAMPP is empty `""`).

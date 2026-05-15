@@ -1,9 +1,13 @@
 <?php
-// db_connect.php - Configured for local XAMPP / MySQL with SQLite fallback
+// db_connect.php - Configured for local XAMPP / MySQL
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+/**
+ * XAMPP LOCAL CONFIGURATION
+ * Update these if you changed your MySQL settings in XAMPP
+ */
 $servername = "localhost";
 $username = "root";
 $password = ""; 
@@ -12,29 +16,32 @@ $dbname = "kfc_delivery";
 $db_active = false;
 $use_sqlite = false;
 
+// 1. Try MySQL (Primary for XAMPP User)
 try {
     $conn = @new mysqli($servername, $username, $password, $dbname);
-    if ($conn->connect_error) {
-        throw new Exception($conn->connect_error);
+    if ($conn && !$conn->connect_error) {
+        $conn->set_charset("utf8mb4");
+        $db_active = true;
+        // Success! Using MySQL
+    } else {
+        throw new Exception($conn ? $conn->connect_error : "Connection failed");
     }
-    $conn->set_charset("utf8mb4");
-    $db_active = true;
 } catch (Exception $e) {
-    // Falls back to SQLite if MySQL is unavailable (Common in Preview)
+    // 2. Cloud Fallback (Only for AI Studio Preview)
+    // If you are on XAMPP and see this, check if your MySQL is running and database exists
     try {
         $sqlite_path = __DIR__ . '/kfc_delivery.sqlite';
-        $needs_init = !file_exists($sqlite_path);
         $sqlite_conn = new PDO('sqlite:' . $sqlite_path);
         $sqlite_conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         
-        // Always include to ensure migrations/schema updates are applied
+        // Ensure core tables exist in SQLite
         require_once __DIR__ . '/init_sqlite.php';
         
         $use_sqlite = true;
         $db_active = true;
     } catch (Exception $ex) {
         $db_active = false;
-        $db_error = $ex->getMessage();
+        die("Database Connection Error: Could not connect to MySQL (Local) or SQLite (Cloud). <br>" . $e->getMessage());
     }
 }
 

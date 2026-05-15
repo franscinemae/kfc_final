@@ -14,6 +14,7 @@ if (isset($_POST['register'])) {
     $email = safeEscape($_POST['email']);
     $phone = safeEscape($_POST['phone']);
     $raw_password = $_POST['password'];
+    $confirm_password = $_POST['confirm_password'];
 
     // 1. Basic empty checks
     if (empty($fname)) $errors[] = "First name is required.";
@@ -48,6 +49,8 @@ if (isset($_POST['register'])) {
         $errors[] = "Password is required.";
     } elseif (strlen($raw_password) < 6) {
         $errors[] = "Password must be at least 6 characters long.";
+    } elseif ($raw_password !== $confirm_password) {
+        $errors[] = "Passwords do not match.";
     }
 
     if (empty($errors)) {
@@ -129,6 +132,11 @@ if (isset($_POST['register'])) {
             <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Password</label>
                 <input type="password" name="password" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Confirm Password</label>
+                <input type="password" name="confirm_password" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
             </div>
 
             <button type="submit" name="register" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-xl uppercase italic tracking-wider shadow-lg shadow-red-200 hover:bg-black transition-all active:scale-95">Complete Registration</button>
