@@ -148,6 +148,48 @@ if (isset($_GET['del_promo'])) {
     exit();
 }
 
+// Handle Export SQL for Sync
+if (isset($_GET['export_sql'])) {
+    header('Content-Type: application/sql');
+    header('Content-Disposition: attachment; filename="sync_to_local_mysql_' . date('Y-m-d') . '.sql"');
+    
+    echo "-- KFC DELIVERY SYSTEM SYNC SCRIPT\n";
+    echo "-- Use this to move test data from Cloud Sandbox to your local XAMPP\n\n";
+    
+    // Customers
+    $custs = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_ID > 1"); // Skip default Alex
+    if ($custs) {
+        echo "-- SYNCING NEW CUSTOMERS\n";
+        while($c = $custs->fetch_assoc()) {
+            $fname = addslashes($c['Cust_Fname']);
+            $lname = addslashes($c['Cust_Lname']);
+            $email = addslashes($c['Cust_Email']);
+            $phone = addslashes($c['Cust_Phone']);
+            $hash = addslashes($c['Cust_PassHash']);
+            $date = $c['Cust_RegisDate'];
+            echo "INSERT IGNORE INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) VALUES ('$fname', '$lname', '$email', '$phone', '$hash', '$date');\n";
+        }
+    }
+    
+    // Staff
+    $stf = executeQuery("SELECT * FROM STAFF WHERE Staff_ID > 8"); // Skip default seed data
+    if ($stf) {
+        echo "\n-- SYNCING NEW STAFF\n";
+        while($s = $stf->fetch_assoc()) {
+            $fname = addslashes($s['Staff_Fname']);
+            $lname = addslashes($s['Staff_Lname']);
+            $email = addslashes($s['Staff_Email']);
+            $phone = addslashes($s['Staff_Phone']);
+            $hash = addslashes($s['Staff_PassHash']);
+            $date = $s['Staff_RegisDate'];
+            $bid = $s['Staff_Brnch_ID'];
+            $rid = $s['Staff_Role_ID'];
+            echo "INSERT IGNORE INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate) VALUES ($bid, $rid, '$fname', '$lname', '$email', '$phone', '$hash', '$date');\n";
+        }
+    }
+    exit();
+}
+
 // Handle Revoke Staff
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
@@ -216,6 +258,23 @@ $tab = $_GET['tab'] ?? 'staff';
     </aside>
 
     <main class="flex-1 p-8">
+        <!-- GLOBAL SYNC TOOL -->
+        <div class="mb-12 bg-white p-10 rounded-[3rem] shadow-2xl border-4 border-dashed border-gray-100 flex flex-col md:flex-row items-center justify-between gap-8 group hover:border-[#E4002B]/20 transition-all">
+            <div class="flex items-center gap-8">
+                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center text-3xl shadow-inner group-hover:scale-110 transition-transform">🔄</div>
+                <div>
+                    <h3 class="kfc-font text-3xl text-gray-900 uppercase italic leading-none">Sync to Local XAMPP</h3>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 max-w-sm">Move accounts created in this Cloud Sandbox to your local MySQL database.</p>
+                </div>
+            </div>
+            <div class="flex flex-col items-center gap-3">
+                <a href="?export_sql=1" class="bg-zinc-900 text-white px-10 py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest hover:bg-blue-600 transition-all shadow-xl active:scale-95 flex items-center gap-3 decoration-0">
+                    Download SQL Sync
+                </a>
+                <p class="text-[8px] font-black text-blue-500 uppercase tracking-[0.2em] animate-pulse">Running in Sandbox Mode</p>
+            </div>
+        </div>
+
         <?php if($tab == 'staff'): ?>
             <header class="flex justify-between items-center mb-10">
                 <div>

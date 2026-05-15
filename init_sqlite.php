@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS STAFF (
     Staff_Phone TEXT,
     Staff_PassHash TEXT,
     Staff_RegisDate TEXT,
+    Staff_AccStatus TEXT DEFAULT 'Active',
     Staff_Status TEXT DEFAULT 'Active'
 );
 
@@ -44,6 +45,7 @@ CREATE TABLE IF NOT EXISTS CUSTOMER (
     Cust_Phone TEXT,
     Cust_PassHash TEXT,
     Cust_RegisDate TEXT,
+    Cust_AccStatus TEXT DEFAULT 'Active',
     Cust_LoyaltyPoints INTEGER DEFAULT 0
 );
 
@@ -193,7 +195,8 @@ ensureColumn($db, 'PAYMENT', 'Pay_TransacID', 'TEXT');
 ensureColumn($db, 'PAYMENT', 'Pay_RefundAmt', "REAL DEFAULT 0.00");
 
 ensureColumn($db, 'FEEDBACK', 'Fdbk_Staff_ID', 'INTEGER');
-ensureColumn($db, 'FEEDBACK', 'Fdbk_DateTime', "TEXT DEFAULT CURRENT_TIMESTAMP");
+ensureColumn($db, 'STAFF', 'Staff_AccStatus', "TEXT DEFAULT 'Active'");
+ensureColumn($db, 'CUSTOMER', 'Cust_AccStatus', "TEXT DEFAULT 'Active'");
 
 // Seed basic data if empty
 $count = $db->query("SELECT COUNT(*) FROM ROLE")->fetchColumn();

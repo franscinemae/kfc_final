@@ -12,15 +12,21 @@ $servername = "localhost";
 $username = "root";
 $password = ""; 
 $dbname = "kfc_delivery";
+$port = 3307; // Updated from 3306 based on your XAMPP screenshot
 
 $db_active = false;
 $use_sqlite = false;
 
 // 1. Try MySQL (Primary for XAMPP User)
 try {
-    $conn = @new mysqli($servername, $username, $password, $dbname);
+    $conn = @new mysqli($servername, $username, $password, $dbname, $port);
     if ($conn && !$conn->connect_error) {
         $conn->set_charset("utf8mb4");
+        
+        // Auto-initialize MySQL tables if running on localhost (Local experience)
+        require_once __DIR__ . '/init_mysql.php';
+        initMySQLSchema($conn);
+        
         $db_active = true;
         // Success! Using MySQL
     } else {
@@ -29,6 +35,7 @@ try {
 } catch (Exception $e) {
     // 2. Cloud Fallback (Only for AI Studio Preview)
     // If you are on XAMPP and see this, check if your MySQL is running and database exists
+    $mysql_error = $e->getMessage();
     try {
         $sqlite_path = __DIR__ . '/kfc_delivery.sqlite';
         $sqlite_conn = new PDO('sqlite:' . $sqlite_path);
@@ -41,7 +48,20 @@ try {
         $db_active = true;
     } catch (Exception $ex) {
         $db_active = false;
-        die("Database Connection Error: Could not connect to MySQL (Local) or SQLite (Cloud). <br>" . $e->getMessage());
+        die("
+            <div style='font-family: sans-serif; padding: 40px; text-align: center; background: #fff1f2; color: #991b1b; border: 2px solid #fecaca; border-radius: 20px; max-width: 600px; margin: 100px auto;'>
+                <h1 style='font-size: 24px; margin-bottom: 20px;'>FATAL DATABASE ERROR</h1>
+                <p style='font-weight: bold;'>Cannot connect to MySQL (XAMPP) or SQLite (Cloud).</p>
+                <div style='text-align: left; background: #fff; padding: 20px; border-radius: 10px; font-size: 13px; margin: 20px 0;'>
+                    <strong>MySQL Attempt:</strong> $mysql_error<br>
+                    <strong>SQLite Attempt:</strong> {$ex->getMessage()}
+                </div>
+                <p style='font-size: 14px;'><strong>To fix this for XAMPP:</strong><br>
+                1. Open PHPMyAdmin (localhost/phpmyadmin)<br>
+                2. Create a database named <strong>kfc_delivery</strong><br>
+                3. Import <strong>database.sql</strong> into it.</p>
+            </div>
+        ");
     }
 }
 

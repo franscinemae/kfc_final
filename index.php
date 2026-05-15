@@ -45,6 +45,18 @@ if (isset($_SESSION['role'])) {
                     <a href="#" class="hover:text-[#E4002B] transition-colors">Menu</a>
                     <a href="#" class="hover:text-[#E4002B] transition-colors">Find a Store</a>
                     <a href="#" class="hover:text-[#E4002B] transition-colors">KFC Rewards</a>
+                    
+                    <?php if($db_active): ?>
+                        <span class="flex items-center gap-2 bg-green-50 text-green-600 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border border-green-100">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                            MySQL Local
+                        </span>
+                    <?php else: ?>
+                        <span class="flex items-center gap-2 bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border border-blue-100">
+                            <span class="w-1.5 h-1.5 bg-blue-400 rounded-full"></span>
+                            Sandbox Active
+                        </span>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="flex items-center gap-4">

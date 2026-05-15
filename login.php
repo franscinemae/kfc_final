@@ -89,7 +89,25 @@ if (isset($_POST['login'])) {
                 <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-16">
             </div>
             <h1 class="kfc-font text-4xl text-white tracking-widest leading-none">KFC PHILIPPINES</h1>
-            <p class="text-white/60 text-[10px] font-black uppercase tracking-[0.2em] mt-2">Operations Portal</p>
+            <p class="text-white/60 text-[10px] font-black uppercase tracking-[0.2em] mt-2 mb-4">Operations Portal</p>
+            
+            <!-- DB Connection Status Badge -->
+            <div class="flex flex-col items-center gap-4 mt-6">
+                <?php if($db_active && !$use_sqlite): ?>
+                    <div class="bg-green-500/20 text-white text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border border-green-500/40 flex items-center gap-3 backdrop-blur-md">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_10px_rgba(74,222,128,0.5)]"></span>
+                        LOCAL MYSQL (XAMPP) ACTIVE
+                    </div>
+                <?php else: ?>
+                    <div class="bg-[#E4002B]/20 text-white text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border border-red-500/40 flex flex-col items-center gap-2 backdrop-blur-md">
+                        <div class="flex items-center gap-2">
+                             <span class="w-2 h-2 bg-red-400 rounded-full"></span>
+                             CLOUD SANDBOX MODE
+                        </div>
+                        <p class="text-[8px] opacity-60 font-medium normal-case tracking-normal">Data saved here won't show in your Local XAMPP MySQL</p>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
         
         <div class="p-10">
