@@ -65,7 +65,7 @@ $KFC_ASSETS = [
         // Desserts
         'Chocolate Sundae' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800',
         'Brownie' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7801',
-        'Egg Tart' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7802',
+        'Egg Tart' => 'C:\xampp\htdocs\kfc_edited\pics\egg tart.jpeg',
     ],
 
     'customization_rules' => [
