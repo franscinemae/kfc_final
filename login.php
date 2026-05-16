@@ -82,39 +82,32 @@ if (isset($_POST['login'])) {
         .kfc-font { font-family: 'Oswald', sans-serif; }
     </style>
 </head>
-<body class="bg-[#F8F8F8] min-h-screen flex items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
-    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] overflow-hidden border border-white">
-        <!-- Visual Side -->
-        <div class="hidden md:flex flex-col justify-between p-12 bg-[#E4002B] relative overflow-hidden text-white">
-            <!-- decorative background chicken -->
-            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 bg-[url('https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png')] bg-contain bg-no-repeat"></div>
-            
-            <div>
-                <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="w-16 brightness-0 invert mb-8">
-                <h2 class="kfc-font text-6xl uppercase italic leading-[0.9] mb-4">Good Food<br>Fast Delivery</h2>
-                <p class="text-white/80 font-medium max-w-xs">Connecting the Colonel's finest chicken to every corner of the Philippines.</p>
+<body class="bg-[#F4F4F4] min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden">
+        <div class="bg-[#E4002B] p-10 text-center">
+            <div class="w-24 h-24 bg-white rounded-full mx-auto flex items-center justify-center mb-6 shadow-xl">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-16">
             </div>
-
-            <div class="space-y-4">
-                <div class="bg-black/20 p-4 rounded-2xl backdrop-blur-md border border-white/10">
-                    <p class="text-[10px] font-black uppercase tracking-widest text-white/60 mb-2">System Status</p>
-                    <div class="flex items-center gap-3">
-                        <?php 
-                        $is_sqlite = isset($use_sqlite) ? $use_sqlite : false;
-                        if($db_active && !$is_sqlite): 
-                        ?>
-                            <div class="flex items-center gap-2 text-xs font-bold">
-                                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_#4ade80]"></span>
-                                LOCAL MYSQL: 127.0.0.1:3307
-                            </div>
-                        <?php else: ?>
-                            <div class="flex items-center gap-2 text-xs font-bold text-red-200">
-                                <span class="w-2 h-2 bg-red-400 rounded-full shadow-[0_0_8px_#f87171]"></span>
-                                CLOUD SANDBOX MODE
-                            </div>
-                        <?php endif; ?>
+            <h1 class="kfc-font text-4xl text-white tracking-widest leading-none">KFC PHILIPPINES</h1>
+            <p class="text-white/60 text-[10px] font-black uppercase tracking-[0.2em] mt-2 mb-4">Operations Portal</p>
+            
+            <!-- DB Connection Status Badge -->
+        
+            <div class="flex flex-col items-center gap-4 mt-6">
+                <?php if($db_active && !$use_sqlite): ?>
+                    <div class="bg-green-500/20 text-white text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border border-green-500/40 flex items-center gap-3 backdrop-blur-md">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_10px_rgba(74,222,128,0.5)]"></span>
+                        LOCAL MYSQL (XAMPP) ACTIVE
                     </div>
-                </div>
+                <?php else: ?>
+                    <div class="bg-[#E4002B]/20 text-white text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border border-red-500/40 flex flex-col items-center gap-2 backdrop-blur-md">
+                        <div class="flex items-center gap-2">
+                             <span class="w-2 h-2 bg-red-400 rounded-full"></span>
+                             CLOUD SANDBOX MODE
+                        </div>
+                        <p class="text-[8px] opacity-60 font-medium normal-case tracking-normal">Data saved here won't show in your Local XAMPP MySQL</p>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -149,10 +142,9 @@ if (isset($_POST['login'])) {
                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
                     <input type="password" name="password" required class="w-full px-6 py-5 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="••••••••">
                 </div>
-                
-                <button type="submit" name="login" class="w-full bg-zinc-900 text-white py-5 rounded-2xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-4">
-                    Sign In
-            </button>
+                <button type="submit" name="login" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-2xl hover:bg-[#c30025] transition-all active:scale-95 shadow-xl shadow-red-100 flex items-center justify-center gap-3">
+                    LOG IN
+                </button>
             </form>
             
             <div class="mt-12 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">

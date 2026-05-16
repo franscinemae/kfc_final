@@ -326,5 +326,7 @@ if (isset($_POST['place_order'])) {
             </div>
         </form>
     </div>
+
+    <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>
