@@ -16,9 +16,21 @@ if (isset($_POST['register'])) {
     $raw_password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // 1. Basic empty checks
-    if (empty($fname)) $errors[] = "First name is required.";
-    if (empty($lname)) $errors[] = "Last name is required.";
+    // 1. Name validation - STRICT LETTERS ONLY
+    $raw_fname = trim($_POST['fname']);
+    $raw_lname = trim($_POST['lname']);
+
+    if (empty($raw_fname)) {
+        $errors[] = "First name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_fname)) {
+        $errors[] = "First name must ONLY contain letters (no numbers or special characters).";
+    }
+
+    if (empty($raw_lname)) {
+        $errors[] = "Last name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_lname)) {
+        $errors[] = "Last name must ONLY contain letters (no numbers or special characters).";
+    }
     
     // 2. Email Validation
     $raw_email = trim($_POST['email']);
@@ -29,19 +41,20 @@ if (isset($_POST['register'])) {
     } else {
         $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
         if ($check_email && $check_email->num_rows > 0) {
-            $errors[] = "Email is already taken.";
+            $errors[] = "This email is already registered. Please login or use a different one.";
         }
     }
 
-    // 3. Phone Validation (11 digits)
-    if (empty($phone)) {
+    // 3. Phone Validation (Strict 11 digits)
+    $raw_phone = trim($_POST['phone']);
+    if (empty($raw_phone)) {
         $errors[] = "Phone number is required.";
     } elseif (!preg_match('/^[0-9]{11}$/', $raw_phone)) {
         $errors[] = "Phone number must be exactly 11 digits (e.g., 09171234567).";
     } else {
         $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
         if ($check_phone && $check_phone->num_rows > 0) {
-            $errors[] = "Phone number is already taken.";
+            $errors[] = "This phone number is already associated with another account.";
         }
     }
 
@@ -162,14 +175,17 @@ if (isset($_POST['register'])) {
                     </div>
                 </div>
 
-            <button type="submit" name="register" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-xl uppercase italic tracking-wider shadow-lg shadow-red-200 hover:bg-black transition-all active:scale-95">Complete Registration</button>
-        </form>
-
-        <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest leading-loose">Already have a bucket?<br>
-                <a href="login.php" class="text-[#E4002B] hover:underline">Sign In Here</a>
-            </p>
+                <button type="submit" name="register" class="w-full bg-zinc-900 text-white py-5 rounded-2xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-6">
+                    Create My Account
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Already a member?</p>
+                <a href="login.php" class="bg-gray-100 text-zinc-900 px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] hover:text-white transition-all">Sign In Here</a>
+            </div>
         </div>
+    </div>
     </div>
 </body>
 </html>

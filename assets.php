@@ -65,7 +65,7 @@ $KFC_ASSETS = [
         // Desserts
         'Chocolate Sundae' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800',
         'Brownie' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7801',
-        'Egg Tart' => 'C:\xampp\htdocs\kfc_edited\pics\egg tart.jpeg',
+        'Egg Tart' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7802',
     ],
 
     'customization_rules' => [
@@ -87,16 +87,23 @@ $KFC_ASSETS = [
 function getKFCImage($name, $db_image = null) {
     global $KFC_ASSETS;
     
-    // 1. Check if we have a manual override in assets.php first (User's local pics)
+    // 1. Precise Match
     if (isset($KFC_ASSETS['menu_items'][$name])) {
         return $KFC_ASSETS['menu_items'][$name];
     }
 
-    // 2. Fallback to database image if provided
-    if (!empty($db_image) && strpos($db_image, 'http') === 0) {
+    // 2. Case-insensitive or slight variation match
+    foreach ($KFC_ASSETS['menu_items'] as $asset_name => $path) {
+        if (strcasecmp(trim($asset_name), trim($name)) === 0) {
+            return $path;
+        }
+    }
+    
+    // 3. Fallback to database image if provided
+    if (!empty($db_image) && (strpos($db_image, 'http') === 0 || strpos($db_image, 'pics/') === 0)) {
          return $db_image;
     }
     
-    // 3. Final fallback
+    // 4. Final fallback
     return $KFC_ASSETS['default_item'] ?? 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
 }
