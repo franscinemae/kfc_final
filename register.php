@@ -16,9 +16,18 @@ if (isset($_POST['register'])) {
     $raw_password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // 1. Basic empty checks
-    if (empty($fname)) $errors[] = "First name is required.";
-    if (empty($lname)) $errors[] = "Last name is required.";
+    // 1. Basic empty checks and Letter-only validation
+    if (empty($fname)) {
+        $errors[] = "First name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s\-]+$/", $fname)) {
+        $errors[] = "First name should only contain letters.";
+    }
+
+    if (empty($lname)) {
+        $errors[] = "Last name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s\-]+$/", $lname)) {
+        $errors[] = "Last name should only contain letters.";
+    }
     
     // 2. Email Validation
     if (empty($email)) {
@@ -28,11 +37,11 @@ if (isset($_POST['register'])) {
     } else {
         $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
         if ($check_email && $check_email->num_rows > 0) {
-            $errors[] = "Email is already taken.";
+            $errors[] = "Email is already registered. Please use another one.";
         }
     }
 
-    // 3. Phone Validation (11 digits)
+    // 3. Phone Validation (11 digits + unique)
     if (empty($phone)) {
         $errors[] = "Phone number is required.";
     } elseif (!preg_match('/^[0-9]{11}$/', $phone)) {
@@ -40,7 +49,7 @@ if (isset($_POST['register'])) {
     } else {
         $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
         if ($check_phone && $check_phone->num_rows > 0) {
-            $errors[] = "Phone number is already taken.";
+            $errors[] = "Phone number is already associated with another account.";
         }
     }
 
@@ -143,7 +152,7 @@ if (isset($_POST['register'])) {
         </form>
 
         <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest leading-loose">Already have a bucket?<br>
+            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest leading-loose">Already have an Account?<br>
                 <a href="login.php" class="text-[#E4002B] hover:underline">Sign In Here</a>
             </p>
         </div>

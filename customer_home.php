@@ -546,7 +546,7 @@ $tab = $_GET['tab'] ?? 'menu';
         <div class="bg-white rounded-[3rem] w-full max-w-xl overflow-hidden shadow-2xl relative">
             <div class="h-4 bg-[#E4002B] w-full"></div>
             <div class="p-10">
-                <h2 class="kfc-font text-4xl italic uppercase mb-2">Find Your Bucket</h2>
+                <h2 class="kfc-font text-4xl italic uppercase mb-2">Find the Nearest Branch</h2>
                 <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-10">Select the nearest KFC store for delivery</p>
                 
                 <form method="POST" class="space-y-6">
@@ -570,7 +570,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="pt-6">
-                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Secure My Branch</button>
+                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Select Branch</button>
                          <?php if(isset($_SESSION['selected_branch_id'])): ?>
                             <button type="button" onclick="document.getElementById('branch-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 font-bold text-xs uppercase hover:underline">Keep Current Branch</button>
                          <?php endif; ?>
