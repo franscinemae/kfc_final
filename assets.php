@@ -86,14 +86,17 @@ $KFC_ASSETS = [
 
 function getKFCImage($name, $db_image = null) {
     global $KFC_ASSETS;
-    // Prefer database image if provided and not empty
-    if (!empty($db_image)) return $db_image;
     
-    // Fallback to assets manifest
+    // 1. Check if we have a manual override in assets.php first (User's local pics)
     if (isset($KFC_ASSETS['menu_items'][$name])) {
         return $KFC_ASSETS['menu_items'][$name];
     }
+
+    // 2. Fallback to database image if provided
+    if (!empty($db_image) && strpos($db_image, 'http') === 0) {
+         return $db_image;
+    }
     
-    // Final fallback
+    // 3. Final fallback
     return $KFC_ASSETS['default_item'] ?? 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
 }

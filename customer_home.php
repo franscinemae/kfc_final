@@ -676,6 +676,8 @@ $tab = $_GET['tab'] ?? 'menu';
         </div>
     </div>
 
+    <?php include __DIR__ . '/footer.php'; ?>
+
     <script>
         const customizationRules = <?php echo json_encode($KFC_ASSETS['customization_rules']); ?>;
         const fixinsList = ['Mashed Potato', 'Buttered Corn', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw'];

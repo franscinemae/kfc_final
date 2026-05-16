@@ -23,11 +23,20 @@ When you run it on **XAMPP**, the website starts using your **Local MySQL Databa
 - **To sync accounts:** You must manually create them on your local machine or export/import the SQL.
 - **Always Import:** Make sure you have imported `database.sql` to your local phpMyAdmin to have the initial staff and menu items.
 
-## 5. Troubleshooting Connection
+## 5. Adding Your Local Pictures
+To use your own images (like the chicken buckets):
+1. Create a folder named `pics` inside your project root folder.
+2. Put your `.jpg` or `.png` files inside that `pics` folder.
+3. Open `assets.php` and update the file paths. 
+   - Example: `'6-Pc Bucket' => 'pics/6pcs bucket.jpg'`
+4. These images will now appear on your website when run locally.
+
+## 6. Troubleshooting Connection
 If you get a "Database Connection Error":
 - Open `db_connect.php`.
 - Check if your MySQL has a password (default XAMPP is empty `""`).
-- If you have a password, update `$password = "your_password";` on line 8.
+- If you have a password, update `$password = "your_password";` on line 13.
+- Check your MySQL port in the XAMPP Control Panel. If it is not `3306`, update line 15.
 
 ## 5. Demo Credentials
 | Role | Email | Password |

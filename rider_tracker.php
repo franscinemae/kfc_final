@@ -199,6 +199,9 @@ $active_q = executeQuery("
             </section>
         </div>
     </div>
+
+    <?php include __DIR__ . '/footer.php'; ?>
+
     <script>
         let lastRiderSync = "";
         async function syncRider() {

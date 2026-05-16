@@ -90,14 +90,16 @@ if (isset($_POST['register'])) {
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-[#F8F8F8] min-h-screen flex items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
-    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] overflow-hidden border border-white">
+<body class="bg-zinc-100 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden border border-gray-100">
         <!-- Visual Side -->
         <div class="hidden md:flex flex-col justify-between p-12 bg-[#E4002B] relative overflow-hidden text-white">
-            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 bg-[url('https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png')] bg-contain bg-no-repeat"></div>
+            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 border-[40px] border-white rounded-full"></div>
             
             <div>
-                <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="w-16 brightness-0 invert mb-8">
+                <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-xl">
+                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
+                </div>
                 <h2 class="kfc-font text-6xl uppercase italic leading-[0.9] mb-4">Join the<br>Bucket Club</h2>
                 <p class="text-white/80 font-medium max-w-xs">Earn points, get exclusive deals, and enjoy the world's most famous chicken faster.</p>
             </div>
@@ -137,11 +139,15 @@ if (isset($_POST['register'])) {
                 <div class="grid grid-cols-2 gap-4">
                     <div class="group">
                         <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">First Name</label>
-                        <input type="text" name="fname" value="<?php echo isset($_POST['fname']) ? htmlspecialchars($_POST['fname']) : ''; ?>" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Juan">
+                        <input type="text" name="fname" value="<?php echo isset($_POST['fname']) ? htmlspecialchars($_POST['fname']) : ''; ?>" required 
+                               pattern="[A-Za-z\s]+" title="Only letters and spaces allowed"
+                               class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Juan">
                     </div>
                     <div class="group">
                         <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Last Name</label>
-                        <input type="text" name="lname" value="<?php echo isset($_POST['lname']) ? htmlspecialchars($_POST['lname']) : ''; ?>" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Dela Cruz">
+                        <input type="text" name="lname" value="<?php echo isset($_POST['lname']) ? htmlspecialchars($_POST['lname']) : ''; ?>" required 
+                               pattern="[A-Za-z\s]+" title="Only letters and spaces allowed"
+                               class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Dela Cruz">
                     </div>
                 </div>
                 

@@ -82,17 +82,18 @@ if (isset($_POST['login'])) {
         .kfc-font { font-family: 'Oswald', sans-serif; }
     </style>
 </head>
-<body class="bg-[#F8F8F8] min-h-screen flex items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
-    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] overflow-hidden border border-white">
+<body class="bg-zinc-100 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden border border-gray-100">
         <!-- Visual Side -->
         <div class="hidden md:flex flex-col justify-between p-12 bg-[#E4002B] relative overflow-hidden text-white">
-            <!-- decorative background chicken -->
-            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 bg-[url('https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png')] bg-contain bg-no-repeat"></div>
+            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 border-[40px] border-white rounded-full"></div>
             
             <div>
-                <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="w-16 brightness-0 invert mb-8">
+                <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-xl">
+                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
+                </div>
                 <h2 class="kfc-font text-6xl uppercase italic leading-[0.9] mb-4">Good Food<br>Fast Delivery</h2>
-                <p class="text-white/80 font-medium max-w-xs">Connecting the Colonel's finest chicken to every corner of the Philippines.</p>
+                <p class="text-white/80 font-medium max-w-xs">Connecting the Colonel's finest chicken to every corner of your neighborhood.</p>
             </div>
 
             <div class="space-y-4">
