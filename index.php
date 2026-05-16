@@ -45,26 +45,14 @@ if (isset($_SESSION['role'])) {
                     <a href="#" class="hover:text-[#E4002B] transition-colors">Menu</a>
                     <a href="#" class="hover:text-[#E4002B] transition-colors">Find a Store</a>
                     <a href="#" class="hover:text-[#E4002B] transition-colors">KFC Rewards</a>
-                    
-                    <?php if($db_active): ?>
-                        <span class="flex items-center gap-2 bg-green-50 text-green-600 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border border-green-100">
-                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                            MySQL Local
-                        </span>
-                    <?php else: ?>
-                        <span class="flex items-center gap-2 bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border border-blue-100">
-                            <span class="w-1.5 h-1.5 bg-blue-400 rounded-full"></span>
-                            Sandbox Active
-                        </span>
-                    <?php endif; ?>
                 </div>
             </div>
             <div class="flex items-center gap-4">
-                <a href="login.php" class="hidden sm:block text-[10px] font-black uppercase tracking-[0.2em] text-gray-900 group">
-                    <span class="border-b-2 border-transparent group-hover:border-[#E4002B] transition-all pb-1 leading-loose">Personnel Portal</span>
+                <a href="login.php" class="bg-zinc-100 text-zinc-900 px-8 py-3 rounded-full kfc-font text-xl uppercase italic tracking-widest hover:bg-zinc-200 transition-all">
+                    Log In
                 </a>
-                <a href="login.php" class="bg-[#E4002B] text-white px-8 py-3 rounded-full kfc-font text-xl uppercase italic tracking-widest hover:bg-zinc-900 transition-all shadow-lg shadow-red-100">
-                    Order Now
+                <a href="register.php" class="bg-[#E4002B] text-white px-8 py-3 rounded-full kfc-font text-xl uppercase italic tracking-widest hover:bg-zinc-900 transition-all shadow-lg shadow-red-100">
+                    Sign Up
                 </a>
             </div>
         </div>
@@ -73,7 +61,7 @@ if (isset($_SESSION['role'])) {
     <!-- Main Content -->
     <main>
         <!-- Hero Section -->
-        <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <section class="relative min-h-[90vh] flex items-center pt-20 overflow-hidden">
             <!-- Hero Image Background -->
             <div class="absolute inset-0 bg-zinc-900">
                 <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover opacity-60">
@@ -96,10 +84,10 @@ if (isset($_SESSION['role'])) {
                     </p>
                     <div class="flex flex-col sm:flex-row gap-6">
                         <a href="login.php" class="bg-[#E4002B] text-white px-12 py-5 rounded-2xl kfc-font text-3xl uppercase italic tracking-widest shadow-2xl shadow-red-500/20 hover:bg-white hover:text-black transition-all text-center">
-                            Start Your Order
+                            Log In to Order
                         </a>
                         <a href="register.php" class="bg-white/10 backdrop-blur-md text-white border border-white/20 px-12 py-5 rounded-2xl kfc-font text-3xl uppercase italic tracking-widest hover:bg-white hover:text-black transition-all text-center">
-                            Join Rewards
+                            Create Account
                         </a>
                     </div>
                 </div>

@@ -6,7 +6,7 @@
  */
 
 $KFC_ASSETS = [
-    'app_logo' => 'C:\xampp\htdocs\logo.png',
+    'app_logo' => 'pics/logo.png',
     'default_item' => 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
     
     'categories' => [
@@ -38,9 +38,9 @@ $KFC_ASSETS = [
     
     'menu_items' => [
         // Buckets
-        '6-Pc Bucket' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b4',
-        '8-Pc Bucket' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b5',
-        '10-Pc Bucket' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b6',
+        '6-Pc Bucket' => 'pics/6pcs bucket.jpg',
+        '8-Pc Bucket' => 'pics/8pcs bucket.jpg',
+        '10-Pc Bucket' => 'pics/10pcs.jpg',
         
         // Chicken Meals
         '1-Pc Chicken Combo' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c0',

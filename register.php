@@ -16,31 +16,45 @@ if (isset($_POST['register'])) {
     $raw_password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // 1. Basic empty checks
-    if (empty($fname)) $errors[] = "First name is required.";
-    if (empty($lname)) $errors[] = "Last name is required.";
+    // 1. Name validation - STRICT LETTERS ONLY
+    $raw_fname = trim($_POST['fname']);
+    $raw_lname = trim($_POST['lname']);
+
+    if (empty($raw_fname)) {
+        $errors[] = "First name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_fname)) {
+        $errors[] = "First name must ONLY contain letters (no numbers or special characters).";
+    }
+
+    if (empty($raw_lname)) {
+        $errors[] = "Last name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_lname)) {
+        $errors[] = "Last name must ONLY contain letters (no numbers or special characters).";
+    }
     
     // 2. Email Validation
-    if (empty($email)) {
+    $raw_email = trim($_POST['email']);
+    if (empty($raw_email)) {
         $errors[] = "Email is required.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif (!filter_var($raw_email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Invalid email format.";
     } else {
         $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
         if ($check_email && $check_email->num_rows > 0) {
-            $errors[] = "Email is already taken.";
+            $errors[] = "This email is already registered. Please login or use a different one.";
         }
     }
 
-    // 3. Phone Validation (11 digits)
-    if (empty($phone)) {
+    // 3. Phone Validation (Strict 11 digits)
+    $raw_phone = trim($_POST['phone']);
+    if (empty($raw_phone)) {
         $errors[] = "Phone number is required.";
-    } elseif (!preg_match('/^[0-9]{11}$/', $phone)) {
-        $errors[] = "Phone number must be exactly 11 digits (e.g., 09170000000).";
+    } elseif (!preg_match('/^[0-9]{11}$/', $raw_phone)) {
+        $errors[] = "Phone number must be exactly 11 digits (e.g., 09171234567).";
     } else {
         $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
         if ($check_phone && $check_phone->num_rows > 0) {
-            $errors[] = "Phone number is already taken.";
+            $errors[] = "This phone number is already associated with another account.";
         }
     }
 
@@ -76,77 +90,96 @@ if (isset($_POST['register'])) {
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-zinc-100 flex items-center justify-center min-h-screen p-6 selection:bg-red-100">
-    <!-- Red Accent Background -->
-    <div class="fixed inset-0 pointer-events-none opacity-[0.03]" style="background-image: radial-gradient(#E4002B 2px, transparent 2px); background-size: 32px 32px;"></div>
-    
-    <div class="bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] relative overflow-hidden z-10 border border-white">
-        <div class="absolute top-0 left-0 w-full h-2 bg-[#E4002B]"></div>
-        
-        <div class="text-center mb-10">
-            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-[#E4002B] overflow-hidden">
-                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
-            </div>
-            <h1 class="kfc-font text-3xl text-gray-900 uppercase">Create Account</h1>
-            <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">Join the Bucket Life</p>
-        </div>
-
-        <?php if(!empty($errors)): ?>
-            <div class="bg-red-50 border border-red-100 rounded-2xl p-6 mb-8">
-                <p class="text-[10px] font-black text-red-600 uppercase tracking-[0.2em] mb-3">Registration Errors</p>
-                <ul class="space-y-1">
-                <?php foreach($errors as $e): ?>
-                    <li class="text-xs text-red-500 font-bold flex items-center gap-2">
-                        <span class="w-1 h-1 bg-red-400 rounded-full"></span>
-                        <?php echo $e; ?>
-                    </li>
-                <?php endforeach; ?>
-                </ul>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST" class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">First Name</label>
-                    <input type="text" name="fname" value="<?php echo isset($_POST['fname']) ? htmlspecialchars($_POST['fname']) : ''; ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Last Name</label>
-                    <input type="text" name="lname" value="<?php echo isset($_POST['lname']) ? htmlspecialchars($_POST['lname']) : ''; ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
-                </div>
-            </div>
+<body class="bg-[#F8F8F8] min-h-screen flex items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] overflow-hidden border border-white">
+        <!-- Visual Side -->
+        <div class="hidden md:flex flex-col justify-between p-12 bg-[#E4002B] relative overflow-hidden text-white">
+            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 bg-[url('https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png')] bg-contain bg-no-repeat"></div>
             
             <div>
-                <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Email Address</label>
-                <input type="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
+                <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="w-16 brightness-0 invert mb-8">
+                <h2 class="kfc-font text-6xl uppercase italic leading-[0.9] mb-4">Join the<br>Bucket Club</h2>
+                <p class="text-white/80 font-medium max-w-xs">Earn points, get exclusive deals, and enjoy the world's most famous chicken faster.</p>
             </div>
 
-            <div>
-                <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Phone Number</label>
-                <input type="text" name="phone" value="<?php echo isset($_POST['phone']) ? htmlspecialchars($_POST['phone']) : ''; ?>" required 
-                       pattern="[0-9]{11}" maxlength="11"
-                       class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20" placeholder="09170000000">
+            <div class="bg-black/20 p-6 rounded-2xl backdrop-blur-md border border-white/10">
+                <p class="text-[10px] font-black uppercase tracking-widest text-[#FFC72C] mb-2">Member Benefit</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#FFC72C] text-black rounded-full flex items-center justify-center font-black text-xs">P50</div>
+                    <p class="text-xs font-bold">Voucher on your first app order</p>
+                </div>
             </div>
-
-            <div>
-                <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Password</label>
-                <input type="password" name="password" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
-            </div>
-
-            <div>
-                <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-4">Confirm Password</label>
-                <input type="password" name="confirm_password" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#E4002B]/20">
-            </div>
-
-            <button type="submit" name="register" class="w-full bg-[#E4002B] text-white py-5 rounded-2xl kfc-font text-xl uppercase italic tracking-wider shadow-lg shadow-red-200 hover:bg-black transition-all active:scale-95">Complete Registration</button>
-        </form>
-
-        <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest leading-loose">Already have a bucket?<br>
-                <a href="login.php" class="text-[#E4002B] hover:underline">Sign In Here</a>
-            </p>
         </div>
+
+        <!-- Form Side -->
+        <div class="p-10 md:p-16 flex flex-col justify-center max-h-[90vh] overflow-y-auto">
+            <div class="mb-8">
+                <div class="w-16 h-1 bg-[#E4002B] mb-6"></div>
+                <h1 class="kfc-font text-5xl text-zinc-900 uppercase italic mb-2">Register</h1>
+                <p class="text-gray-400 text-sm font-medium">Create your credentials to join us.</p>
+            </div>
+
+            <?php if(!empty($errors)): ?>
+                <div class="bg-red-50 text-red-600 p-5 rounded-2xl text-sm font-bold mb-8 border border-red-100 flex items-center gap-3">
+                    <div class="w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center flex-shrink-0 animate-pulse">!</div>
+                    <div class="flex-1">
+                        <p class="text-[10px] uppercase tracking-widest mb-1 opacity-60">Please fix the following:</p>
+                        <ul class="list-disc list-inside">
+                            <?php foreach($errors as $e): ?>
+                                <li><?php echo $e; ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="group">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">First Name</label>
+                        <input type="text" name="fname" value="<?php echo isset($_POST['fname']) ? htmlspecialchars($_POST['fname']) : ''; ?>" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Juan">
+                    </div>
+                    <div class="group">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Last Name</label>
+                        <input type="text" name="lname" value="<?php echo isset($_POST['lname']) ? htmlspecialchars($_POST['lname']) : ''; ?>" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Dela Cruz">
+                    </div>
+                </div>
+                
+                <div class="group">
+                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Email Address</label>
+                    <input type="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="juan@email.com">
+                </div>
+
+                <div class="group">
+                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Phone Number</label>
+                    <input type="text" name="phone" value="<?php echo isset($_POST['phone']) ? htmlspecialchars($_POST['phone']) : ''; ?>" required 
+                           pattern="[0-9]{11}" maxlength="11"
+                           class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="09171234567">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="group">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
+                        <input type="password" name="password" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="••••••••">
+                    </div>
+
+                    <div class="group">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Confirm</label>
+                        <input type="password" name="confirm_password" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" name="register" class="w-full bg-zinc-900 text-white py-5 rounded-2xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-6">
+                    Create My Account
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Already a member?</p>
+                <a href="login.php" class="bg-gray-100 text-zinc-900 px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] hover:text-white transition-all">Sign In Here</a>
+            </div>
+        </div>
+    </div>
     </div>
 </body>
 </html>
