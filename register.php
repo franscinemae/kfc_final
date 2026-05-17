@@ -101,14 +101,7 @@ if (isset($_POST['register'])) {
                     <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-9">
                 </a>
                 <h2 class="kfc-font text-5xl uppercase italic leading-[0.9] mb-4">Join the<br>Original<br>Recipe.</h2>
-                <p class="text-white/80 font-medium max-w-xs text-sm">Create an account to track orders, save addresses, and earn rewards with every bucket.</p>
-            </div>
-
-            <div class="relative z-10 space-y-4">
-                <div class="bg-black/10 p-5 rounded-2xl border border-white/10 backdrop-blur-sm">
-                    <p class="text-[9px] font-black uppercase tracking-widest text-[#FFC72C] mb-2">Member Benefit</p>
-                    <p class="text-xs font-bold leading-relaxed">Save your favorite orders and reorder in just 2 clicks.</p>
-                </div>
+                <p class="text-white/80 font-medium max-w-xs text-sm">Create an account to track orders, save addresses, and experience the world's most famous chicken faster.</p>
             </div>
         </div>
 

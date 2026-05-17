@@ -6,29 +6,29 @@
  */
 
 $KFC_ASSETS = [
-    'app_logo' => 'pics/logo.png',
+    'app_logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
     'default_item' => 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
     
     'categories' => [
         'Buckets' => [
             'icon' => '🍗',
-            'banner' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800'
+            'banner' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=800'
         ],
         'Chicken Meals' => [
             'icon' => '🍱',
-            'banner' => 'https://images.unsplash.com/photo-1626082866735-a7458145248a?w=800'
+            'banner' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=800'
         ],
         'Burgers & Sandwiches' => [
             'icon' => '🍔',
-            'banner' => 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=800'
+            'banner' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?w=800'
         ],
         'Snacks' => [
             'icon' => '🍟',
-            'banner' => 'https://images.unsplash.com/photo-1518013391915-e436f57eb1b7?w=800'
+            'banner' => 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800'
         ],
         'Drinks' => [
             'icon' => '🥤',
-            'banner' => 'https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=800'
+            'banner' => 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800'
         ],
         'Desserts' => [
             'icon' => '🍦',
@@ -38,31 +38,31 @@ $KFC_ASSETS = [
     
     'menu_items' => [
         // Buckets
-        '6-Pc Bucket' => 'pics/6pcs bucket.jpg',
-        '8-Pc Bucket' => 'pics/8pcs bucket.jpg',
-        '10-Pc Bucket' => 'pics/10pcs.jpg',
+        '6-Pc Bucket' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+        '8-Pc Bucket' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+        '10-Pc Bucket' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
         
         // Chicken Meals
-        '1-pc Chicken Meal' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1',
-        '1-Pc Chicken Combo' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c0',
-        '2-Pc Chicken Combo' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1',
-        'Fully Loaded Meal' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800',
-        'Chicken Steak Meal' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c2',
+        '1-pc Chicken Meal' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+        '1-Pc Chicken Combo' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+        '2-Pc Chicken Combo' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+        'Fully Loaded Meal' => 'https://images.unsplash.com/photo-1619096253460-72124505f037?q=80&w=500',
+        'Chicken Steak Meal' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
         
         // Burgers
-        'Zinger Burger' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d0',
-        'Junior Zinger' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d1',
-        'Crispy Burger' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4d2',
+        'Zinger Burger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+        'Junior Zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+        'Crispy Burger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
         
         // Snacks
-        'Famous Bowl' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e0',
-        'Shawarma Twister' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e1',
-        'Bucket of Fries' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e2',
+        'Famous Bowl' => 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?q=80&w=500',
+        'Shawarma Twister' => 'https://images.unsplash.com/photo-1621800043295-a73fe2f76e2c?q=80&w=500',
+        'Bucket of Fries' => 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=500',
         
         // Drinks
-        'Iced Tea' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f0',
-        'Coke Zero' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f1',
-        'Real Mango Fizz' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4f2',
+        'Iced Tea' => 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?q=80&w=500',
+        'Coke Zero' => 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=500',
+        'Real Mango Fizz' => 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=500',
 
         // Desserts
         'Chocolate Sundae' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800',
