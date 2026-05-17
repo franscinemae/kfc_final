@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/assets.php';
+
+// Define assets locally as requested by user
+$PAGE_ASSETS = [
+    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
+];
+
 checkRole(['Customer']);
 
 // Verify session branch still exists
@@ -94,60 +99,79 @@ $items_result = executeQuery($item_sql);
 
 // Handle Customer Profile Update
 if (isset($_POST['update_profile'])) {
-    $fname = safeEscape($_POST['fname']);
-    $lname = safeEscape($_POST['lname']);
-    $email = safeEscape($_POST['email']);
-    $phone = safeEscape($_POST['phone']);
+    $fname = trim(safeEscape($_POST['fname']));
+    $lname = trim(safeEscape($_POST['lname']));
+    $email = trim(safeEscape($_POST['email']));
+    $phone = trim(safeEscape($_POST['phone']));
     $new_pass = $_POST['new_password'] ?? '';
     
-    // Check if email already exists for another user
-    $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$email' AND Cust_ID != $cust_id");
-    if ($check_email && $check_email->num_rows > 0) {
-        $profile_error = "Email is already taken by another account.";
+    // Basic server-side validation
+    if (empty($fname) || empty($lname) || empty($email) || empty($phone)) {
+        $profile_error = "All fields are required except security key.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $profile_error = "Please provide a valid email address.";
+    } elseif (!preg_match("/^[0-9+ ]{7,15}$/", $phone)) {
+        $profile_error = "Please provide a valid contact number.";
     } else {
-        $sql = "UPDATE CUSTOMER SET Cust_Fname = '$fname', Cust_Lname = '$lname', Cust_Email = '$email', Cust_Phone = '$phone' ";
-        if (!empty($new_pass)) {
-            $hashed = password_hash($new_pass, PASSWORD_DEFAULT);
-            $sql .= ", Cust_PassHash = '$hashed' ";
+        // Check if email already exists for another user
+        $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$email' AND Cust_ID != $cust_id");
+        if ($check_email && $check_email->num_rows > 0) {
+            $profile_error = "Email is already taken by another account.";
+        } else {
+            $sql = "UPDATE CUSTOMER SET Cust_Fname = '$fname', Cust_Lname = '$lname', Cust_Email = '$email', Cust_Phone = '$phone' ";
+            if (!empty($new_pass)) {
+                if (strlen($new_pass) < 6) {
+                    $profile_error = "Security key must be at least 6 characters long.";
+                    goto output_profile;
+                }
+                $hashed = password_hash($new_pass, PASSWORD_DEFAULT);
+                $sql .= ", Cust_PassHash = '$hashed' ";
+            }
+            $sql .= " WHERE Cust_ID = $cust_id";
+            
+            executeQuery($sql);
+            $_SESSION['name'] = $fname . ' ' . $lname;
+            header("Location: customer_home.php?tab=profile&profile_success=1");
+            exit();
         }
-        $sql .= " WHERE Cust_ID = $cust_id";
-        
-        executeQuery($sql);
-        $_SESSION['name'] = $fname . ' ' . $lname;
-        header("Location: customer_home.php?tab=profile&profile_success=1");
-        exit();
     }
 }
+output_profile:
 
 // Fetch Customer Details
 $cust_details = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_ID = $cust_id")->fetch_assoc();
 
 // Handle Address Addition or Update
-if (isset($_POST['add_address']) || isset($_POST['update_address'])) {
-    $label = safeEscape($_POST['label']);
-    $street = safeEscape($_POST['street']);
-    $brgy = safeEscape($_POST['brgy']);
-    $city = safeEscape($_POST['city']);
+if (isset($_POST['addr_action'])) {
+    $action = $_POST['addr_action'];
+    $label = trim(safeEscape($_POST['label']));
+    $street = trim(safeEscape($_POST['street']));
+    $brgy = trim(safeEscape($_POST['brgy']));
+    $city = trim(safeEscape($_POST['city']));
     $is_default = isset($_POST['is_default']) ? 'Y' : 'N';
     
-    if ($is_default == 'Y') {
-        executeQuery("UPDATE CUSTOMER_ADDRESS SET Addr_IsDflt = 'N' WHERE Addr_Cust_ID = $cust_id");
-    }
-    
-    try {
-        if (isset($_POST['update_address'])) {
-            $aid = (int)$_POST['address_id'];
-            $sql = "UPDATE CUSTOMER_ADDRESS SET Addr_Label = '$label', Addr_Street = '$street', Addr_Brgy = '$brgy', Addr_City = '$city', Addr_IsDflt = '$is_default' 
-                    WHERE Addr_ID = $aid AND Addr_Cust_ID = $cust_id";
-        } else {
-            $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
-                    VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
+    if (empty($label) || empty($street) || empty($brgy) || empty($city)) {
+        $addr_error = "All address fields are required.";
+    } else {
+        if ($is_default == 'Y') {
+            executeQuery("UPDATE CUSTOMER_ADDRESS SET Addr_IsDflt = 'N' WHERE Addr_Cust_ID = $cust_id");
         }
-        executeQuery($sql);
-        header("Location: customer_home.php?tab=profile&success=1");
-        exit();
-    } catch (Exception $e) {
-        $error = "Failed to save address: " . $e->getMessage();
+        
+        try {
+            if ($action === 'update') {
+                $aid = (int)$_POST['address_id'];
+                $sql = "UPDATE CUSTOMER_ADDRESS SET Addr_Label = '$label', Addr_Street = '$street', Addr_Brgy = '$brgy', Addr_City = '$city', Addr_IsDflt = '$is_default' 
+                        WHERE Addr_ID = $aid AND Addr_Cust_ID = $cust_id";
+            } else {
+                $sql = "INSERT INTO CUSTOMER_ADDRESS (Addr_Cust_ID, Addr_Label, Addr_Street, Addr_Brgy, Addr_City, Addr_IsDflt) 
+                        VALUES ($cust_id, '$label', '$street', '$brgy', '$city', '$is_default')";
+            }
+            executeQuery($sql);
+            header("Location: customer_home.php?tab=profile&success=1");
+            exit();
+        } catch (Exception $e) {
+            $addr_error = "Failed to save address: " . $e->getMessage();
+        }
     }
 }
 
@@ -206,7 +230,7 @@ $tab = $_GET['tab'] ?? 'menu';
         <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0">
             <div class="p-6 bg-[#E4002B] flex items-center justify-center space-x-2">
                 <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-red-600 font-bold text-xl">
-                   <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-8">
+                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-8">
                 </div>
                 <span class="text-white kfc-font text-2xl tracking-tighter">PH DELIVERY</span>
             </div>
@@ -281,12 +305,20 @@ $tab = $_GET['tab'] ?? 'menu';
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     <?php while($item = $items_result->fetch_assoc()): 
-                        $mapped_image = getKFCImage($item['Item_Name'], $item['Display_Image']);
-                        $item['Display_Image'] = $mapped_image; // Overwrite with mapped URL for JS
+                        // Simple fallback mapping for menu items
+                        $item_img = $item['Display_Image'];
+                        if (empty($item_img) || strpos($item_img, 'pics/') !== false) {
+                            $lower_name = strtolower($item['Item_Name']);
+                            if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
+                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
+                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
+                            else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
+                        }
+                        $item['Display_Image'] = $item_img;
                     ?>
                     <div class="bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
                         <div class="aspect-[4/3] relative overflow-hidden bg-zinc-100">
-                             <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                             <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                              <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                         </div>
                         <div class="p-6 flex-1 flex flex-col">
@@ -372,39 +404,54 @@ $tab = $_GET['tab'] ?? 'menu';
                             </div>
                             
                             <?php if(isset($_GET['profile_success'])): ?>
-                                <div class="bg-green-50 text-green-600 p-4 rounded-xl mb-6 text-[10px] font-black uppercase text-center border border-green-100">
-                                    ✓ Profile Updated Successfully
+                                <div class="bg-green-50 text-green-600 p-4 rounded-2xl mb-6 text-[10px] font-black uppercase text-center border border-green-100 flex items-center justify-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                    Profile Updated Successfully
                                 </div>
                             <?php endif; ?>
                             <?php if(isset($profile_error)): ?>
-                                <div class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-[10px] font-black uppercase text-center border border-red-100">
+                                <div class="bg-red-50 text-red-600 p-4 rounded-2xl mb-6 text-[10px] font-black uppercase text-center border border-red-100 flex items-center justify-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
                                     <?php echo $profile_error; ?>
                                 </div>
                             <?php endif; ?>
 
-                            <form method="POST" class="space-y-6">
+                            <form method="POST" class="space-y-6" id="profile-form" onsubmit="return validateProfile()">
                                 <input type="hidden" name="update_profile" value="1">
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
-                                    <input type="text" name="fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="space-y-1">
+                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">First Name</label>
+                                        <input type="text" name="fname" id="reg-fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Last Name</label>
+                                        <input type="text" name="lname" id="reg-lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
-                                    <input type="text" name="lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="space-y-1">
+                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Email Address</label>
+                                        <input type="email" name="email" id="reg-email" value="<?php echo htmlspecialchars($cust_details['Cust_Email']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Contact Number</label>
+                                        <input type="text" name="phone" id="reg-phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Email Address</label>
-                                    <input type="email" name="email" value="<?php echo htmlspecialchars($cust_details['Cust_Email']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Update Security Key (Leave blank to keep current)</label>
+                                    <div class="relative">
+                                        <input type="password" name="new_password" id="reg-pass" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none pr-12">
+                                        <button type="button" onclick="togglePass()" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-zinc-900 transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Contact Number</label>
-                                    <input type="text" name="phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                <div id="profile-js-error" class="hidden bg-red-50 text-red-500 p-4 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
+                                    <span id="profile-js-error-text"></span>
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Update Security Key (Leave blank to keep current)</label>
-                                    <input type="password" name="new_password" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
-                                </div>
-                                <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2rem] kfc-font text-xl italic uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-[1.02] active:scale-95 transition-all">Update My Info</button>
+                                <button type="submit" class="w-full bg-zinc-900 text-white py-5 rounded-[2.5rem] kfc-font text-2xl italic uppercase tracking-widest shadow-xl shadow-zinc-200 hover:bg-[#E4002B] hover:scale-[1.02] active:scale-95 transition-all">Update My Account</button>
                             </form>
                         </div>
                     </div>
@@ -416,22 +463,22 @@ $tab = $_GET['tab'] ?? 'menu';
                             <button onclick="openAddAddress()" class="bg-black text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-gray-200">Add New</button>
                         </header>
 
-                <div id="addr-modal" class="<?php echo isset($error) ? '' : 'hidden'; ?> fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+                <div id="addr-modal" class="<?php echo isset($addr_error) ? '' : 'hidden'; ?> fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
                     <div class="bg-white w-full max-w-2xl p-10 rounded-[3rem] shadow-2xl relative">
                         <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
                         <button onclick="document.getElementById('addr-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
                         
                         <h3 id="addr-modal-title" class="kfc-font text-3xl mb-8 uppercase italic"><?php echo isset($_GET['edit_id']) ? 'Modify Address' : 'Register New Address'; ?></h3>
                         
-                        <?php if(isset($error)): ?>
+                        <?php if(isset($addr_error)): ?>
                             <div class="bg-red-50 text-red-500 p-6 rounded-2xl mb-8 text-xs font-bold border border-red-100 flex items-center gap-3">
                                 <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
-                                <?php echo $error; ?>
+                                <?php echo $addr_error; ?>
                             </div>
                         <?php endif; ?>
 
                         <form method="POST" id="addr-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <input type="hidden" name="add_address" id="addr-modal-action" value="1">
+                            <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
                             <input type="hidden" name="address_id" id="addr-modal-id">
                             
                             <div>
@@ -679,7 +726,11 @@ $tab = $_GET['tab'] ?? 'menu';
     <?php include __DIR__ . '/footer.php'; ?>
 
     <script>
-        const customizationRules = <?php echo json_encode($KFC_ASSETS['customization_rules']); ?>;
+        const customizationRules = {
+            'buckets': { limit: 2, sides_per_pc: 0 },
+            'chicken-meals': { limit: 1, sides_per_pc: 1 },
+            'fully-loaded': { limit: 1, sides_per_pc: 1 }
+        };
         const fixinsList = ['Mashed Potato', 'Buttered Corn', 'Crispy Fries', 'Mushroom Soup', 'Coleslaw'];
         let currentLimit = 1;
 
@@ -832,9 +883,51 @@ $tab = $_GET['tab'] ?? 'menu';
 
         setInterval(syncOrders, 5000);
 
+        function togglePass() {
+            const p = document.getElementById('reg-pass');
+            p.type = p.type === 'password' ? 'text' : 'password';
+        }
+
+        function validateProfile() {
+            const fname = document.getElementById('reg-fname').value.trim();
+            const lname = document.getElementById('reg-lname').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const errBox = document.getElementById('profile-js-error');
+            const errText = document.getElementById('profile-js-error-text');
+            errBox.classList.add('hidden');
+
+            if (!fname || !lname || !email || !phone) {
+                errText.innerText = "All profile fields are required.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errText.innerText = "Please enter a valid email address.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            if (!/^[0-9+ ]{7,15}$/.test(phone)) {
+                errText.innerText = "Please enter a valid contact number (7-15 digits).";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            if (pass && pass.length < 6) {
+                errText.innerText = "New security key must be at least 6 characters.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            return true;
+        }
+
         function editAddress(addr) {
             document.getElementById('addr-modal-title').innerText = 'Modify Address';
-            document.getElementById('addr-modal-action').name = 'update_address';
+            document.getElementById('addr-modal-action').value = 'update';
             document.getElementById('addr-modal-id').value = addr.Addr_ID;
             document.getElementById('addr-modal-label').value = addr.Addr_Label;
             document.getElementById('addr-modal-street').value = addr.Addr_Street;
@@ -847,7 +940,7 @@ $tab = $_GET['tab'] ?? 'menu';
 
         function openAddAddress() {
             document.getElementById('addr-modal-title').innerText = 'Register New Address';
-            document.getElementById('addr-modal-action').name = 'add_address';
+            document.getElementById('addr-modal-action').value = 'add';
             document.getElementById('addr-modal-id').value = '';
             document.getElementById('addr-modal-label').value = '';
             document.getElementById('addr-modal-street').value = '';

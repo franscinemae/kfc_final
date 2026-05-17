@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/assets.php';
+
+// Define assets locally as requested by user
+$PAGE_ASSETS = [
+    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
+];
+
 checkRole(['Branch Manager', 'Admin']);
 
 // Support Admin viewing specific branch
@@ -207,7 +212,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
     <aside class="w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex flex-col">
         <div class="p-6 bg-[#E4002B] flex items-center justify-center space-x-2">
             <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
-                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-7">
+                <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-7">
             </div>
             <span class="text-white kfc-font text-2xl tracking-tighter">OPERATIONS</span>
         </div>
@@ -525,11 +530,19 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 }
                 $menu_q = executeQuery($menu_sql);
                 while($item = $menu_q->fetch_assoc()): 
-                    $mapped_image = getKFCImage($item['Item_Name'], $item['Item_Image']);
+                    // Simple fallback mapping for menu items
+                    $item_img = $item['Item_Image'];
+                    if (empty($item_img) || strpos($item_img, 'pics/') !== false) {
+                        $lower_name = strtolower($item['Item_Name']);
+                        if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
+                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
+                        elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
+                        else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
+                    }
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover">
+                        <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                         <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="absolute bottom-4 left-4 right-4 text-center py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-sm transition-all <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600 hover:bg-green-50' : 'bg-red-500 text-white hover:bg-red-600'; ?>">
                             <?php echo $item['Item_IsAvail'] == 'Y' ? 'Mark Sold Out' : 'Mark Available'; ?>
