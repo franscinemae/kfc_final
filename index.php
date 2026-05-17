@@ -35,171 +35,251 @@ if (isset($_SESSION['role'])) {
 <body class="bg-white text-zinc-900 selection:bg-[#E4002B] selection:text-white">
 
     <!-- TOP HEADER -->
-    <header class="bg-white sticky top-0 z-[100] border-b border-gray-100/50 shadow-sm">
+    <header class="bg-white sticky top-0 z-[100] border-b border-gray-100 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between h-20 md:h-24">
             <div class="flex items-center gap-12">
                 <a href="index.php" class="block">
                     <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="h-10 md:h-12 hover:scale-110 transition-transform">
                 </a>
-                <nav class="hidden lg:flex items-center gap-12">
-                    <a href="login.php" class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors">Our Menu</a>
-                    <a href="#" class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors">Deals Wallet</a>
-                    <a href="#" class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors">Find a KFC</a>
+                <nav class="hidden lg:flex items-center gap-10">
+                    <!-- Dropdown Menu Trigger -->
+                    <div class="relative group h-full flex items-center">
+                        <button class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors flex items-center gap-1">
+                            Our Menu
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <!-- Simple Dropdown -->
+                        <div class="absolute top-full left-0 w-64 bg-white shadow-2xl rounded-2xl border border-gray-100 py-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all translate-y-2 group-hover:translate-y-0">
+                            <a href="login.php" class="block px-6 py-3 hover:bg-gray-50 kfc-font text-xl uppercase italic hover:text-[#E4002B]">What's New</a>
+                            <a href="login.php" class="block px-6 py-3 hover:bg-gray-50 kfc-font text-xl uppercase italic hover:text-[#E4002B]">Chicken Meals</a>
+                            <a href="login.php" class="block px-6 py-3 hover:bg-gray-50 kfc-font text-xl uppercase italic hover:text-[#E4002B]">Fully Loaded Box</a>
+                            <a href="login.php" class="block px-6 py-3 hover:bg-gray-50 kfc-font text-xl uppercase italic hover:text-[#E4002B]">Burgers & Sandwiches</a>
+                            <a href="login.php" class="block px-6 py-3 hover:bg-gray-50 kfc-font text-xl uppercase italic hover:text-[#E4002B]">Pasta & Rice</a>
+                        </div>
+                    </div>
+
+                    <div class="relative group h-full flex items-center">
+                        <button class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors">Find a KFC</button>
+                        <!-- Branches Dropdown -->
+                        <div class="absolute top-full left-0 w-72 bg-white shadow-2xl rounded-2xl border border-gray-100 py-6 px-6 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all translate-y-2 group-hover:translate-y-0 text-xs font-semibold text-gray-500">
+                             <p class="uppercase tracking-widest text-[#E4002B] mb-4">Available Branches</p>
+                             <ul class="space-y-3">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                                    <span>KFC CEBU IT PARK - Apas, Cebu City</span>
+                                </li>
+                                <li class="flex items-start gap-2 border-t pt-3">
+                                    <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                                    <span>KFC SM CITY CEBU - North Reclamation Area</span>
+                                </li>
+                             </ul>
+                        </div>
+                    </div>
                 </nav>
             </div>
 
-            <div class="flex items-center gap-8">
+            <div class="flex items-center gap-6">
                 <!-- User / Sign In -->
                 <a href="login.php" class="flex items-center gap-3 group">
                     <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#E4002B]/5 transition-colors border border-gray-100 shadow-inner">
                         <svg class="w-5 h-5 text-gray-400 group-hover:text-[#E4002B]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                     </div>
-                    <span class="text-sm font-black text-gray-500 uppercase tracking-[0.2em] hidden md:block group-hover:text-[#E4002B]">Sign In</span>
+                    <span class="text-sm font-black text-gray-500 uppercase tracking-widest hidden md:block group-hover:text-[#E4002B]">Sign In</span>
                 </a>
 
-                <!-- Cart Icon -->
-                <a href="login.php" class="relative group p-2">
-                    <div class="w-10 h-12 flex items-center justify-center relative translate-y-1">
-                        <img src="https://cdn-icons-png.flaticon.com/512/3643/3643914.png" class="h-10 md:h-12 group-hover:scale-110 transition-transform">
-                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-[#E4002B] text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white shadow-lg">0</span>
-                    </div>
-                </a>
-            </div>
-        </div>
-
-        <!-- SUB HEADER: Store / Service Toggle -->
-        <div class="bg-[#F8F8F8]/80 backdrop-blur-md border-b border-gray-100 py-4">
-            <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="flex flex-col md:flex-row md:items-center gap-6">
-                    <!-- Pickup Badge -->
-                    <div class="flex items-center gap-3 bg-white px-6 py-2.5 rounded-full shadow-sm border border-gray-200">
-                        <div class="w-5 h-5 text-[#E4002B]">
-                            <svg fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7h-3v7h5V8a1 1 0 00-1-1z"/></svg>
-                        </div>
-                        <span class="text-[10px] font-black uppercase tracking-widest text-zinc-900">Pickup</span>
-                    </div>
-                    
-                    <!-- Address Info -->
-                    <div class="text-[11px] font-medium text-gray-500 leading-relaxed">
-                        <span class="font-bold text-zinc-900 uppercase tracking-widest text-[9px]">from:</span> 
-                        <span class="text-zinc-800 font-extrabold ml-1 uppercase">KFC CEBU IT PARK</span><br class="md:hidden">
-                        <span class="font-bold text-zinc-900 ml-0 md:ml-6 uppercase tracking-widest text-[9px]">Store Address:</span> 
-                        <span class="text-gray-500 ml-1">Apas, Cebu City, 6000 Cebu, Philippines</span>
-                        <button class="ml-3 text-[#E4002B] hover:scale-125 transition-transform">✎</button>
-                    </div>
-                </div>
-                
-                <!-- Red To Menu Button -->
-                <a href="login.php" class="bg-[#E4002B] text-white px-10 py-3.5 rounded-xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-black hover:scale-105 active:scale-95 transition-all flex items-center gap-3 shadow-lg shadow-red-500/20">
-                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
-                    To Menu
+                <!-- Register instead of Cart -->
+                <a href="register.php" class="bg-[#E4002B] text-white px-8 py-2.5 rounded-full kfc-font text-xl uppercase italic tracking-widest hover:bg-black hover:scale-105 transition-all shadow-lg shadow-red-500/20">
+                    Register
                 </a>
             </div>
         </div>
     </header>
 
     <main>
-        <!-- HERO BANNER matching screenshot -->
-        <section class="max-w-[1400px] mx-auto px-4 py-6 md:py-8">
-            <div class="relative rounded-[2rem] overflow-hidden group shadow-2xl">
-                <!-- Large Banner Image -->
-                <img src="https://images.unsplash.com/photo-1541945041983-097587f7377f?q=80&w=2000" class="w-full h-[250px] md:h-[450px] object-cover group-hover:scale-105 transition-transform duration-[5s]">
-                
-                <!-- Promotional Overlay matching screenshot style -->
-                <div class="absolute inset-0 bg-gradient-to-r from-cyan-400/30 to-transparent flex items-center p-8 md:p-16">
-                    <div class="max-w-xl">
-                        <div class="flex items-center gap-4 mb-4">
-                            <div class="bg-white p-2 rounded-lg shadow-lg">
-                                 <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="h-8">
-                            </div>
+        <!-- MODERN HERO BANNER -->
+        <section class="bg-zinc-50 border-b border-gray-100 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 md:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 items-center min-h-[500px] md:min-h-[600px] gap-12 py-12 md:py-0">
+                    <div class="order-2 lg:order-1 relative z-10">
+                        <div class="inline-flex items-center gap-2 bg-red-100 text-[#E4002B] px-4 py-1.5 rounded-full mb-6">
+                             <span class="animate-pulse w-2 h-2 bg-red-500 rounded-full"></span>
+                             <span class="text-[10px] font-black uppercase tracking-widest">Limited Time Offer</span>
                         </div>
-                        <h1 class="kfc-font text-5xl md:text-8xl text-white uppercase italic leading-[0.85] drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)]">
-                            SUMMER <span class="bg-[#E4002B] px-4 py-1 inline-block rotate-[-2deg]">FEELS</span>,<br>
-                            <span class="text-white">FREE DELIVERY!</span>
+                        <h1 class="kfc-font text-6xl md:text-[7rem] kfc-red uppercase italic leading-[0.8] tracking-tighter mb-6">
+                            BETTER <br>
+                            <span class="text-zinc-900">MOMENTS</span>,<br>
+                            <span class="bg-[#E4002B] text-white px-4 py-1 inline-block rotate-[-1deg] shadow-xl">FREE DELIVERY!</span>
                         </h1>
-                        <p class="text-white text-[10px] md:text-xs font-black uppercase tracking-[0.2em] mt-6 drop-shadow-md">Promo runs from May 5 to June 8, 2026</p>
-                        <div class="mt-8 flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-full border-2 border-white flex items-center justify-center">
-                                <div class="w-2 h-2 bg-white rounded-full animate-ping"></div>
-                            </div>
-                            <span class="text-white font-black uppercase text-[10px] tracking-widest">Via the KFC PH App • *Min. spend of P600</span>
+                        <p class="text-zinc-500 text-lg font-medium max-w-md mb-10 leading-relaxed">
+                            Treat yourself with our signature chicken. Order via our app and enjoy <span class="text-[#E4002B] font-bold">FEES-FREE</span> delivery on your first order.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-6">
+                            <a href="login.php" class="bg-zinc-900 text-white px-10 py-5 rounded-2xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-[#E4002B] hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center gap-3">
+                                Order Now
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                            </a>
+                        </div>
+                        <div class="mt-8">
+                            <p class="text-[10px] uppercase font-bold text-zinc-400 tracking-[0.2em] mb-4">Promo runs until June 08, 2026</p>
                         </div>
                     </div>
-                </div>
-
-                <!-- Slider dots -->
-                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
-                    <div class="w-2.5 h-2.5 bg-[#E4002B] rounded-full"></div>
-                    <div class="w-2.5 h-2.5 bg-white/50 rounded-full"></div>
+                    <div class="order-1 lg:order-2 relative h-full flex items-center justify-center">
+                        <div class="absolute inset-0 bg-red-500/5 rounded-full blur-3xl scale-75"></div>
+                        <img src="https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=1000" class="relative z-10 w-full max-w-xl drop-shadow-[0_35px_35px_rgba(0,0,0,0.25)] rounded-[3rem] rotate-[4deg] hover:rotate-0 transition-transform duration-700 aspect-square object-cover">
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- EXPLORE OUR MENU SECTION -->
-        <section class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div class="flex items-center gap-6 mb-12">
-                <h2 class="kfc-font text-4xl md:text-5xl uppercase italic tracking-tighter">Explore Our Menu</h2>
-                <div class="h-[1px] bg-gray-200 flex-1"></div>
+        <!-- FEATURED ITEMS SECTION -->
+        <section id="menu-section" class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-24 border-t border-gray-100">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+                <div class="flex flex-col">
+                    <h2 class="kfc-font text-5xl md:text-6xl uppercase italic tracking-tighter leading-none mb-2">Our Signature Recipes</h2>
+                    <div class="h-1.5 bg-[#E4002B] w-32"></div>
+                </div>
+                <p class="text-zinc-500 font-medium max-w-xs">Hand-breaded, freshly prepared, and always finger lickin' good.</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Category 1 -->
-                <a href="login.php" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all">
-                    <div class="aspect-[16/10] bg-gray-50 overflow-hidden">
-                        <img src="https://kfc-ph-api.tictuk.com/image/62b3df53714e820158bc70d3" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Featured Item 1 -->
+                <div class="group bg-white rounded-[2.5rem] p-4 border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-square bg-gray-50 rounded-[2rem] overflow-hidden mb-6 relative">
+                        <img src="<?php echo getKFCImage('1-pc Chicken Meal', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1'); ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full kfc-font text-lg text-[#E4002B] shadow-sm">
+                            ₱115.00
+                        </div>
                     </div>
-                    <div class="p-6 text-center border-t border-gray-50">
-                        <h3 class="kfc-font text-2xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">What's New</h3>
+                    <div class="px-4 pb-4">
+                        <h4 class="kfc-font text-3xl uppercase italic mb-2 group-hover:text-[#E4002B] transition-colors">1-pc Chicken Meal</h4>
+                        <p class="text-gray-500 text-sm mb-6 line-clamp-2">Original Recipe or Hot & Crispy with rice and our signature gravy.</p>
+                        <a href="login.php" class="block w-full text-center bg-zinc-900 text-white py-4 rounded-2xl kfc-font text-xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-colors">
+                            Add to Order
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Featured Item 2 -->
+                <div class="group bg-white rounded-[2.5rem] p-4 border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-square bg-gray-50 rounded-[2rem] overflow-hidden mb-6 relative">
+                        <img src="<?php echo getKFCImage('Zinger Burger', 'https://kfc-ph-api.tictuk.com/image/628f2f6e72842b08007d4d0'); ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full kfc-font text-lg text-[#E4002B] shadow-sm">
+                            ₱135.00
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <h4 class="kfc-font text-3xl uppercase italic mb-2 group-hover:text-[#E4002B] transition-colors">Zinger Burger</h4>
+                        <p class="text-gray-500 text-sm mb-6 line-clamp-2">Spicy signature chicken burger with lettuce and mayo.</p>
+                        <a href="login.php" class="block w-full text-center bg-zinc-900 text-white py-4 rounded-2xl kfc-font text-xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-colors">
+                            Add to Order
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Featured Item 3 -->
+                <div class="group bg-white rounded-[2.5rem] p-4 border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-square bg-gray-50 rounded-[2rem] overflow-hidden mb-6 relative">
+                        <img src="<?php echo getKFCImage('Fully Loaded Meal', 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800'); ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full kfc-font text-lg text-[#E4002B] shadow-sm">
+                            ₱199.00
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <h4 class="kfc-font text-3xl uppercase italic mb-2 group-hover:text-[#E4002B] transition-colors">Fully Loaded Meal</h4>
+                        <p class="text-gray-500 text-sm mb-6 line-clamp-2">1-pc chicken with spaghetti, rice, gravy and coke.</p>
+                        <a href="login.php" class="block w-full text-center bg-zinc-900 text-white py-4 rounded-2xl kfc-font text-xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-colors">
+                            Add to Order
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-20 text-center">
+                <a href="login.php" class="inline-flex items-center gap-4 text-zinc-900 hover:text-[#E4002B] transition-colors group">
+                    <span class="kfc-font text-3xl uppercase italic tracking-widest">View Full Menu</span>
+                    <div class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center group-hover:border-[#E4002B] group-hover:bg-[#E4002B]/5 transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- EXPLORE BY CATEGORY -->
+        <section class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-24 border-t border-gray-100 bg-gray-50/50">
+            <div class="flex items-center gap-6 mb-16">
+                <div class="flex flex-col">
+                    <h2 class="kfc-font text-5xl md:text-6xl uppercase italic tracking-tighter leading-none mb-2">Explore Our Menu</h2>
+                    <div class="h-1.5 bg-[#E4002B] w-24"></div>
+                </div>
+                <div class="h-[1px] bg-gray-100 flex-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Category 1 -->
+                <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
+                        <img src="https://kfc-ph-api.tictuk.com/image/62b3df53714e820158bc70d3" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                    <div class="p-8 text-center border-t border-gray-50 bg-white">
+                        <h3 class="kfc-font text-3xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">What's New</h3>
                     </div>
                 </a>
 
                 <!-- Category 2 -->
-                <a href="login.php" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all">
-                    <div class="aspect-[16/10] bg-gray-50 overflow-hidden">
-                        <img src="https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
+                        <img src="https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4b4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
-                    <div class="p-6 text-center border-t border-gray-50">
-                        <h3 class="kfc-font text-2xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Deals</h3>
+                    <div class="p-8 text-center border-t border-gray-50 bg-white">
+                        <h3 class="kfc-font text-3xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Best Deals</h3>
                     </div>
                 </a>
 
                 <!-- Category 3 -->
-                <a href="login.php" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all">
-                    <div class="aspect-[16/10] bg-gray-50 overflow-hidden">
-                        <img src="https://kfc-ph-api.tictuk.com/image/62b3df53714e820158bc70d4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
+                        <img src="https://kfc-ph-api.tictuk.com/image/62b3df53714e820158bc70d4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
-                    <div class="p-6 text-center border-t border-gray-50">
-                        <h3 class="kfc-font text-2xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Fully Loaded Box</h3>
+                    <div class="p-8 text-center border-t border-gray-50 bg-white">
+                        <h3 class="kfc-font text-3xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Fully Loaded</h3>
                     </div>
                 </a>
 
                 <!-- Category 4 -->
-                <a href="login.php" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all">
-                    <div class="aspect-[16/10] bg-gray-50 overflow-hidden">
-                        <img src="https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
+                        <img src="https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
-                    <div class="p-6 text-center border-t border-gray-50">
-                        <h3 class="kfc-font text-2xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Favourites</h3>
+                    <div class="p-8 text-center border-t border-gray-50 bg-white">
+                        <h3 class="kfc-font text-3xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Favourites</h3>
                     </div>
                 </a>
 
                 <!-- Category 5 -->
-                <a href="login.php" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all">
-                    <div class="aspect-[16/10] bg-gray-50 overflow-hidden">
-                        <img src="https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e0" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
+                    <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
+                        <img src="https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4e0" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
-                    <div class="p-6 text-center border-t border-gray-50">
-                        <h3 class="kfc-font text-2xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Bowls, Pastas, & More</h3>
+                    <div class="p-8 text-center border-t border-gray-50 bg-white">
+                        <h3 class="kfc-font text-3xl uppercase italic group-hover:text-[#E4002B] transition-colors leading-none tracking-tight">Pasta & Rice</h3>
                     </div>
                 </a>
 
-                <!-- Browse Button -->
-                <a href="login.php" class="group bg-zinc-900 border border-zinc-900 rounded-3xl overflow-hidden shadow-sm hover:bg-[#E4002B] hover:border-[#E4002B] transition-all flex flex-col items-center justify-center p-6 text-white">
-                    <div class="mb-4">
-                        <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="h-16 brightness-0 invert group-hover:scale-110 transition-transform">
+                <!-- Categories CTA -->
+                <a href="login.php" class="group bg-zinc-900 border border-zinc-900 rounded-[2.5rem] overflow-hidden shadow-2xl hover:bg-[#E4002B] hover:border-[#E4002B] transition-all duration-500 flex flex-col items-center justify-center p-8 text-white relative">
+                    <div class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
+                        <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="w-full h-full object-cover scale-150 rotate-12">
                     </div>
-                    <h3 class="kfc-font text-3xl uppercase italic leading-none text-center">Browse<br>Categories</h3>
-                    <div class="mt-4 w-8 h-1 bg-white"></div>
+                    <div class="mb-6 relative">
+                        <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="h-20 brightness-0 invert group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <h3 class="kfc-font text-4xl uppercase italic leading-[0.8] text-center relative z-10">Browse<br><span class="text-[#E4002B] group-hover:text-white transition-colors">Categories</span></h3>
+                    <div class="mt-6 w-10 h-1.5 bg-[#E4002B] group-hover:bg-white transition-colors"></div>
                 </a>
             </div>
         </section>
