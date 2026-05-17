@@ -95,12 +95,19 @@ function getKFCImage($name, $db_image = null) {
     // 2. Case-insensitive or slight variation match
     foreach ($KFC_ASSETS['menu_items'] as $asset_name => $path) {
         if (strcasecmp(trim($asset_name), trim($name)) === 0) {
+            // Encode spaces for local files to ensure browser can find them
+            if (strpos($path, 'pics/') === 0) {
+                 return str_replace(' ', '%20', $path);
+            }
             return $path;
         }
     }
     
     // 3. Fallback to database image if provided
     if (!empty($db_image) && (strpos($db_image, 'http') === 0 || strpos($db_image, 'pics/') === 0)) {
+         if (strpos($db_image, 'pics/') === 0) {
+              return str_replace(' ', '%20', $db_image);
+         }
          return $db_image;
     }
     

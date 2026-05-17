@@ -26,8 +26,18 @@ try {
     }
 } catch (Exception $e) {
     $db_active = false;
-    // Error message for user if MySQL fails
     $mysql_error = $e->getMessage();
+}
+
+// Display error if not active and we are in a browser
+if (!$db_active && !isset($DB_SILENT)) {
+    echo "<!-- DATABASE CONNECTION ERROR: $mysql_error -->";
+    if (strpos($_SERVER['REQUEST_URI'], 'index.php') !== false || strpos($_SERVER['REQUEST_URI'], 'login.php') !== false || strpos($_SERVER['REQUEST_URI'], 'register.php') !== false) {
+        echo "<div style='background:#E4002B; color:white; padding:15px; text-align:center; font-family:sans-serif; position:fixed; top:0; left:0; width:100%; z-index:9999; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.3)'>
+                ⚠️ DATABASE DISCONNECTED: Please check if XAMPP MySQL is started and database '$dbname' exists. <br>
+                <small style='opacity:0.8'>Error: $mysql_error</small>
+              </div>";
+    }
 }
 
 function safeEscape($str) {
@@ -40,6 +50,17 @@ function executeQuery($sql) {
     global $conn, $db_active;
     
     if (!$db_active) {
+        // If trying to modify data but DB is inactive, throw error to prevent fake success
+        if (stripos(trim($sql), 'INSERT') === 0 || stripos(trim($sql), 'UPDATE') === 0 || stripos(trim($sql), 'DELETE') === 0) {
+            die("<div style='background:white; color:red; padding:20px; border:2px solid red; margin:20px; border-radius:10px; font-family:sans-serif;'>
+                    <h2 style='margin-top:0'>Database Operation Failed</h2>
+                    <p>Cannot save data because the database connection is not active.</p>
+                    <p><b>Required Database:</b> kfc_delivery</p>
+                    <p><b>SQL attempted:</b> <code>" . htmlspecialchars($sql) . "</code></p>
+                    <hr>
+                    <p>Please ensure you have created the database in phpMyAdmin and the Table 'CUSTOMER' exists.</p>
+                 </div>");
+        }
         return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
     }
 
