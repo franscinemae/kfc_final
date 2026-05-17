@@ -59,32 +59,28 @@ if (isset($_SESSION['role'])) {
                     </div>
 
                     <div class="relative group h-full flex items-center">
-                        <button class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors">Find a KFC</button>
+                        <button class="kfc-font text-2xl uppercase italic tracking-wide hover:text-[#E4002B] transition-colors flex items-center gap-1">
+                            Find a KFC
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
                         <!-- Branches Dropdown -->
                         <div class="absolute top-full left-0 w-72 bg-white shadow-2xl rounded-2xl border border-gray-100 py-6 px-6 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all translate-y-2 group-hover:translate-y-0 text-xs font-semibold text-gray-500">
                              <p class="uppercase tracking-widest text-[#E4002B] mb-4">Our Available Branches</p>
                              <ul class="space-y-3">
-                                <?php 
-                                require_once __DIR__ . '/db_connect.php';
-                                try {
-                                    $branches = executeQuery("SELECT Brnch_Name, Brnch_Address FROM BRANCH");
-                                    if ($branches && $branches->num_rows > 0) {
-                                        while($b = $branches->fetch_assoc()) {
-                                            echo '<li class="flex items-start gap-2 border-t first:border-0 pt-3 first:pt-0">
-                                                    <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-                                                    <div class="flex flex-col">
-                                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">'.htmlspecialchars($b['Brnch_Name']).'</span>
-                                                        <span class="text-[9px] text-gray-400 leading-tight">'.htmlspecialchars($b['Brnch_Address']).'</span>
-                                                    </div>
-                                                  </li>';
-                                        }
-                                    } else {
-                                        echo '<li class="text-gray-400 italic">No branches found.</li>';
-                                    }
-                                } catch (Exception $e) {
-                                    echo '<li class="text-red-400 italic">Error loading branches.</li>';
-                                }
-                                ?>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                                    <div class="flex flex-col">
+                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">KFC CEBU IT PARK</span>
+                                        <span class="text-[9px] text-gray-400 leading-tight">Apas, Cebu City</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2 border-t pt-3">
+                                    <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                                    <div class="flex flex-col">
+                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">KFC SM CITY CEBU</span>
+                                        <span class="text-[9px] text-gray-400 leading-tight">North Reclamation Area</span>
+                                    </div>
+                                </li>
                              </ul>
                              <a href="login.php" class="block mt-6 text-center text-[#E4002B] uppercase tracking-widest text-[9px] font-black border-2 border-[#E4002B] py-2.5 rounded-xl hover:bg-[#E4002B] hover:text-white transition-all">Find Nearest Branch</a>
                         </div>
