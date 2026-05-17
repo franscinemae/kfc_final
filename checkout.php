@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/assets.php';
+
+// Define assets locally as requested by user
+$PAGE_ASSETS = [
+    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
+];
+
 checkRole(['Customer']);
 
 $cust_id = $_SESSION['user_id'];
@@ -179,7 +184,17 @@ if (isset($_POST['place_order'])) {
                             <div class="flex items-center justify-between mb-6">
                                 <div class="flex items-center gap-6">
                                     <div class="w-20 h-20 bg-zinc-50 rounded-2xl overflow-hidden">
-                                        <img src="<?php echo getKFCImage($item['name'], $item['image']); ?>" class="w-full h-full object-cover">
+                                        <?php 
+                                        $item_img = $item['image'];
+                                        if (empty($item_img) || strpos($item_img, 'pics/') !== false) {
+                                            $lower_name = strtolower($item['name']);
+                                            if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
+                                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
+                                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
+                                            else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
+                                        }
+                                        ?>
+                                        <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover">
                                     </div>
                                     <div>
                                         <h4 class="text-gray-900 text-lg font-black italic uppercase leading-none mb-2"><?php echo $item['name']; ?></h4>

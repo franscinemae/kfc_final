@@ -4,7 +4,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-white/10 pb-12">
             <!-- Branding column -->
             <div>
-                <img src="https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg" class="h-14 brightness-0 invert opacity-80 mb-6">
+                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png" class="h-10 brightness-0 invert opacity-80 mb-6">
             </div>
 
             <!-- KFC Links -->

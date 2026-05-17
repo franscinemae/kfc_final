@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
-require_once __DIR__ . '/assets.php';
+
+// Define assets locally as requested by user
+$PAGE_ASSETS = [
+    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
+];
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -98,7 +102,7 @@ if (isset($_POST['register'])) {
             
             <div class="relative z-10">
                 <a href="index.php" class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 shadow-xl hover:scale-110 transition-transform">
-                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-9">
+                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-9">
                 </a>
                 <h2 class="kfc-font text-5xl uppercase italic leading-[0.9] mb-4">Join the<br>Original<br>Recipe.</h2>
                 <p class="text-white/80 font-medium max-w-xs text-sm">Create an account to track orders, save addresses, and experience the world's most famous chicken faster.</p>

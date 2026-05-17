@@ -3,7 +3,16 @@ require_once __DIR__ . '/auth.php';
 
 // Define assets locally as requested by user
 $PAGE_ASSETS = [
+<<<<<<< HEAD
     'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
+=======
+    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
+    'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
+    'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+    'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+    'item_bucket' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+    'fallback_img' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'
+>>>>>>> 61451958ced14ebf5750a387e520b6d8d454637b
 ];
 
 checkRole(['Customer']);
@@ -228,11 +237,20 @@ $tab = $_GET['tab'] ?? 'menu';
     <div class="flex min-h-screen">
         <!-- Sidebar Navigation -->
         <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0">
+<<<<<<< HEAD
             <div class="p-6 bg-[#E4002B] flex items-center justify-center space-x-2">
                 <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-red-600 font-bold text-xl">
                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-8">
+=======
+            <div class="p-6 bg-[#E4002B] flex items-center gap-3">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-2 shrink-0 shadow-lg">
+                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-full h-auto object-contain">
                 </div>
-                <span class="text-white kfc-font text-2xl tracking-tighter">PH DELIVERY</span>
+                <div class="flex flex-col">
+                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic">KFC PH</span>
+                    <span class="text-white/80 text-[10px] font-black uppercase tracking-widest leading-none mt-1">Delivery</span>
+>>>>>>> 61451958ced14ebf5750a387e520b6d8d454637b
+                </div>
             </div>
             
             <nav class="flex-1 mt-6">
@@ -242,12 +260,16 @@ $tab = $_GET['tab'] ?? 'menu';
                 <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">👤</span> My Account</a>
                 <a href="?tab=history" class="flex items-center px-6 py-4 <?php echo $tab == 'history' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📜</span> Order History</a>
             </nav>
-            <div class="p-6 border-t border-gray-100 flex items-center gap-3">
-                <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-xs"><?php echo strtoupper($_SESSION['name'][0]); ?></div>
+            <div class="p-6 border-t border-gray-100 flex items-center gap-4">
+                <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center font-black text-lg shrink-0 shadow-sm border-2 border-white">
+                    <?php echo strtoupper($_SESSION['name'][0]); ?>
+                </div>
                 <div class="flex-1 overflow-hidden">
-                    <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                    <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter leading-tight mb-3"><?php echo $_SESSION['name']; ?></p>
-                    <a href="logout.php" class="inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-md shadow-zinc-200">
+                    <div class="flex flex-col">
+                        <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-tight mb-0.5"><?php echo $_SESSION['role']; ?></p>
+                        <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter leading-none mb-3"><?php echo $_SESSION['name']; ?></p>
+                    </div>
+                    <a href="logout.php" class="inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-2 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-md shadow-zinc-100">
                         Logout
                     </a>
                 </div>
@@ -477,9 +499,20 @@ $tab = $_GET['tab'] ?? 'menu';
                             </div>
                         <?php endif; ?>
 
+<<<<<<< HEAD
                         <form method="POST" id="addr-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+=======
+                        <form method="POST" id="addr-form" onsubmit="return validateAddress()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+>>>>>>> 61451958ced14ebf5750a387e520b6d8d454637b
                             <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
                             <input type="hidden" name="address_id" id="addr-modal-id">
+                            
+                            <div class="md:col-span-2">
+                                <div id="addr-js-error" class="hidden bg-red-50 text-red-500 p-4 rounded-2xl mb-2 text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-3">
+                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
+                                    <span id="addr-js-error-text"></span>
+                                </div>
+                            </div>
                             
                             <div>
                                 <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Address Label (Home/Office)</label>
@@ -520,7 +553,7 @@ $tab = $_GET['tab'] ?? 'menu';
                             <?php echo $addr['Addr_City']; ?>
                         </p>
                         <div class="flex gap-4">
-                            <button onclick='editAddress(<?php echo json_encode($addr); ?>)' class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Edit Info</button>
+                            <button onclick="editAddress(<?php echo htmlspecialchars(json_encode($addr), ENT_QUOTES, 'UTF-8'); ?>)" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Edit Info</button>
                             <a href="?tab=profile&delete_address=<?php echo $addr['Addr_ID']; ?>" onclick="return confirm('Found a better bucket spot? Permanently remove this entry?')" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Discard</a>
                         </div>
                     </div>
@@ -925,7 +958,29 @@ $tab = $_GET['tab'] ?? 'menu';
             return true;
         }
 
+<<<<<<< HEAD
+=======
+        function validateAddress() {
+            const label = document.getElementById('addr-modal-label').value.trim();
+            const street = document.getElementById('addr-modal-street').value.trim();
+            const brgy = document.getElementById('addr-modal-brgy').value.trim();
+            const city = document.getElementById('addr-modal-city').value.trim();
+            const errBox = document.getElementById('addr-js-error');
+            const errText = document.getElementById('addr-js-error-text');
+            
+            errBox.classList.add('hidden');
+
+            if (!label || !street || !brgy || !city) {
+                errText.innerText = "All location fields are mandatory.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+            return true;
+        }
+
+>>>>>>> 61451958ced14ebf5750a387e520b6d8d454637b
         function editAddress(addr) {
+            document.getElementById('addr-js-error').classList.add('hidden');
             document.getElementById('addr-modal-title').innerText = 'Modify Address';
             document.getElementById('addr-modal-action').value = 'update';
             document.getElementById('addr-modal-id').value = addr.Addr_ID;
