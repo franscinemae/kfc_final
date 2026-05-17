@@ -90,35 +90,34 @@ if (isset($_POST['register'])) {
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-zinc-100 min-h-screen flex items-center justify-center p-6">
-    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden border border-gray-100">
+<body class="bg-zinc-50 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-4xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_30px_70px_rgba(0,0,0,0.08)] overflow-hidden border border-gray-100">
         <!-- Visual Side -->
         <div class="hidden md:flex flex-col justify-between p-12 bg-[#E4002B] relative overflow-hidden text-white">
-            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 border-[40px] border-white rounded-full"></div>
+            <div class="absolute -right-20 -bottom-20 opacity-10 w-80 h-80 border-[40px] border-white rounded-full"></div>
             
-            <div>
-                <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-xl">
-                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
-                </div>
-                <h2 class="kfc-font text-6xl uppercase italic leading-[0.9] mb-4">Join the<br>Bucket Club</h2>
-                <p class="text-white/80 font-medium max-w-xs">Earn points, get exclusive deals, and enjoy the world's most famous chicken faster.</p>
+            <div class="relative z-10">
+                <a href="index.php" class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 shadow-xl hover:scale-110 transition-transform">
+                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-9">
+                </a>
+                <h2 class="kfc-font text-5xl uppercase italic leading-[0.9] mb-4">Join the<br>Original<br>Recipe.</h2>
+                <p class="text-white/80 font-medium max-w-xs text-sm">Create an account to track orders, save addresses, and earn rewards with every bucket.</p>
             </div>
 
-            <div class="bg-black/20 p-6 rounded-2xl backdrop-blur-md border border-white/10">
-                <p class="text-[10px] font-black uppercase tracking-widest text-[#FFC72C] mb-2">Member Benefit</p>
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 bg-[#FFC72C] text-black rounded-full flex items-center justify-center font-black text-xs">P50</div>
-                    <p class="text-xs font-bold">Voucher on your first app order</p>
+            <div class="relative z-10 space-y-4">
+                <div class="bg-black/10 p-5 rounded-2xl border border-white/10 backdrop-blur-sm">
+                    <p class="text-[9px] font-black uppercase tracking-widest text-[#FFC72C] mb-2">Member Benefit</p>
+                    <p class="text-xs font-bold leading-relaxed">Save your favorite orders and reorder in just 2 clicks.</p>
                 </div>
             </div>
         </div>
 
         <!-- Form Side -->
-        <div class="p-10 md:p-16 flex flex-col justify-center max-h-[90vh] overflow-y-auto">
-            <div class="mb-8">
-                <div class="w-16 h-1 bg-[#E4002B] mb-6"></div>
-                <h1 class="kfc-font text-5xl text-zinc-900 uppercase italic mb-2">Register</h1>
-                <p class="text-gray-400 text-sm font-medium">Create your credentials to join us.</p>
+        <div class="p-8 md:p-12 flex flex-col justify-center max-h-[95vh] overflow-y-auto">
+            <div class="mb-6 mt-4">
+                <div class="w-12 h-1 bg-[#E4002B] mb-4"></div>
+                <h1 class="kfc-font text-4xl text-zinc-900 uppercase italic mb-1">Register</h1>
+                <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">New Customer Account</p>
             </div>
 
             <?php if(!empty($errors)): ?>
@@ -135,58 +134,56 @@ if (isset($_POST['register'])) {
                 </div>
             <?php endif; ?>
 
-            <form method="POST" class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
+            <form method="POST" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
                     <div class="group">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">First Name</label>
+                        <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">First Name</label>
                         <input type="text" name="fname" value="<?php echo isset($_POST['fname']) ? htmlspecialchars($_POST['fname']) : ''; ?>" required 
                                pattern="[A-Za-z\s]+" title="Only letters and spaces allowed"
-                               class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Juan">
+                               class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="Juan">
                     </div>
                     <div class="group">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Last Name</label>
+                        <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">Last Name</label>
                         <input type="text" name="lname" value="<?php echo isset($_POST['lname']) ? htmlspecialchars($_POST['lname']) : ''; ?>" required 
                                pattern="[A-Za-z\s]+" title="Only letters and spaces allowed"
-                               class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="Dela Cruz">
+                               class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="Dela Cruz">
                     </div>
                 </div>
                 
                 <div class="group">
-                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Email Address</label>
-                    <input type="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="juan@email.com">
+                    <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">Email Address</label>
+                    <input type="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="juan@email.com">
                 </div>
 
                 <div class="group">
-                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Phone Number</label>
+                    <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">Phone Number</label>
                     <input type="text" name="phone" value="<?php echo isset($_POST['phone']) ? htmlspecialchars($_POST['phone']) : ''; ?>" required 
                            pattern="[0-9]{11}" maxlength="11"
-                           class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="09171234567">
+                           class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="09171234567">
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-2 gap-3">
                     <div class="group">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
-                        <input type="password" name="password" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="••••••••">
+                        <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
+                        <input type="password" name="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="••••••••">
                     </div>
 
                     <div class="group">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Confirm</label>
-                        <input type="password" name="confirm_password" required class="w-full px-5 py-4 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="••••••••">
+                        <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">Confirm</label>
+                        <input type="password" name="confirm_password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="••••••••">
                     </div>
                 </div>
 
-                <button type="submit" name="register" class="w-full bg-zinc-900 text-white py-5 rounded-2xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-6">
-                    Create My Account
+                <button type="submit" name="register" class="w-full bg-zinc-900 text-white py-4 rounded-xl kfc-font text-xl uppercase italic tracking-[0.2em] hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-4">
+                    Create Account
                 </button>
             </form>
             
-            <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Already a member?</p>
-                <a href="login.php" class="bg-gray-100 text-zinc-900 px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] hover:text-white transition-all">Sign In Here</a>
+            <div class="mt-6 pt-4 border-t border-gray-100 flex flex-col items-center gap-2">
+                <p class="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">Already a member?</p>
+                <a href="login.php" class="text-zinc-900 text-[10px] font-black uppercase tracking-[0.2em] hover:text-[#E4002B] transition-colors">Sign In</a>
             </div>
         </div>
     </div>
-
-    <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

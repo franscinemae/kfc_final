@@ -10,7 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
  */
 $servername = "localhost"; 
 $username = "root";
-$password = "Cine92004"; 
+$password = ""; 
 $dbname = "kfc_delivery";
 $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;

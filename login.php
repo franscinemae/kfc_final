@@ -82,35 +82,31 @@ if (isset($_POST['login'])) {
         .kfc-font { font-family: 'Oswald', sans-serif; }
     </style>
 </head>
-<body class="bg-zinc-100 min-h-screen flex items-center justify-center p-6">
-    <div class="max-w-5xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden border border-gray-100">
+<body class="bg-zinc-50 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-4xl w-full grid md:grid-cols-2 bg-white rounded-[3rem] shadow-[0_30px_70px_rgba(0,0,0,0.08)] overflow-hidden border border-gray-100">
         <!-- Visual Side -->
         <div class="hidden md:flex flex-col justify-between p-12 bg-[#E4002B] relative overflow-hidden text-white">
-            <div class="absolute -right-20 -bottom-20 opacity-10 w-96 h-96 border-[40px] border-white rounded-full"></div>
+            <div class="absolute -right-20 -bottom-20 opacity-10 w-80 h-80 border-[40px] border-white rounded-full"></div>
             
-            <div>
-                <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-xl">
-                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-10">
-                </div>
-                <h2 class="kfc-font text-6xl uppercase italic leading-[0.9] mb-4">Good Food<br>Fast Delivery</h2>
-                <p class="text-white/80 font-medium max-w-xs">Connecting the Colonel's finest chicken to every corner of your neighborhood.</p>
+            <div class="relative z-10">
+                <a href="index.php" class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 shadow-xl hover:scale-110 transition-transform">
+                    <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-9">
+                </a>
+                <h2 class="kfc-font text-5xl uppercase italic leading-[0.9] mb-4">Finger<br>Lickin'<br>Good.</h2>
+                <p class="text-white/80 font-medium max-w-xs text-sm">Experience the Colonel's finest, freshly house-prepared chicken delivered to you.</p>
             </div>
 
-            <div class="space-y-4">
-                <!-- Branding secondary -->
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center font-black text-xs">PH</div>
-                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center font-black text-xs">HQ</div>
-                </div>
+            <div class="relative z-10">
+                 <p class="text-[10px] font-black uppercase tracking-widest text-white/40">Since 1952</p>
             </div>
         </div>
 
         <!-- Form Side -->
-        <div class="p-10 md:p-16 flex flex-col justify-center">
-            <div class="mb-10">
-                <div class="w-16 h-1 bg-[#E4002B] mb-6"></div>
-                <h1 class="kfc-font text-5xl text-zinc-900 uppercase italic mb-2">Welcome Back</h1>
-                <p class="text-gray-400 text-sm font-medium">Please enter your credentials to access your portal.</p>
+        <div class="p-8 md:p-12 flex flex-col justify-center">
+            <div class="mb-8">
+                <div class="w-12 h-1 bg-[#E4002B] mb-4"></div>
+                <h1 class="kfc-font text-4xl text-zinc-900 uppercase italic mb-1">Welcome</h1>
+                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">Customer Portal</p>
             </div>
 
             <?php if(isset($_GET['registered'])): ?>
@@ -127,28 +123,26 @@ if (isset($_POST['login'])) {
                 </div>
             <?php endif; ?>
 
-            <form method="POST" class="space-y-6">
+            <form method="POST" class="space-y-4">
                 <div class="group">
-                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Login Email</label>
-                    <input type="email" name="email" required class="w-full px-6 py-5 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="your@email.com">
+                    <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1.5 px-1 group-focus-within:text-[#E4002B] transition-colors">Login Email</label>
+                    <input type="email" name="email" required class="w-full px-5 py-4 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-sm" placeholder="juan@email.com">
                 </div>
                 <div class="group">
-                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
-                    <input type="password" name="password" required class="w-full px-6 py-5 rounded-2xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-semibold text-zinc-800" placeholder="••••••••">
+                    <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1.5 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
+                    <input type="password" name="password" required class="w-full px-5 py-4 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-sm" placeholder="••••••••">
                 </div>
                 
-                <button type="submit" name="login" class="w-full bg-zinc-900 text-white py-5 rounded-2xl kfc-font text-2xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-4">
-                    Authenticate
+                <button type="submit" name="login" class="w-full bg-zinc-900 text-white py-4 rounded-xl kfc-font text-xl uppercase italic tracking-[0.2em] hover:bg-[#E4002B] transition-all active:scale-95 shadow-xl shadow-zinc-200 mt-2">
+                    Login
                 </button>
             </form>
             
-            <div class="mt-12 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">New Customer?</p>
-                <a href="register.php" class="bg-gray-100 text-zinc-900 px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] hover:text-white transition-all">Create Account</a>
+            <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col items-center gap-3">
+                <p class="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">New to KFC?</p>
+                <a href="register.php" class="text-zinc-900 text-[10px] font-black uppercase tracking-[0.2em] hover:text-[#E4002B] transition-colors">Create Account</a>
             </div>
         </div>
     </div>
-
-    <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

@@ -43,8 +43,10 @@ $KFC_ASSETS = [
         '10-Pc Bucket' => 'pics/10pcs.jpg',
         
         // Chicken Meals
+        '1-pc Chicken Meal' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1',
         '1-Pc Chicken Combo' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c0',
         '2-Pc Chicken Combo' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c1',
+        'Fully Loaded Meal' => 'https://kfc-ph-api.tictuk.com/image/62b41984714e820158bc7800',
         'Chicken Steak Meal' => 'https://kfc-ph-api.tictuk.com/image/628f2f6e72c842b08007d4c2',
         
         // Burgers
