@@ -378,22 +378,15 @@ $tab = $_GET['tab'] ?? 'menu';
                         }
                         $item['Display_Image'] = $item_img;
                     ?>
-                    <div class="bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
-                        <div class="aspect-[4/3] relative overflow-hidden bg-zinc-100">
-                             <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                             <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                    <div class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
+                        <div class="aspect-square relative overflow-hidden bg-white p-6">
+                             <img src="<?php echo $item_img; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
                         </div>
-                        <div class="p-6 flex-1 flex flex-col">
-                            <div class="flex justify-between items-start mb-2">
-                                <h3 class="kfc-font text-2xl text-gray-900 leading-tight uppercase italic"><?php echo $item['Item_Name']; ?></h3>
-                                <span class="text-xl font-black text-[#E4002B]">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
+                        <div class="p-8 flex-1 flex flex-col text-center">
+                            <h3 class="kfc-font text-xl md:text-2xl text-gray-900 leading-tight uppercase italic mb-6"><?php echo $item['Item_Name']; ?></h3>
+                            <div class="mt-auto">
+                                <span class="text-lg font-bold text-gray-600">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
                             </div>
-                            <p class="text-gray-400 text-[10px] font-medium leading-relaxed mb-6 flex-1"><?php echo $item['Item_Desc']; ?></p>
-                            
-                            <button onclick='event.stopPropagation(); openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-2xl shadow-lg shadow-red-100 hover:bg-[#c30025] transition-all flex items-center justify-center gap-3">
-                                <span class="text-[10px] font-black uppercase tracking-widest italic">Add to Bucket</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                            </button>
                         </div>
                     </div>
                     <?php endwhile; ?>
