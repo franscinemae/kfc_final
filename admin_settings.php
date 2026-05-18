@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/auth.php';
-global $PAGE_ASSETS, $ITEM_PICS_MAP;
 checkRole(['Admin']);
 
 $staff_result = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID");
@@ -82,18 +81,6 @@ if (isset($_POST['update_menu_item'])) {
     $price = (float)$_POST['price'];
     $image = safeEscape($_POST['image']);
     
-    // Handle File Upload
-    if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] == 0) {
-        $target_dir = "uploads/";
-        $file_extension = pathinfo($_FILES["image_file"]["name"], PATHINFO_EXTENSION);
-        $file_name = "item_" . $id . "_" . time() . "." . $file_extension;
-        $target_file = $target_dir . $file_name;
-        
-        if (move_uploaded_file($_FILES["image_file"]["tmp_name"], $target_file)) {
-            $image = $target_file;
-        }
-    }
-    
     $sql = "UPDATE MENU_ITEM SET Item_Name='$name', Item_Categ='$category', Item_Desc='$desc', Item_Price=$price, Item_Image='$image' WHERE Item_ID=$id";
     executeQuery($sql);
     header("Location: admin_settings.php?tab=menu&updated=1");
@@ -102,37 +89,18 @@ if (isset($_POST['update_menu_item'])) {
 
 // Handle Add Menu Item
 if (isset($_POST['add_menu_item'])) {
-    global $conn; // Ensure global conn is accessible
     $name = safeEscape($_POST['name']);
     $category = safeEscape($_POST['category']);
     $desc = safeEscape($_POST['desc']);
     $price = (float)$_POST['price'];
     $image = safeEscape($_POST['image']);
-    
-    // Temporary Insert to get the last ID for unique filename
-    $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image) 
-            VALUES ('$name', '$category', '$desc', $price, 'Y', '')";
-    executeQuery($sql);
-    $new_id = $conn->insert_id;
-    
-    // Handle File Upload
-    if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] == 0) {
-        $target_dir = "uploads/";
-        $file_extension = pathinfo($_FILES["image_file"]["name"], PATHINFO_EXTENSION);
-        $file_name = "item_" . $new_id . "_" . time() . "." . $file_extension;
-        $target_file = $target_dir . $file_name;
-        
-        if (move_uploaded_file($_FILES["image_file"]["tmp_name"], $target_file)) {
-            $image = $target_file;
-        }
-    }
-    
     if (empty($image)) {
         $image = $PAGE_ASSETS['fallback_img'];
     }
     
-    executeQuery("UPDATE MENU_ITEM SET Item_Image = '$image' WHERE Item_ID = $new_id");
-    
+    $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image) 
+            VALUES ('$name', '$category', '$desc', $price, 'Y', '$image')";
+    executeQuery($sql);
     header("Location: admin_settings.php?tab=menu&added=1");
     exit();
 }
@@ -554,7 +522,7 @@ $tab = $_GET['tab'] ?? 'staff';
                     <button onclick="document.getElementById('edit-menu-modal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
                 </div>
                 <h3 class="kfc-font text-xl mb-6 uppercase text-[#E4002B] italic">Edit Menu Item Configuration</h3>
-                <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <input type="hidden" name="update_menu_item" value="1">
                     <input type="hidden" name="item_id" id="edit-item-id">
                     <div class="md:col-span-2">
@@ -581,20 +549,11 @@ $tab = $_GET['tab'] ?? 'staff';
                         <input type="number" step="0.01" name="price" id="edit-item-price" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Upload File)</label>
-                        <div class="flex flex-col gap-3">
-                            <input type="text" name="image" id="edit-item-image" placeholder="https://example.com/image.jpg" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                            <div class="relative">
-                                <input type="file" name="image_file" id="edit-item-file" class="hidden" onchange="previewFile(this, 'edit-item-preview')">
-                                <button type="button" onclick="document.getElementById('edit-item-file').click()" class="w-full border-2 border-dashed border-gray-200 rounded-xl py-3 text-[10px] font-black uppercase text-gray-400 hover:border-red-400 hover:text-red-400 transition-all">Or Upload From Machine</button>
-                            </div>
-                        </div>
-                        <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Local Path)</label>
+                        <input type="text" name="image" id="edit-item-image" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
                     </div>
-                    <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
-                        <img id="edit-item-preview" src="" 
-                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
-                             class="h-full object-cover w-full">
+                    <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
+                        <img id="edit-item-preview" src="" class="h-full object-cover w-full">
                     </div>
                     <div class="md:col-span-3 flex justify-end gap-4 mt-4">
                         <button type="submit" class="bg-zinc-900 text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">Update Changes</button>
@@ -604,7 +563,7 @@ $tab = $_GET['tab'] ?? 'staff';
 
             <div id="menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden">
                 <h3 class="kfc-font text-xl mb-6 uppercase">New Item Registration</h3>
-                <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <input type="hidden" name="add_menu_item" value="1">
                     <div class="md:col-span-2">
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
@@ -630,20 +589,11 @@ $tab = $_GET['tab'] ?? 'staff';
                         <input type="number" step="0.01" name="price" required placeholder="0.00" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Upload File)</label>
-                        <div class="flex flex-col gap-3">
-                            <input type="text" name="image" id="menu-image-input" placeholder="https://example.com/image.jpg" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                            <div class="relative">
-                                <input type="file" name="image_file" id="add-item-file" class="hidden" onchange="previewFile(this, 'menu-image-preview')">
-                                <button type="button" onclick="document.getElementById('add-item-file').click()" class="w-full border-2 border-dashed border-gray-200 rounded-xl py-3 text-[10px] font-black uppercase text-gray-400 hover:border-red-400 hover:text-red-400 transition-all">Or Upload From Machine</button>
-                            </div>
-                        </div>
-                        <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Local Path)</label>
+                        <input type="text" name="image" id="menu-image-input" placeholder="e.g., uploads/item.jpg or https://..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
-                    <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
-                        <img id="menu-image-preview" src="<?php echo $PAGE_ASSETS['fallback_img']; ?>" 
-                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
-                             class="h-full object-cover w-full opacity-50">
+                    <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
+                        <img id="menu-image-preview" src="<?php echo $PAGE_ASSETS['fallback_img']; ?>" class="h-full object-cover w-full opacity-50">
                     </div>
                     <div class="md:col-span-3 flex justify-end gap-4 mt-4">
                         <button type="button" onclick="document.getElementById('menu-modal').classList.add('hidden')" class="text-[10px] font-black uppercase text-gray-400 hover:underline">Cancel</button>
@@ -693,16 +643,11 @@ $tab = $_GET['tab'] ?? 'staff';
                     $item_name_up = strtoupper($item['Item_Name']);
                     $item_img = $item['Item_Image'];
                     
-                    // Priority 1: Database image (if defined and looks like a valid path/URL)
-                    if (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0 || strpos($item_img, 'uploads/') === 0)) {
-                        $mapped_image = $item_img;
-                    } 
-                    // Priority 2: Hardcoded map in db_connect.php
-                    elseif (isset($ITEM_PICS_MAP[$item_name_up])) {
+                    if (isset($ITEM_PICS_MAP[$item_name_up])) {
                         $mapped_image = $ITEM_PICS_MAP[$item_name_up];
-                    } 
-                    // Priority 3: Fallback smart mapping
-                    else {
+                    } elseif (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0)) {
+                        $mapped_image = $item_img;
+                    } else {
                         $lower_name = strtolower($item['Item_Name']);
                         if (strpos($lower_name, 'chicken') !== false) $mapped_image = $PAGE_ASSETS['item_chicken'];
                         elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $mapped_image = $PAGE_ASSETS['item_zinger'];
@@ -712,9 +657,7 @@ $tab = $_GET['tab'] ?? 'staff';
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $mapped_image; ?>" 
-                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-1/2 h-1/2 object-contain opacity-20';"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                         <div class="absolute top-4 right-4 flex gap-2">
                             <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
@@ -1002,10 +945,7 @@ $tab = $_GET['tab'] ?? 'staff';
              document.getElementById('edit-item-desc').value = item.Item_Desc;
              document.getElementById('edit-item-price').value = item.Item_Price;
              document.getElementById('edit-item-image').value = item.Item_Image;
-             
-             const preview = document.getElementById('edit-item-preview');
-             preview.src = item.mapped_image;
-             preview.className = 'h-full object-cover w-full'; // Reset class 
+             document.getElementById('edit-item-preview').src = item.mapped_image;
              
              document.getElementById('edit-menu-modal').classList.remove('hidden');
              window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1014,32 +954,8 @@ $tab = $_GET['tab'] ?? 'staff';
         const editImgInput = document.getElementById('edit-item-image');
         if (editImgInput) {
             editImgInput.addEventListener('input', function(e) {
-                const preview = document.getElementById('edit-item-preview');
-                preview.src = e.target.value;
-                preview.className = 'h-full object-cover w-full';
+                document.getElementById('edit-item-preview').src = e.target.value;
             });
-        }
-
-        const addImgInput = document.getElementById('menu-image-input');
-        if (addImgInput) {
-            addImgInput.addEventListener('input', function(e) {
-                const preview = document.getElementById('menu-image-preview');
-                preview.src = e.target.value;
-                preview.className = 'h-full object-cover w-full';
-            });
-        }
-
-        function previewFile(input, previewId) {
-            const preview = document.getElementById(previewId);
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    preview.src = e.target.result;
-                    preview.classList.remove('opacity-50');
-                    preview.className = 'h-full object-cover w-full';
-                }
-                reader.readAsDataURL(input.files[0]);
-            }
         }
 
         async function updateStats() {
