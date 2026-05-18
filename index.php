@@ -1,6 +1,25 @@
 <?php
 session_start();
-require_once __DIR__ . '/db_connect.php';
+
+// Define assets locally as requested by user
+$PAGE_ASSETS = [
+    'logo' => 'pics/logo.png',
+    'hero_img' => 'pics/this.png',
+    'colonel_icon' => 'pics/colonel.png',
+    'fallback_img' => 'pics/logo.png',
+    
+    // Featured Items
+    'item_chicken' => 'pics/1pc chicken.jpg',
+    'item_zinger' => 'pics/zinger burger.jpg',
+    'item_loaded' => 'pics/fully.jpg',
+    
+    // Categories
+    'cat_buckets' => 'pics/buckets.jpg',             
+    'cat_chicken' => 'pics/1pc chicken.jpg',
+    'cat_burgers' => 'pics/zinger burger.jpg',
+    'cat_snacks' => 'pics/CF-LARGE.jpg',
+    'cat_drinks' => 'pics/fizz.jpg'
+];
 
 // If already logged in, redirect to appropriate dashboard
 if (isset($_SESSION['role'])) {
@@ -39,7 +58,7 @@ if (isset($_SESSION['role'])) {
         <div class="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between h-20 md:h-24">
             <div class="flex items-center gap-12">
                 <a href="index.php" class="block">
-                    <img src="<?php echo $GLOBALS['PAGE_ASSETS']['logo']; ?>" class="h-10 md:h-12 hover:scale-110 transition-transform">
+                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="h-10 md:h-12 hover:scale-110 transition-transform">
                 </a>
                 <nav class="hidden lg:flex items-center gap-10">
                     <!-- Dropdown Menu Trigger -->
@@ -130,7 +149,7 @@ if (isset($_SESSION['role'])) {
                     <div class="order-1 lg:order-2 relative h-full flex items-center justify-center">
                         <div class="absolute inset-0 bg-red-500/5 rounded-full blur-3xl scale-75 animate-pulse"></div>
                         <div class="relative z-10 pr-12 pb-12">
-                            <img src="<?php echo $GLOBALS['PAGE_ASSETS']['hero_img']; ?>" class="w-full max-w-xl shadow-[0_50px_100px_rgba(0,0,0,0.1)] rounded-[3rem] -rotate-[2deg] hover:rotate-0 transition-transform duration-700 aspect-[4/5] object-cover border-[12px] border-white ring-1 ring-gray-100">
+                            <img src="<?php echo $PAGE_ASSETS['hero_img']; ?>" class="w-full max-w-xl shadow-[0_50px_100px_rgba(0,0,0,0.1)] rounded-[3rem] -rotate-[2deg] hover:rotate-0 transition-transform duration-700 aspect-[4/5] object-cover border-[12px] border-white ring-1 ring-gray-100">
                             <div class="absolute -bottom-8 -right-4 bg-white p-6 rounded-[2.5rem] shadow-2xl border border-gray-100 flex items-center gap-5">
                                 <div class="w-14 h-14 bg-red-100 text-[#E4002B] rounded-full flex items-center justify-center">
                                     <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
@@ -160,7 +179,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Featured Item 1 -->
                 <div class="group bg-white rounded-[2.5rem] p-4 border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-square bg-gray-50 rounded-[2rem] overflow-hidden mb-6 relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['item_chicken']; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['item_chicken']; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full kfc-font text-lg text-[#E4002B] shadow-sm">
                             ₱115.00
                         </div>
@@ -177,7 +196,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Featured Item 2 -->
                 <div class="group bg-white rounded-[2.5rem] p-4 border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-square bg-gray-50 rounded-[2rem] overflow-hidden mb-6 relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['item_zinger']; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['item_zinger']; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full kfc-font text-lg text-[#E4002B] shadow-sm">
                             ₱135.00
                         </div>
@@ -194,7 +213,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Featured Item 3 -->
                 <div class="group bg-white rounded-[2.5rem] p-4 border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-square bg-gray-50 rounded-[2rem] overflow-hidden mb-6 relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['item_loaded']; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['item_loaded']; ?>" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full kfc-font text-lg text-[#E4002B] shadow-sm">
                             ₱199.00
                         </div>
@@ -233,7 +252,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Category 1 -->
                 <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['cat_buckets']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['cat_buckets']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-8 text-center border-t border-gray-50 bg-white">
@@ -244,7 +263,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Category 2 -->
                 <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['cat_chicken']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['cat_chicken']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-8 text-center border-t border-gray-50 bg-white">
@@ -255,7 +274,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Category 3 -->
                 <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['cat_burgers']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['cat_burgers']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-8 text-center border-t border-gray-50 bg-white">
@@ -266,7 +285,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Category 4 -->
                 <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['cat_snacks']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['cat_snacks']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-8 text-center border-t border-gray-50 bg-white">
@@ -277,7 +296,7 @@ if (isset($_SESSION['role'])) {
                 <!-- Category 5 -->
                 <a href="login.php" class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.02)] hover:shadow-2xl transition-all duration-500">
                     <div class="aspect-[16/11] bg-gray-50 overflow-hidden relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['cat_drinks']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?php echo $PAGE_ASSETS['cat_drinks']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-8 text-center border-t border-gray-50 bg-white">
@@ -288,10 +307,10 @@ if (isset($_SESSION['role'])) {
                 <!-- Categories CTA -->
                 <a href="login.php" class="group bg-zinc-900 border border-zinc-900 rounded-[2.5rem] overflow-hidden shadow-2xl hover:bg-[#E4002B] hover:border-[#E4002B] transition-all duration-500 flex flex-col items-center justify-center p-8 text-white relative">
                     <div class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['colonel_icon']; ?>" class="w-full h-full object-cover scale-150 rotate-12">
+                        <img src="<?php echo $PAGE_ASSETS['colonel_icon']; ?>" class="w-full h-full object-cover scale-150 rotate-12">
                     </div>
                     <div class="mb-6 relative">
-                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['colonel_icon']; ?>" class="h-20 brightness-0 invert group-hover:scale-110 transition-transform duration-500">
+                        <img src="<?php echo $PAGE_ASSETS['colonel_icon']; ?>" class="h-20 brightness-0 invert group-hover:scale-110 transition-transform duration-500">
                     </div>
                     <h3 class="kfc-font text-4xl uppercase italic leading-[0.8] text-center relative z-10">Browse<br><span class="text-[#E4002B] group-hover:text-white transition-colors">Categories</span></h3>
                     <div class="mt-6 w-10 h-1.5 bg-[#E4002B] group-hover:bg-white transition-colors"></div>

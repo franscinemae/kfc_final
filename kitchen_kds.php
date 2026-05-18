@@ -58,6 +58,7 @@ function formatKitchenItems($order_id) {
         $html .= "</div>";
     }
     return $html;
+    
 }
 
 $pending_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Received'")->fetch_assoc()['c'] ?? 0;
