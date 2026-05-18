@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+global $PAGE_ASSETS, $ITEM_PICS_MAP;
 checkRole(['Branch Manager', 'Admin']);
 
 // Support Admin viewing specific branch
@@ -578,17 +579,28 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 while($item = $menu_q->fetch_assoc()): 
                     // Simple fallback mapping for menu items
                     $item_img = $item['Item_Image'];
-                    if (empty($item_img) || strpos($item_img, 'pics/') === false) {
+                    $item_name_up = strtoupper($item['Item_Name']);
+                    
+                    // Priority 1: Database image
+                    if (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0 || strpos($item_img, 'uploads/') === 0)) {
+                        $display_img = $item_img;
+                    } 
+                    // Priority 2: Map
+                    elseif (isset($ITEM_PICS_MAP[$item_name_up])) {
+                        $display_img = $ITEM_PICS_MAP[$item_name_up];
+                    }
+                    // Priority 3: Fallback
+                    else {
                         $lower_name = strtolower($item['Item_Name']);
-                        if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
-                        elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
-                        else $item_img = $PAGE_ASSETS['fallback_img'];
+                        if (strpos($lower_name, 'chicken') !== false) $display_img = $PAGE_ASSETS['item_chicken'];
+                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $display_img = $PAGE_ASSETS['item_zinger'];
+                        elseif (strpos($lower_name, 'bucket') !== false) $display_img = $PAGE_ASSETS['item_chicken'];
+                        else $display_img = $PAGE_ASSETS['fallback_img'];
                     }
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover">
+                        <img src="<?php echo $display_img; ?>" class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                         <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="absolute bottom-4 left-4 right-4 text-center py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-sm transition-all <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600 hover:bg-green-50' : 'bg-red-500 text-white hover:bg-red-600'; ?>">
                             <?php echo $item['Item_IsAvail'] == 'Y' ? 'Mark Sold Out' : 'Mark Available'; ?>

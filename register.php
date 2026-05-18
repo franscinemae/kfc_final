@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
+global $PAGE_ASSETS;
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

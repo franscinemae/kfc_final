@@ -4,7 +4,7 @@ session_start();
 // Define assets locally as requested by user
 $PAGE_ASSETS = [
     'logo' => 'pics/logo.png',
-    'hero_img' => 'pics/buckets.jpg',
+    'hero_img' => 'pics/this.png',
     'colonel_icon' => 'pics/colonel.png',
     'fallback_img' => 'pics/logo.png',
     

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+global $PAGE_ASSETS;
 
 if (isset($_SESSION['role'])) {
     if ($_SESSION['role'] === 'Customer') {
