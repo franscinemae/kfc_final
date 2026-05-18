@@ -66,13 +66,29 @@ if (isset($_POST['register'])) {
         $errors[] = "Passwords do not match.";
     }
 
+    $role = $_POST['role'] ?? 'Customer';
+    $branch_id = (int)($_POST['branch_id'] ?? 0);
+
+    if ($role === 'Rider' && $branch_id <= 0) {
+        $errors[] = "Riders must select a home branch.";
+    }
+
     if (empty($errors)) {
         $password_hash = password_hash($raw_password, PASSWORD_DEFAULT);
         $date = date('Y-m-d');
-        $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
-                VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
+        
+        if ($role === 'Rider') {
+            // Role ID 4 is Branch Rider
+            $role_id = 4;
+            $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
+                    VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$password_hash', '$date', 'Pending Approval')";
+        } else {
+            $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
+                    VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
+        }
+        
         executeQuery($sql);
-        header("Location: login.php?registered=1");
+        header("Location: login.php?registered=1" . ($role === 'Rider' ? "&rider=1" : ""));
         exit();
     }
 }
@@ -127,6 +143,25 @@ if (isset($_POST['register'])) {
             <?php endif; ?>
 
             <form method="POST" class="space-y-3">
+                <div class="flex gap-4 p-1 bg-gray-50 border border-gray-100 rounded-2xl mb-4">
+                    <button type="button" onclick="setRole('Customer')" id="btn-cust" class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-white shadow-sm text-zinc-900 border border-gray-100">Customer</button>
+                    <button type="button" onclick="setRole('Rider')" id="btn-rider" class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-gray-400">Moto Rider</button>
+                    <input type="hidden" name="role" id="role-input" value="Customer">
+                </div>
+
+                <div id="branch-select-container" class="hidden animate-in slide-in-from-top-2 duration-300">
+                    <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1">Assign Home Branch</label>
+                    <select name="branch_id" class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs italic">
+                        <option value="">-- Choose your station --</option>
+                        <?php 
+                        $brs = executeQuery("SELECT * FROM BRANCH WHERE Brnch_Status = 'Y'");
+                        while($b = $brs->fetch_assoc()):
+                        ?>
+                        <option value="<?php echo $b['Brnch_ID']; ?>"><?php echo $b['Brnch_Name']; ?> (<?php echo $b['Brnch_City']; ?>)</option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+
                 <div class="grid grid-cols-2 gap-3">
                     <div class="group">
                         <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">First Name</label>
@@ -177,5 +212,23 @@ if (isset($_POST['register'])) {
             </div>
         </div>
     </div>
+    <script>
+        function setRole(role) {
+            document.getElementById('role-input').value = role;
+            const btnCust = document.getElementById('btn-cust');
+            const btnRider = document.getElementById('btn-rider');
+            const branchCont = document.getElementById('branch-select-container');
+            
+            if (role === 'Rider') {
+                btnRider.className = 'flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-white shadow-sm text-zinc-900 border border-gray-100';
+                btnCust.className = 'flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-gray-400';
+                branchCont.classList.remove('hidden');
+            } else {
+                btnCust.className = 'flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-white shadow-sm text-zinc-900 border border-gray-100';
+                btnRider.className = 'flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-gray-400';
+                branchCont.classList.add('hidden');
+            }
+        }
+    </script>
 </body>
 </html>

@@ -5,6 +5,14 @@ checkRole(['Branch Rider', 'Admin', 'Branch Manager']);
 $branch_id = $_SESSION['branch_id'] ?? 1;
 $staff_id = (int)$_SESSION['user_id'];
 
+// Handle Availability Toggle
+if (isset($_GET['toggle_status'])) {
+    $new_status = $_GET['toggle_status'] === 'Available' ? 'Available' : 'Offline';
+    executeQuery("UPDATE STAFF SET Staff_Status = '$new_status' WHERE Staff_ID = $staff_id");
+    header("Location: rider_tracker.php");
+    exit();
+}
+
 // Handle Pickup
 if (isset($_GET['confirm_pickup'])) {
     $order_id = (int)$_GET['confirm_pickup'];
@@ -13,6 +21,8 @@ if (isset($_GET['confirm_pickup'])) {
     executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
     // Update Delivery
     executeQuery("UPDATE DELIVERY SET Dlvry_PickupTm = '$now', Dlvry_Status = 'In Transit' WHERE Dlvry_Order_ID = $order_id");
+    // Mark Rider as Busy
+    executeQuery("UPDATE STAFF SET Staff_Status = 'Busy' WHERE Staff_ID = $staff_id");
     header("Location: rider_tracker.php");
     exit();
 }
@@ -27,9 +37,15 @@ if (isset($_GET['complete_delivery'])) {
     executeQuery("UPDATE DELIVERY SET Dlvry_CompleteTm = '$now', Dlvry_Status = 'Completed' WHERE Dlvry_Order_ID = $order_id");
     // Update Payment table record
     executeQuery("UPDATE PAYMENT SET Pay_Status = 'Paid' WHERE Pay_Order_ID = $order_id");
+    // Mark Rider as Available again
+    executeQuery("UPDATE STAFF SET Staff_Status = 'Available' WHERE Staff_ID = $staff_id");
     header("Location: rider_tracker.php");
     exit();
 }
+
+$rider_info = executeQuery("SELECT * FROM STAFF WHERE Staff_ID = $staff_id")->fetch_assoc();
+$is_available = $rider_info['Staff_Status'] === 'Available';
+$is_busy = $rider_info['Staff_Status'] === 'Busy';
 
 // Handle Issue Report
 if (isset($_POST['report_issue'])) {
@@ -70,37 +86,49 @@ $active_q = executeQuery("
 </head>
 <body class="p-6 md:p-12 flex flex-col items-center min-h-screen">
     <div class="max-w-2xl w-full">
-        <header class="flex justify-between items-start mb-12">
+        <header class="bg-white rounded-[3rem] p-8 mb-10 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex items-center gap-6">
-                <div class="w-16 h-16 bg-[#E4002B] rounded-[2rem] flex items-center justify-center text-3xl shadow-xl shadow-red-100">🛵</div>
+                <div class="w-20 h-20 bg-zinc-900 rounded-[2.5rem] flex items-center justify-center text-4xl shadow-2xl shadow-zinc-200">🛵</div>
                 <div>
-                    <h1 class="kfc-font text-5xl tracking-tighter leading-none italic uppercase">Moto Dispatch</h1>
-                    <div class="flex flex-col mt-2 leading-none">
-                        <span class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] mb-1 italic"><?php echo $_SESSION['role']; ?></span>
-                        <span class="text-sm font-extrabold text-gray-900 leading-tight"><?php echo $_SESSION['name']; ?></span>
-                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?></span>
-                    </div>
-                    <div class="flex gap-4 mt-3">
-                         <?php if(in_array($_SESSION['role'], ['Admin', 'Branch Manager'])): ?>
-                            <a href="manager_dashboard.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] tracking-widest flex items-center gap-1">← Control Panel</a>
-                            <span class="text-gray-200">|</span>
-                         <?php endif; ?>
-                         <a href="logout.php" class="bg-white border border-gray-100 text-red-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-50 transition-all flex items-center gap-2 shadow-sm">
-                            Logout
-                         </a>
+                    <h1 class="kfc-font text-4xl tracking-tighter italic uppercase leading-none"><?php echo $_SESSION['name']; ?></h1>
+                    <p class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] mt-2 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?> Dispatcher</p>
+                    <div class="flex gap-4 mt-4">
+                         <a href="logout.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500 tracking-widest italic underline">Logout Signal</a>
                     </div>
                 </div>
             </div>
-            <div class="hidden md:block text-right">
-                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Rider Status</p>
-                <div class="flex items-center justify-end gap-2">
-                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span class="text-xs font-black text-gray-900 uppercase italic">On Duty</span>
+            
+            <div class="flex flex-col items-center md:items-end">
+                <div class="flex items-center gap-4 bg-gray-50 px-6 py-4 rounded-[2rem] border border-gray-100">
+                    <div class="text-right">
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Live Status</p>
+                        <p class="text-xs font-black uppercase italic <?php echo $is_busy ? 'text-amber-500' : ($is_available ? 'text-green-500' : 'text-gray-400'); ?>">
+                            <?php echo $rider_info['Staff_Status']; ?>
+                        </p>
+                    </div>
+                    <?php if (!$is_busy): ?>
+                        <a href="?toggle_status=<?php echo $is_available ? 'Offline' : 'Available'; ?>" 
+                           class="w-12 h-6 rounded-full relative transition-all duration-300 <?php echo $is_available ? 'bg-green-500' : 'bg-gray-300'; ?>">
+                            <div class="absolute top-1 w-4 h-4 bg-white rounded-full transition-all duration-300 <?php echo $is_available ? 'right-1' : 'left-1'; ?>"></div>
+                        </a>
+                    <?php else: ?>
+                        <div class="w-4 h-4 bg-amber-500 rounded-full animate-ping"></div>
+                    <?php endif; ?>
                 </div>
             </div>
         </header>
 
-        <div class="grid grid-cols-1 gap-12">
+        <?php if ($rider_info['Staff_Status'] === 'Offline'): ?>
+            <div class="bg-zinc-900 rounded-[3rem] p-16 text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[url('pics/buckets.jpg')] bg-cover bg-center grayscale"></div>
+                <div class="relative z-10">
+                    <span class="text-7xl block mb-6">🌙</span>
+                    <h2 class="kfc-font text-4xl text-white uppercase italic mb-4">Transmission Paused</h2>
+                    <p class="text-zinc-500 text-xs font-bold uppercase tracking-widest max-w-xs mx-auto leading-relaxed">Toggle status to 'Available' to receive new bucket handoffs from the kitchen.</p>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="grid grid-cols-1 gap-12">
             <!-- Pickup Queue -->
             <section>
                 <div class="flex items-center gap-4 mb-6">
@@ -197,6 +225,7 @@ $active_q = executeQuery("
                     <?php endif; ?>
                 </div>
             </section>
+        <?php endif; ?>
         </div>
     </div>
 

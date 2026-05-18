@@ -18,8 +18,8 @@ $db_active = false;
 // Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
     'logo' => 'pics/logo.png',
-    'hero_img' => 'pics/colonel.png',
-    'colonel_icon' => 'pics/colonel.png',
+    'hero_img' => 'pics/buckets.jpg',
+    'colonel_icon' => 'pics/buckets.jpg',
     'fallback_img' => 'pics/1pc chicken.jpg',
     
     // Featured Items

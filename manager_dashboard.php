@@ -377,9 +377,8 @@ $tab = $_GET['tab'] ?? 'dashboard';
                     JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
                     WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Cooked'
                 ");
-                
-                // Get available riders
-                $riders_q = executeQuery("SELECT * FROM STAFF WHERE Staff_Brnch_ID = $branch_id AND Staff_Role_ID = 4");
+                // Get ONLY Available riders for this branch
+                $riders_q = executeQuery("SELECT * FROM STAFF WHERE Staff_Brnch_ID = $branch_id AND Staff_Role_ID = 4 AND Staff_Status = 'Available'");
                 $riders = [];
                 while($r = $riders_q->fetch_assoc()) $riders[] = $r;
 

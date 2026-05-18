@@ -158,7 +158,9 @@ if (isset($_GET['revoke_staff'])) {
 // Handle Approve Staff (Activation)
 if (isset($_GET['approve_staff'])) {
     $sid = (int)$_GET['approve_staff'];
-    executeQuery("UPDATE STAFF SET Staff_Status = 'Active' WHERE Staff_ID = $sid");
+    $staff = executeQuery("SELECT Staff_Role_ID FROM STAFF WHERE Staff_ID = $sid")->fetch_assoc();
+    $new_status = ($staff['Staff_Role_ID'] == 4) ? 'Available' : 'Active';
+    executeQuery("UPDATE STAFF SET Staff_Status = '$new_status' WHERE Staff_ID = $sid");
     header("Location: admin_settings.php?tab=staff&approved=1");
     exit();
 }
@@ -193,20 +195,15 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
             <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic">HQ Portal</span>
         </div>
-        <nav class="flex-1 mt-8">
-                    <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Operations</div>
-            <div class="px-6 mb-4">
-                <p class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                <p class="text-[11px] font-extrabold text-white truncate leading-tight"><?php echo $_SESSION['name']; ?></p>
-                <p class="text-[8px] font-bold text-gray-500 uppercase tracking-tighter mt-1 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ Operations'; ?></p>
-            </div>
-            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
-            <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👤 Customer Matrix</a>
-            <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🏪 Global Branches</a>
-            <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🛠️ Item Catalog</a>
-            <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🔥 Promotions</a>
-            <a href="?tab=reports" class="flex items-center px-6 py-4 <?php echo $tab == 'reports' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📈 Reports</a>
-        </nav>
+        <div class="flex-1 mt-8">
+            <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Navigation</div>
+            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">👥 Personnel</a>
+            <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">👤 Users</a>
+            <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">🏪 Branches</a>
+            <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">🍗 Menu</a>
+            <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">🔥 Promos</a>
+            <a href="?tab=reports" class="flex items-center px-6 py-4 <?php echo $tab == 'reports' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">📈 Reports</a>
+        </div>
         <div class="p-6 border-t border-gray-100 mt-auto">
              <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
                 Logout
@@ -548,12 +545,29 @@ $tab = $_GET['tab'] ?? 'staff';
                 </script>
             </div>
 
+            <div class="mb-10 flex flex-wrap items-center gap-4 border-b border-gray-100 pb-4 overflow-x-auto">
+                <?php 
+                $active_categ = $_GET['category'] ?? 'All';
+                $categories = ['All', 'Buckets', 'Chicken Meals', 'Burgers & Sandwiches', 'Snacks', 'Desserts', 'Drinks'];
+                foreach($categories as $cat):
+                ?>
+                <a href="?tab=menu&category=<?php echo urlencode($cat); ?>&search=<?php echo urlencode($_GET['search'] ?? ''); ?>" 
+                   class="px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $cat ? 'bg-[#E4002B] text-white shadow-lg shadow-red-100' : 'bg-white text-gray-400 hover:bg-gray-100'; ?>">
+                    <?php echo $cat; ?>
+                </a>
+                <?php endforeach; ?>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
                 <?php 
                 $search = safeEscape($_GET['search'] ?? '');
-                $menu_sql = "SELECT * FROM MENU_ITEM";
+                $cat_filter = safeEscape($_GET['category'] ?? 'All');
+                $menu_sql = "SELECT * FROM MENU_ITEM WHERE 1=1";
                 if ($search) {
-                    $menu_sql .= " WHERE Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%'";
+                    $menu_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
+                }
+                if ($cat_filter != 'All') {
+                    $menu_sql .= " AND Item_Categ = '$cat_filter'";
                 }
                 $menu_res = executeQuery($menu_sql);
                 while($item = $menu_res->fetch_assoc()): 
