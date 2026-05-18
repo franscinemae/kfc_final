@@ -185,13 +185,28 @@ if (isset($_POST['place_order'])) {
                                 <div class="flex items-center gap-6">
                                     <div class="w-20 h-20 bg-zinc-50 rounded-2xl overflow-hidden">
                                         <?php 
+                                        // Consistency with mapping in customer_home.php
+                                        $ITEM_PICS_MAP = [
+                                            '6-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+                                            '6-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+                                            '8-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+                                            '8-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+                                            'ZINGER BURGER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+                                            'GARLIC BUTTER TWISTER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+                                            'FAMOUS BOWL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+                                        ];
+
                                         $item_img = $item['image'];
-                                        if (empty($item_img) || strpos($item_img, 'pics/') !== false) {
+                                        $item_name_up = strtoupper($item['name']);
+
+                                        if (isset($ITEM_PICS_MAP[$item_name_up])) {
+                                            $item_img = $ITEM_PICS_MAP[$item_name_up];
+                                        } elseif (empty($item_img) || strpos($item_img, 'pics/') !== false || strpos($item_img, 'item_') !== false) {
                                             $lower_name = strtolower($item['name']);
                                             if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
                                             elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
                                             elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
-                                            else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
+                                            else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; 
                                         }
                                         ?>
                                         <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover">

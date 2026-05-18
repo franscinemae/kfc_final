@@ -90,17 +90,32 @@ $categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE It
 $active_categ = $_GET['categ'] ?? 'All';
 
 // Handle Search
-$search = safeEscape($_GET['search'] ?? '');
+$search = trim(safeEscape($_GET['search'] ?? ''));
 
 // Fetch items with images
 $item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' ";
-if ($active_categ != 'All') {
+if ($search) {
+    // If searching, we search globally across all categories
+    $item_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Desc LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
+} elseif ($active_categ != 'All') {
     $item_sql .= " AND Item_Categ = '" . safeEscape($active_categ) . "'";
 }
-if ($search) {
-    $item_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Desc LIKE '%$search%')";
-}
 $items_result = executeQuery($item_sql);
+
+// --- START ITEM IMAGE CONFIGURATION ---
+// You can map your item names to high-quality URLs here.
+// These will override any broken links or missing images in the database.
+$ITEM_PICS_MAP = [
+    '6-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+    '6-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+    '8-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+    '8-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+    'ZINGER BURGER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+    'GARLIC BUTTER TWISTER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
+    'FAMOUS BOWL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
+    // Add more item names here exactly as they are in the database!
+];
+// --- END ITEM IMAGE CONFIGURATION ---
 
 // Handle Customer Profile Update
 if (isset($_POST['update_profile'])) {
@@ -113,17 +128,17 @@ if (isset($_POST['update_profile'])) {
     if (empty($raw_fname)) {
         $profile_errors[] = "First name is mandatory.";
     } elseif (preg_match('/[0-9]/', $raw_fname)) {
-        $profile_errors[] = "First name must NOT contain numbers.";
+        $profile_errors[] = "CRITICAL: First name cannot contain numbers.";
     } elseif (preg_match('/[^a-zA-Z\s]/', $raw_fname)) {
-        $profile_errors[] = "First name must NOT contain special characters.";
+        $profile_errors[] = "First name can only contain letters and spaces.";
     }
 
     if (empty($raw_lname)) {
         $profile_errors[] = "Last name is mandatory.";
     } elseif (preg_match('/[0-9]/', $raw_lname)) {
-        $profile_errors[] = "Last name must NOT contain numbers.";
+        $profile_errors[] = "CRITICAL: Last name cannot contain numbers.";
     } elseif (preg_match('/[^a-zA-Z\s]/', $raw_lname)) {
-        $profile_errors[] = "Last name must NOT contain special characters.";
+        $profile_errors[] = "Last name can only contain letters and spaces.";
     }
     
     // 2. Email Validation
@@ -322,11 +337,10 @@ $tab = $_GET['tab'] ?? 'menu';
                 <header class="flex justify-between items-center mb-10">
                     <div class="flex-1">
                         <h1 class="kfc-font text-4xl text-gray-900 italic">Finger Lickin' Good™ Deals</h1>
-                        <form class="mt-4 flex max-w-md">
+                        <form class="mt-4 flex max-w-md" action="customer_home.php" method="GET">
                             <input type="hidden" name="tab" value="menu">
-                            <input type="hidden" name="categ" value="<?php echo $active_categ; ?>">
                             <div class="relative w-full">
-                                <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search for buckets, burgers, sides..." class="w-full bg-white border border-gray-100 rounded-2xl px-6 py-3 text-xs shadow-sm focus:ring-2 focus:ring-[#E4002B] outline-none">
+                                <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search everything..." class="w-full bg-white border border-gray-100 rounded-2xl px-6 py-3 text-xs shadow-sm focus:ring-2 focus:ring-[#E4002B] outline-none">
                                 <button type="submit" class="absolute right-3 top-2 bg-[#E4002B] text-white p-1 rounded-lg">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </button>
@@ -367,13 +381,18 @@ $tab = $_GET['tab'] ?? 'menu';
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     <?php while($item = $items_result->fetch_assoc()): 
-                        // Simple fallback mapping for menu items
+                        // Enhanced Image Logic: Check our custom map first, then DB, then auto-mapping
+                        $item_name_up = strtoupper($item['Item_Name']);
                         $item_img = $item['Display_Image'];
-                        if (empty($item_img) || strpos($item_img, 'pics/') !== false) {
+                        
+                        if (isset($ITEM_PICS_MAP[$item_name_up])) {
+                            $item_img = $ITEM_PICS_MAP[$item_name_up];
+                        } elseif (empty($item_img) || strpos($item_img, 'pics/') !== false || strpos($item_img, 'item_') !== false) {
                             $lower_name = strtolower($item['Item_Name']);
                             if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
                             elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
                             elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
+                            elseif (strpos($lower_name, 'meal') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
                             else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
                         }
                         $item['Display_Image'] = $item_img;
@@ -385,7 +404,11 @@ $tab = $_GET['tab'] ?? 'menu';
                         <div class="p-8 flex-1 flex flex-col text-center">
                             <h3 class="kfc-font text-xl md:text-2xl text-gray-900 leading-tight uppercase italic mb-6"><?php echo $item['Item_Name']; ?></h3>
                             <div class="mt-auto">
-                                <span class="text-lg font-bold text-gray-600">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
+                                <span class="text-lg font-bold text-gray-600 block mb-6">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
+                                <button onclick='event.stopPropagation(); openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-xl shadow-lg shadow-red-100 hover:bg-zinc-900 transition-all flex items-center justify-center gap-3 group/btn">
+                                    <span class="text-[10px] font-black uppercase tracking-widest italic">Add to Bucket</span>
+                                    <svg class="w-4 h-4 group-hover/btn:rotate-90 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -540,7 +563,7 @@ $tab = $_GET['tab'] ?? 'menu';
                                         <span id="addr-js-error-text"></span>
                                     </div>
 
-                                    <form method="POST" onsubmit="return validateAddress()" class="grid grid-cols-2 gap-6">
+                                    <form method="POST" action="customer_home.php?tab=profile" onsubmit="return validateAddress()" class="grid grid-cols-2 gap-6">
                                         <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
                                         <input type="hidden" name="address_id" id="addr-modal-id">
                                         
