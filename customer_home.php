@@ -3,7 +3,7 @@ require_once __DIR__ . '/auth.php';
 
 // Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
 $PAGE_ASSETS = [
-    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop', // Better fallback
+    'logo' => 'https://logo.clearbit.com/kfc.com',
     'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
     'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
     'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
@@ -233,35 +233,47 @@ $tab = $_GET['tab'] ?? 'menu';
     <div class="flex">
         <!-- Sidebar Navigation -->
         <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen fixed top-0 left-0 z-50">
-            <div class="p-6 bg-[#E4002B] flex items-center gap-3">
-                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-1 shrink-0 shadow-lg overflow-hidden">
-                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="w-10 h-10 object-contain">
+            <div class="p-6 bg-[#E4002B] flex items-center justify-center gap-3">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-2 shrink-0 shadow-lg">
+                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="w-full h-full object-contain">
                 </div>
-                <div class="flex flex-col">
-                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic uppercase">KFC PH</span>
+                <div class="flex flex-col min-w-0">
+                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic uppercase truncate">KFC PH</span>
                     <span class="text-white/80 text-[10px] font-black uppercase tracking-widest leading-none mt-1">Delivery</span>
                 </div>
             </div>
             
-            <nav class="flex-1 mt-6 overflow-y-auto">
-                <div class="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Main Menu</div>
-                <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">🍗</span> Bucket Menu</a>
-                <a href="?tab=track" class="flex items-center px-6 py-4 <?php echo $tab == 'track' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">📍</span> Tracking</a>
-                <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">👤</span> My Account</a>
-                <a href="?tab=history" class="flex items-center px-6 py-4 <?php echo $tab == 'history' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">📜</span> Order History</a>
+            <nav class="flex-1 mt-8 overflow-y-auto">
+                <div class="px-6 py-2 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-2">Main Menu</div>
+                <a href="?tab=menu" class="flex items-center px-6 py-4 transition-all group <?php echo $tab == 'menu' ? 'border-r-4 border-[#E4002B] bg-red-50 text-[#E4002B]' : 'text-gray-500 hover:bg-gray-50'; ?>">
+                    <span class="mr-4 text-xl group-hover:scale-110 transition-transform">🍗</span>
+                    <span class="text-xs font-black uppercase tracking-widest">Bucket Menu</span>
+                </a>
+                <a href="?tab=track" class="flex items-center px-6 py-4 transition-all group <?php echo $tab == 'track' ? 'border-r-4 border-[#E4002B] bg-red-50 text-[#E4002B]' : 'text-gray-500 hover:bg-gray-50'; ?>">
+                    <span class="mr-4 text-xl group-hover:scale-110 transition-transform">📍</span>
+                    <span class="text-xs font-black uppercase tracking-widest">Tracking</span>
+                </a>
+                <a href="?tab=profile" class="flex items-center px-6 py-4 transition-all group <?php echo $tab == 'profile' ? 'border-r-4 border-[#E4002B] bg-red-50 text-[#E4002B]' : 'text-gray-500 hover:bg-gray-50'; ?>">
+                    <span class="mr-4 text-xl group-hover:scale-110 transition-transform">👤</span>
+                    <span class="text-xs font-black uppercase tracking-widest">My Account</span>
+                </a>
+                <a href="?tab=history" class="flex items-center px-6 py-4 transition-all group <?php echo $tab == 'history' ? 'border-r-4 border-[#E4002B] bg-red-50 text-[#E4002B]' : 'text-gray-500 hover:bg-gray-50'; ?>">
+                    <span class="mr-4 text-xl group-hover:scale-110 transition-transform">📜</span>
+                    <span class="text-xs font-black uppercase tracking-widest">Order History</span>
+                </a>
             </nav>
 
-            <div class="p-4 border-t border-gray-100 mb-0">
-                <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3">
-                    <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-base shrink-0 border-2 border-white shadow-sm">
+            <div class="p-6 border-t border-gray-100 bg-white mt-auto">
+                <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-base shrink-0 border-2 border-white shadow-sm overflow-hidden text-zinc-900">
                         <?php echo strtoupper($_SESSION['name'][0]); ?>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-wider leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                        <p class="text-[10px] font-extrabold text-gray-900 truncate leading-none capitalize"><?php echo strtolower($_SESSION['name']); ?></p>
+                        <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tight uppercase italic"><?php echo strtolower($_SESSION['name']); ?></p>
                     </div>
                 </div>
-                <a href="logout.php" class="mt-3 inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-md shadow-zinc-100">
+                <a href="logout.php" class="inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-4 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
                     Logout
                 </a>
             </div>
@@ -405,146 +417,113 @@ $tab = $_GET['tab'] ?? 'menu';
                     <?php endif; ?>
                  </div>
             <?php elseif($tab == 'profile'): ?>
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                    <!-- Profile Info -->
-                    <div class="lg:col-span-1">
-                        <header class="mb-10">
-                            <h1 class="kfc-font text-4xl text-gray-900 italic uppercase">Account Settings</h1>
-                        </header>
-                        <div class="bg-white p-8 rounded-[3rem] border border-gray-100 shadow-xl relative overflow-hidden">
-                            <div class="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
-                                <svg class="w-24 h-24 text-[#E4002B]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                            </div>
+                <div class="max-w-6xl mx-auto italic uppercase">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                        <!-- Profile Info -->
+                        <div class="lg:col-span-5">
+                            <header class="mb-10">
+                                <h1 class="kfc-font text-5xl text-gray-900 italic uppercase leading-none">Account<br><span class="text-[#E4002B]">Settings</span></h1>
+                            </header>
                             
-                            <?php if(isset($_GET['profile_success'])): ?>
-                                <div class="bg-green-50 text-green-600 p-4 rounded-2xl mb-6 text-[10px] font-black uppercase text-center border border-green-100 flex items-center justify-center gap-2">
-                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                                    Profile Updated Successfully
-                                </div>
-                            <?php endif; ?>
-                            <?php if(isset($profile_error)): ?>
-                                <div class="bg-red-50 text-red-600 p-4 rounded-2xl mb-6 text-[10px] font-black uppercase text-center border border-red-100 flex items-center justify-center gap-2">
-                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
-                                    <?php echo $profile_error; ?>
-                                </div>
-                            <?php endif; ?>
+                            <div class="bg-white p-10 rounded-[3rem] border border-gray-100 shadow-2xl relative">
+                                <?php if(isset($_GET['profile_success'])): ?>
+                                    <div class="bg-green-50 text-green-600 p-5 rounded-2xl mb-8 text-[11px] font-black uppercase text-center border border-green-100 flex items-center justify-center gap-3">
+                                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                        Profile Secured Successfully
+                                    </div>
+                                <?php endif; ?>
+                                
+                                <?php if(isset($profile_error)): ?>
+                                    <div class="bg-red-50 text-red-600 p-5 rounded-2xl mb-8 text-[11px] font-black uppercase text-center border border-red-100 flex items-center justify-center gap-3">
+                                        <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                                        <?php echo $profile_error; ?>
+                                    </div>
+                                <?php endif; ?>
 
-                            <form method="POST" class="space-y-6" id="profile-form" onsubmit="return validateProfile()">
-                                <input type="hidden" name="update_profile" value="1">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div class="space-y-1">
-                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">First Name</label>
-                                        <input type="text" name="fname" id="reg-fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+                                <form method="POST" class="space-y-8" id="profile-form" onsubmit="return validateProfile()">
+                                    <input type="hidden" name="update_profile" value="1">
+                                    
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <div class="space-y-2">
+                                            <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">First Name</label>
+                                            <input type="text" name="fname" id="reg-fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Last Name</label>
+                                            <input type="text" name="lname" id="reg-lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
                                     </div>
-                                    <div class="space-y-1">
-                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Last Name</label>
-                                        <input type="text" name="lname" id="reg-lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+
+                                    <div class="space-y-2">
+                                        <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Email Address</label>
+                                        <input type="email" name="email" id="reg-email" value="<?php echo htmlspecialchars($cust_details['Cust_Email']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none lowercase">
                                     </div>
-                                </div>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div class="space-y-1">
-                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Email Address</label>
-                                        <input type="email" name="email" id="reg-email" value="<?php echo htmlspecialchars($cust_details['Cust_Email']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+
+                                    <div class="space-y-2">
+                                        <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Contact Number</label>
+                                        <input type="text" name="phone" id="reg-phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
                                     </div>
-                                    <div class="space-y-1">
-                                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Contact Number</label>
-                                        <input type="text" name="phone" id="reg-phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none">
+
+                                    <div class="space-y-2">
+                                        <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Update Security Key</label>
+                                        <div class="relative">
+                                            <input type="password" name="new_password" id="reg-pass" placeholder="••••••••" class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none pr-12">
+                                            <button type="button" onclick="togglePass()" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-[#E4002B] transition-colors">
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="space-y-1">
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase mb-1 ml-2 tracking-widest">Update Security Key (Leave blank to keep current)</label>
-                                    <div class="relative">
-                                        <input type="password" name="new_password" id="reg-pass" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] transition-all outline-none pr-12">
-                                        <button type="button" onclick="togglePass()" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-zinc-900 transition-colors">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+
+                                    <div id="profile-js-error" class="hidden bg-red-50 text-red-500 p-5 rounded-2xl text-[11px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-3">
+                                        <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
+                                        <span id="profile-js-error-text"></span>
+                                    </div>
+
+                                    <button type="submit" class="w-full bg-zinc-900 text-white py-6 rounded-3xl kfc-font text-3xl italic uppercase tracking-widest shadow-2xl shadow-zinc-200 hover:bg-[#E4002B] transition-all transform active:scale-95">Update Profile</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Addresses -->
+                        <div class="lg:col-span-7">
+                            <header class="mb-10 flex justify-between items-end">
+                                <h1 class="kfc-font text-5xl text-gray-900 italic uppercase leading-none">Delivery<br><span class="text-[#E4002B]">Addresses</span></h1>
+                                <button onclick="openAddAddress()" class="bg-black text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#E4002B] transition-all shadow-xl shadow-gray-200 mb-2">Add New Location</button>
+                            </header>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <?php while($addr = $addr_result->fetch_assoc()): ?>
+                                <div class="bg-white p-10 rounded-[3.5rem] border-2 group transition-all duration-500 <?php echo $addr['Addr_IsDflt'] == 'Y' ? 'border-[#E4002B] shadow-2xl shadow-red-50' : 'border-gray-50 hover:border-gray-200 shadow-sm'; ?> relative flex flex-col h-full">
+                                    <?php if($addr['Addr_IsDflt'] == 'Y'): ?>
+                                        <div class="absolute -top-4 -right-2 bg-zinc-900 text-white text-[9px] font-black px-4 py-2 rounded-xl uppercase tracking-widest italic shadow-lg">Primary</div>
+                                    <?php endif; ?>
+                                    
+                                    <div class="flex-1">
+                                        <div class="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform duration-500">
+                                            <?php echo $addr['Addr_Label'] == 'Home' ? '🏠' : ($addr['Addr_Label'] == 'Office' ? '🏢' : '📍'); ?>
+                                        </div>
+                                        <h3 class="kfc-font text-3xl mb-2 italic uppercase"><?php echo $addr['Addr_Label']; ?></h3>
+                                        <p class="text-[12px] font-bold text-gray-400 leading-relaxed group-hover:text-gray-600 transition-colors uppercase tracking-wider mb-8">
+                                            <?php echo $addr['Addr_Street']; ?>, <?php echo $addr['Addr_Brgy']; ?><br>
+                                            <span class="text-zinc-900"><?php echo $addr['Addr_City']; ?></span>
+                                        </p>
+                                    </div>
+
+                                    <div class="flex gap-6 border-t border-gray-50 pt-8 mt-2">
+                                        <button onclick="editAddress(<?php echo htmlspecialchars(json_encode($addr), ENT_QUOTES, 'UTF-8'); ?>)" class="text-[11px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic tracking-widest flex items-center gap-2">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                            Modify
                                         </button>
+                                        <a href="?tab=profile&delete_address=<?php echo $addr['Addr_ID']; ?>" onclick="return confirm('Secure this bucket spot removal?')" class="text-[11px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic tracking-widest flex items-center gap-2">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            Remove
+                                        </a>
                                     </div>
                                 </div>
-                                <div id="profile-js-error" class="hidden bg-red-50 text-red-500 p-4 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
-                                    <span id="profile-js-error-text"></span>
-                                </div>
-                                <button type="submit" class="w-full bg-zinc-900 text-white py-5 rounded-[2.5rem] kfc-font text-2xl italic uppercase tracking-widest shadow-xl shadow-zinc-200 hover:bg-[#E4002B] hover:scale-[1.02] active:scale-95 transition-all">Update My Account</button>
-                            </form>
+                                <?php endwhile; ?>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- Addresses -->
-                    <div class="lg:col-span-2">
-                        <header class="mb-10 flex justify-between items-center">
-                            <h1 class="kfc-font text-4xl text-gray-900 italic uppercase">Delivery Addresses</h1>
-                            <button onclick="openAddAddress()" class="bg-black text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-gray-200">Add New</button>
-                        </header>
-
-                <div id="addr-modal" class="<?php echo isset($addr_error) ? '' : 'hidden'; ?> fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
-                    <div class="bg-white w-full max-w-2xl p-10 rounded-[3rem] shadow-2xl relative">
-                        <div class="absolute top-0 left-10 w-20 h-2 bg-[#E4002B]"></div>
-                        <button onclick="document.getElementById('addr-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
-                        
-                        <h3 id="addr-modal-title" class="kfc-font text-3xl mb-8 uppercase italic"><?php echo isset($_GET['edit_id']) ? 'Modify Address' : 'Register New Address'; ?></h3>
-                        
-                        <?php if(isset($addr_error)): ?>
-                            <div class="bg-red-50 text-red-500 p-6 rounded-2xl mb-8 text-xs font-bold border border-red-100 flex items-center gap-3">
-                                <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
-                                <?php echo $addr_error; ?>
-                            </div>
-                        <?php endif; ?>
-
-                        <form method="POST" id="addr-form" onsubmit="return validateAddress()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
-                            <input type="hidden" name="address_id" id="addr-modal-id">
-                            
-                            <div class="md:col-span-2">
-                                <div id="addr-js-error" class="hidden bg-red-50 text-red-500 p-4 rounded-2xl mb-2 text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-3">
-                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
-                                    <span id="addr-js-error-text"></span>
-                                </div>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Address Label (Home/Office)</label>
-                                <input type="text" name="label" id="addr-modal-label" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Street / House No.</label>
-                                <input type="text" name="street" id="addr-modal-street" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Barangay</label>
-                                <input type="text" name="brgy" id="addr-modal-brgy" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">City</label>
-                                <input type="text" name="city" id="addr-modal-city" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div class="md:col-span-2 flex items-center gap-3 italic">
-                                <input type="checkbox" name="is_default" id="addr-modal-default" value="Y" class="w-5 h-5 accent-[#E4002B]">
-                                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Set as default delivery address</label>
-                            </div>
-                            <div class="md:col-span-2 pt-4">
-                                <button type="submit" id="addr-modal-submit" class="bg-zinc-900 text-white w-full py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest shadow-xl shadow-red-100 hover:bg-[#E4002B] transition-all">Save Location</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <?php while($addr = $addr_result->fetch_assoc()): ?>
-                    <div class="bg-white p-8 rounded-[2.5rem] border <?php echo $addr['Addr_IsDflt'] == 'Y' ? 'border-[#E4002B] ring-4 ring-[#E4002B]/5' : 'border-gray-100'; ?> relative">
-                        <?php if($addr['Addr_IsDflt'] == 'Y'): ?>
-                            <span class="absolute top-6 right-6 bg-[#E4002B] text-white text-[8px] font-black px-2 py-1 rounded uppercase">Default</span>
-                        <?php endif; ?>
-                        <h3 class="kfc-font text-xl mb-1"><?php echo $addr['Addr_Label']; ?></h3>
-                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
-                            <?php echo $addr['Addr_Street']; ?>, <?php echo $addr['Addr_Brgy']; ?><br>
-                            <?php echo $addr['Addr_City']; ?>
-                        </p>
-                        <div class="flex gap-4">
-                            <button onclick="editAddress(<?php echo htmlspecialchars(json_encode($addr), ENT_QUOTES, 'UTF-8'); ?>)" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Edit Info</button>
-                            <a href="?tab=profile&delete_address=<?php echo $addr['Addr_ID']; ?>" onclick="return confirm('Found a better bucket spot? Permanently remove this entry?')" class="text-[10px] font-black uppercase text-gray-400 hover:text-[#E4002B] transition-colors italic underline">Discard</a>
-                        </div>
-                    </div>
-                    <?php endwhile; ?>
                 </div>
             <?php elseif($tab == 'history'): ?>
                 <header class="mb-10">
