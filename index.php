@@ -3,21 +3,21 @@ session_start();
 
 // Define assets locally as requested by user
 $PAGE_ASSETS = [
-    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
-    'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
-    'colonel_icon' => 'https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg',
+    'logo' => 'pics/logo.png',
+    'hero_img' => 'pics/buckets.jpg',
+    'colonel_icon' => 'pics/buckets.jpg',
     
     // Featured Items
-    'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-    'item_loaded' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
+    'item_chicken' => 'pics/1pc chicken.jpg',
+    'item_zinger' => 'pics/zinger burger.jpg',
+    'item_loaded' => 'pics/fully.jpg',
     
     // Categories
-    'cat_buckets' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500',
-    'cat_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
-    'cat_burgers' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?w=500',
-    'cat_snacks' => 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500',
-    'cat_drinks' => 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?w=500'
+    'cat_buckets' => 'pics/buckets.jpg',             
+    'cat_chicken' => 'pics/1pc chicken.jpg',
+    'cat_burgers' => 'pics/zinger burger.jpg',
+    'cat_snacks' => 'pics/CF-LARGE.jpg',
+    'cat_drinks' => 'pics/fizz.jpg'
 ];
 
 // If already logged in, redirect to appropriate dashboard
