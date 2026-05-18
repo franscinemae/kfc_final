@@ -366,21 +366,24 @@ $tab = $_GET['tab'] ?? 'menu';
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     <?php while($item = $items_result->fetch_assoc()): 
-                        // Enhanced Image Logic: Check our custom map first, then DB, then auto-mapping
                         $item_name_up = strtoupper($item['Item_Name']);
-                        $item_img = $item['Display_Image'];
+                        $item_img_val = $item['Display_Image'];
                         
-                        if (isset($ITEM_PICS_MAP[$item_name_up])) {
+                        // Priority 1: Database image
+                        if (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                            $item_img = $item_img_val;
+                        } 
+                        // Priority 2: Map
+                        elseif (isset($ITEM_PICS_MAP[$item_name_up])) {
                             $item_img = $ITEM_PICS_MAP[$item_name_up];
-                        } elseif (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0)) {
-                            // Keep it as is if it looks like a valid URL or already has the pics/ prefix
-                        } else {
-                            // Smart mapping based on keywords if no image is found
+                        } 
+                        // Priority 3: Fallback
+                        else {
                             $lower_name = strtolower($item['Item_Name']);
                             if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
                             elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
-                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken']; // Default to chicken pic for generic bucket
-                            else $item_img = $PAGE_ASSETS['item_chicken']; // Ultimate fallback
+                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
+                            else $item_img = $PAGE_ASSETS['item_chicken'];
                         }
                         $item['Display_Image'] = $item_img;
                     ?>

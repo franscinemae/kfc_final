@@ -43,6 +43,7 @@ $ITEM_PICS_MAP = [
     '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
     'ZINGER BURGER' => 'pics/zinger burger.jpg',
     'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
+    'LARGE FRIES' => 'pics/large fries.jpg'
 ];
 
 // Try MySQL Connection
