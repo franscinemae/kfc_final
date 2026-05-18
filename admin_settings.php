@@ -270,18 +270,19 @@ $tab = $_GET['tab'] ?? 'staff';
                             <p class="text-xs text-zinc-400 uppercase font-black italic tracking-tighter"><?php echo $ps['Role_Name']; ?> @ <?php echo $ps['Brnch_Name']; ?></p>
                         </div>
                         <div class="flex gap-2">
-                              <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
-                                 <div class="flex flex-col items-end gap-2 text-right">
-                                     <div class="bg-zinc-800 text-amber-500 px-5 py-3 rounded-2xl text-[9px] font-black uppercase italic tracking-widest flex items-center gap-3 border border-zinc-700 shadow-xl">
-                                         <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
-                                         Pending Field Management Verification
-                                     </div>
-                                      <p class="text-[8px] text-zinc-500 font-bold uppercase italic tracking-tighter">HQ Oversight Only</p>
-                                 </div>
-                             <?php else: ?>
-                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
-                                 <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
-                             <?php endif; ?>
+                             <?php if($ps['Staff_Status'] == 'Pending Approval'): ?>
+                                <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
+                                   <div class="flex flex-col items-end gap-2 text-right">
+                                       <div class="bg-zinc-800 text-amber-500 px-5 py-3 rounded-2xl text-[9px] font-black uppercase italic tracking-widest flex items-center gap-3 border border-zinc-700 shadow-xl">
+                                           <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                                           Pending Field Management Verification
+                                       </div>
+                                        <p class="text-[8px] text-zinc-500 font-bold uppercase italic tracking-tighter">HQ Oversight Only</p>
+                                   </div>
+                                <?php else: ?>
+                                   <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
+                                   <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
+                                <?php endif; ?>
                              <?php else: ?>
                                  <a href="?tab=staff&confirm_revoke=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 shadow-lg shadow-red-900/20">Confirm</a>
                                  <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Dismiss</a>
