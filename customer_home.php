@@ -1,16 +1,5 @@
 <?php
 require_once __DIR__ . '/auth.php';
-
-// Define assets locally as requested by user
-$PAGE_ASSETS = [
-    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
-    'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
-    'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-    'item_bucket' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-    'fallback_img' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'
-];
-
 checkRole(['Customer']);
 
 // Verify session branch still exists (Only if database is active)
@@ -106,19 +95,34 @@ $items_result = executeQuery($item_sql);
 
 // Handle Customer Profile Update
 if (isset($_POST['update_profile'])) {
-    $fname = trim(safeEscape($_POST['fname']));
-    $lname = trim(safeEscape($_POST['lname']));
-    $email = trim(safeEscape($_POST['email']));
-    $phone = trim(safeEscape($_POST['phone']));
-    $new_pass = $_POST['new_password'] ?? '';
+    $profile_errors = [];
     
-    // Basic server-side validation
-    if (empty($fname) || empty($lname) || empty($email) || empty($phone)) {
-        $profile_error = "All fields are required except security key.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $profile_error = "Please provide a valid email address.";
-    } elseif (!preg_match("/^[0-9+ ]{7,15}$/", $phone)) {
-        $profile_error = "Please provide a valid contact number.";
+    // 1. Name validation - STRICT LETTERS ONLY
+    $raw_fname = trim($_POST['fname']);
+    $raw_lname = trim($_POST['lname']);
+    
+    if (empty($raw_fname)) {
+        $profile_errors[] = "First name is mandatory.";
+    } elseif (preg_match('/[0-9]/', $raw_fname)) {
+        $profile_errors[] = "CRITICAL: First name cannot contain numbers.";
+    } elseif (preg_match('/[^a-zA-Z\s]/', $raw_fname)) {
+        $profile_errors[] = "First name can only contain letters and spaces.";
+    }
+
+    if (empty($raw_lname)) {
+        $profile_errors[] = "Last name is mandatory.";
+    } elseif (preg_match('/[0-9]/', $raw_lname)) {
+        $profile_errors[] = "CRITICAL: Last name cannot contain numbers.";
+    } elseif (preg_match('/[^a-zA-Z\s]/', $raw_lname)) {
+        $profile_errors[] = "Last name can only contain letters and spaces.";
+    }
+    
+    // 2. Email Validation
+    $raw_email = trim($_POST['email']);
+    if (empty($raw_email)) {
+        $profile_errors[] = "Email Address is required.";
+    } elseif (!filter_var($raw_email, FILTER_VALIDATE_EMAIL)) {
+        $profile_errors[] = "Invalid email format.";
     } else {
         $safe_email = safeEscape($raw_email);
         $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$safe_email' AND Cust_ID != $cust_id");
@@ -345,10 +349,19 @@ $tab = $_GET['tab'] ?? 'menu';
                 </header>
 
                 <div class="flex flex-wrap gap-4 mb-10">
-                    <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo ($active_categ == 'All' || $active_categ == '') ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>">All</a>
-                    <?php while($c = $categ_result->fetch_assoc()): ?>
-                        <a href="?tab=menu&categ=<?php echo urlencode($c['Item_Categ']); ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $c['Item_Categ'] ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
+                    <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo (($active_categ == 'All' || $active_categ == '') || $search) ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>">
+                        <?php echo $search ? "Search Results" : "All"; ?>
+                    </a>
+                    <?php 
+                    // Reset pointer for categ_result if needed (not needed since we only iterate once)
+                    while($c = $categ_result->fetch_assoc()): 
+                    ?>
+                        <a href="?tab=menu&categ=<?php echo urlencode($c['Item_Categ']); ?>" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all <?php echo ($active_categ == $c['Item_Categ'] && !$search) ? 'bg-zinc-900 text-white' : 'bg-white text-gray-400 hover:bg-gray-50'; ?>"><?php echo $c['Item_Categ']; ?></a>
                     <?php endwhile; ?>
+                    
+                    <?php if($search): ?>
+                        <a href="?tab=menu&categ=All" class="px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest bg-red-50 text-[#E4002B] hover:bg-red-100 transition-all border border-red-100">Clear Search ×</a>
+                    <?php endif; ?>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
@@ -535,43 +548,44 @@ $tab = $_GET['tab'] ?? 'menu';
                                         <span id="addr-js-error-text"></span>
                                     </div>
 
-                        <form method="POST" id="addr-form" onsubmit="return validateAddress()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
-                            <input type="hidden" name="address_id" id="addr-modal-id">
-                            
-                            <div class="md:col-span-2">
-                                <div id="addr-js-error" class="hidden bg-red-50 text-red-500 p-4 rounded-2xl mb-2 text-[10px] font-black uppercase tracking-widest border border-red-100 flex items-center gap-3">
-                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span>
-                                    <span id="addr-js-error-text"></span>
+                                    <form method="POST" action="customer_home.php?tab=profile" onsubmit="return validateAddress()" class="grid grid-cols-2 gap-6">
+                                        <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
+                                        <input type="hidden" name="address_id" id="addr-modal-id">
+                                        
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">Address Label (e.g. Home / Work)</label>
+                                            <input type="text" name="label" id="addr-modal-label" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+                                        
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">Street / House No.</label>
+                                            <input type="text" name="street" id="addr-modal-street" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">Barangay</label>
+                                            <input type="text" name="brgy" id="addr-modal-brgy" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">City</label>
+                                            <input type="text" name="city" id="addr-modal-city" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+
+                                        <div class="col-span-2 pt-4">
+                                            <label class="flex items-center gap-3 cursor-pointer group">
+                                                <input type="checkbox" name="is_default" id="addr-modal-default" value="Y" class="w-6 h-6 rounded-lg accent-[#E4002B]">
+                                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest group-hover:text-gray-900 transition-colors">Set as my primary delivery address</span>
+                                            </label>
+                                        </div>
+
+                                        <div class="col-span-2 pt-4">
+                                            <button type="submit" id="addr-modal-submit" class="w-full bg-black text-white py-6 rounded-3xl kfc-font text-2xl italic uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-gray-100">Save Location</button>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
-                            
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Address Label (Home/Office)</label>
-                                <input type="text" name="label" id="addr-modal-label" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Street / House No.</label>
-                                <input type="text" name="street" id="addr-modal-street" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Barangay</label>
-                                <input type="text" name="brgy" id="addr-modal-brgy" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">City</label>
-                                <input type="text" name="city" id="addr-modal-city" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#E4002B] outline-none">
-                            </div>
-                            <div class="md:col-span-2 flex items-center gap-3 italic">
-                                <input type="checkbox" name="is_default" id="addr-modal-default" value="Y" class="w-5 h-5 accent-[#E4002B]">
-                                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Set as default delivery address</label>
-                            </div>
-                            <div class="md:col-span-2 pt-4">
-                                <button type="submit" id="addr-modal-submit" class="bg-zinc-900 text-white w-full py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest shadow-xl shadow-red-100 hover:bg-[#E4002B] transition-all">Save Location</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                        </div>
 
                         <!-- Addresses -->
                         <div class="lg:col-span-7">
