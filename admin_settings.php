@@ -159,9 +159,14 @@ if (isset($_GET['revoke_staff'])) {
 if (isset($_GET['approve_staff'])) {
     $sid = (int)$_GET['approve_staff'];
     $staff = executeQuery("SELECT Staff_Role_ID FROM STAFF WHERE Staff_ID = $sid")->fetch_assoc();
-    $new_status = ($staff['Staff_Role_ID'] == 4) ? 'Available' : 'Active';
-    executeQuery("UPDATE STAFF SET Staff_Status = '$new_status' WHERE Staff_ID = $sid");
-    header("Location: admin_settings.php?tab=staff&approved=1");
+    
+    // Only HQ Admin can approve non-riders. Riders are approved by Branch Managers.
+    if ($staff['Staff_Role_ID'] != 4) {
+        executeQuery("UPDATE STAFF SET Staff_Status = 'Active' WHERE Staff_ID = $sid");
+        header("Location: admin_settings.php?tab=staff&approved=1");
+    } else {
+        header("Location: admin_settings.php?tab=staff&error=wrong_authority");
+    }
     exit();
 }
 
@@ -373,7 +378,11 @@ $tab = $_GET['tab'] ?? 'staff';
                         <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-6 italic"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
                         <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
                             <div class="flex gap-4">
-                                <?php if($s['Staff_Status'] === 'Pending Deactivation'): ?>
+                                <?php if($s['Staff_Status'] === 'Pending Approval' && $s['Staff_Role_ID'] != 4): ?>
+                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="bg-green-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg hover:bg-black transition-all">Approve</a>
+                                <?php elseif($s['Staff_Status'] === 'Pending Approval' && $s['Staff_Role_ID'] == 4): ?>
+                                     <span class="text-amber-500 text-[8px] font-black uppercase tracking-widest bg-amber-50 px-3 py-1 rounded-lg italic">Waiting for Branch Mgr</span>
+                                <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
                                      <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
                                 <?php else: ?>
                                 <button onclick='editStaff(<?php echo htmlspecialchars(json_encode($s), ENT_QUOTES, "UTF-8"); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic underline hover:text-black transition-colors">Edit Personnel</button>

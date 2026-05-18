@@ -101,6 +101,16 @@ if (isset($_POST['update_staff'])) {
     exit();
 }
 
+// Handle Approve Rider
+if (isset($_GET['approve_rider'])) {
+    $sid = (int)$_GET['approve_rider'];
+    $bid = (int)$_SESSION['branch_id'];
+    // Approve and set to Available
+    executeQuery("UPDATE STAFF SET Staff_Status = 'Available' WHERE Staff_ID = $sid AND Staff_Brnch_ID = $bid AND Staff_Role_ID = 4");
+    header("Location: manager_dashboard.php?tab=staff&approved=1");
+    exit();
+}
+
 // Handle Dismiss Issue
 if (isset($_GET['dismiss_issue'])) {
     $did = (int)$_GET['dismiss_issue'];
@@ -606,6 +616,37 @@ $tab = $_GET['tab'] ?? 'dashboard';
                     </div>
                 </form>
             </div>
+
+            <?php 
+            $pending_q = executeQuery("SELECT s.*, r.Role_Name 
+                                      FROM STAFF s 
+                                      JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID 
+                                      WHERE s.Staff_Brnch_ID = $branch_id 
+                                      AND s.Staff_Status = 'Pending Approval'");
+            if($pending_q->num_rows > 0):
+            ?>
+            <div class="mb-10 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div class="flex items-center gap-4 mb-4">
+                    <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                    <h3 class="kfc-font text-xl text-amber-600 uppercase tracking-widest italic">Pending Fleet Registrations</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <?php while($ps = $pending_q->fetch_assoc()): ?>
+                    <div class="bg-white p-6 rounded-3xl border border-amber-100 shadow-sm flex justify-between items-center group hover:border-amber-500 transition-all">
+                        <div>
+                            <p class="text-[10px] font-black text-amber-500 uppercase italic mb-1 tracking-widest">Awaiting Verification</p>
+                            <h4 class="font-black text-gray-900 text-lg leading-none uppercase italic"><?php echo $ps['Staff_Fname'] . ' ' . $ps['Staff_Lname']; ?></h4>
+                            <p class="text-[10px] text-gray-400 font-bold mt-1"><?php echo $ps['Staff_Email']; ?> • <?php echo $ps['Role_Name']; ?></p>
+                        </div>
+                        <div class="flex gap-2">
+                             <a href="?tab=staff&approve_rider=<?php echo $ps['Staff_ID']; ?>" class="bg-green-500 text-white px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-green-100">Approve</a>
+                             <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this application?')" class="bg-gray-50 text-gray-400 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-50 hover:text-red-500 transition-all">Reject</a>
+                        </div>
+                    </div>
+                    <?php endwhile; ?>
+                </div>
+            </div>
+            <?php endif; ?>
 
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <table class="w-full text-left">
