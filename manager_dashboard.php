@@ -216,14 +216,13 @@ $tab = $_GET['tab'] ?? 'dashboard';
     </style>
 </head>
 <body class="flex">
-    <aside class="w-72 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
-        <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
-            <div class="w-16 h-16 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform -rotate-12">
+    <aside class="w-64 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
+        <div class="p-6 bg-[#E4002B] flex flex-col items-center justify-center space-y-3">
+            <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-2 shadow-lg transform -rotate-12">
                 <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-full">
             </div>
             <div class="text-center">
-                <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">HQ PORTAL</span>
-                <span class="text-white/60 text-[8px] font-black uppercase tracking-[0.3em] mt-1 block">Management Unit</span>
+                <span class="text-white kfc-font text-xl tracking-tighter uppercase italic block leading-none">HQ PORTAL</span>
             </div>
         </div>
 

@@ -147,6 +147,14 @@ if (isset($_GET['del_promo'])) {
     exit();
 }
 
+// Handle Delete Menu Item
+if (isset($_GET['delete_item'])) {
+    $iid = (int)$_GET['delete_item'];
+    executeQuery("DELETE FROM MENU_ITEM WHERE Item_ID = $iid");
+    header("Location: admin_settings.php?tab=menu&deleted=1");
+    exit();
+}
+
 // Handle Revoke Staff
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
@@ -193,14 +201,13 @@ $tab = $_GET['tab'] ?? 'staff';
     </style>
 </head>
 <body class="flex">
-    <aside class="w-72 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
-        <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
-            <div class="w-16 h-16 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform rotate-3">
+    <aside class="w-64 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
+        <div class="p-6 bg-[#E4002B] flex flex-col items-center justify-center space-y-3">
+            <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-2 shadow-lg transform rotate-3">
                 <img src="<?php echo $KFC_ASSETS['app_logo'] ?? $PAGE_ASSETS['logo']; ?>" class="w-full">
             </div>
             <div class="text-center">
-                <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">COMMAND HUB</span>
-                <span class="text-white/60 text-[8px] font-black uppercase tracking-[0.3em] mt-1 block">Full System Authority</span>
+                <span class="text-white kfc-font text-xl tracking-tighter uppercase italic block leading-none">COMMAND HUB</span>
             </div>
         </div>
 
@@ -659,7 +666,10 @@ $tab = $_GET['tab'] ?? 'staff';
                             $js_item = $item;
                             $js_item['mapped_image'] = $mapped_image;
                         ?>
-                        <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="absolute bottom-4 left-4 bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">Edit Info</button>
+                        <div class="absolute bottom-4 left-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                            <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Edit</button>
+                            <a href="?tab=menu&delete_item=<?php echo $item['Item_ID']; ?>" onclick="return confirm('Permanently delete this item?')" class="bg-red-600/90 backdrop-blur text-white px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Delete</a>
+                        </div>
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
                          <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
