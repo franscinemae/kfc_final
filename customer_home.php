@@ -104,44 +104,77 @@ $items_result = executeQuery($item_sql);
 
 // Handle Customer Profile Update
 if (isset($_POST['update_profile'])) {
-    $fname = trim(safeEscape($_POST['fname']));
-    $lname = trim(safeEscape($_POST['lname']));
-    $email = trim(safeEscape($_POST['email']));
-    $phone = trim(safeEscape($_POST['phone']));
-    $new_pass = $_POST['new_password'] ?? '';
+    $profile_errors = [];
     
-    // Basic server-side validation
-    if (empty($fname) || empty($lname) || empty($email) || empty($phone)) {
-        $profile_error = "All fields are required except security key.";
+    // 1. Name validation - STRICT LETTERS ONLY
+    $fname = trim($_POST['fname']);
+    $lname = trim($_POST['lname']);
+    
+    if (empty($fname)) {
+        $profile_errors[] = "First name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $fname)) {
+        $profile_errors[] = "First name must ONLY contain letters.";
+    }
+
+    if (empty($lname)) {
+        $profile_errors[] = "Last name is required.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $lname)) {
+        $profile_errors[] = "Last name must ONLY contain letters.";
+    }
+    
+    // 2. Email Validation
+    $email = trim($_POST['email']);
+    if (empty($email)) {
+        $profile_errors[] = "Email Address is required.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $profile_error = "Please provide a valid email address.";
-    } elseif (!preg_match("/^[0-9+ ]{7,15}$/", $phone)) {
-        $profile_error = "Please provide a valid contact number.";
+        $profile_errors[] = "Invalid email format.";
     } else {
-        // Check if email already exists for another user
-        $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$email' AND Cust_ID != $cust_id");
+        $safe_email = safeEscape($email);
+        $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$safe_email' AND Cust_ID != $cust_id");
         if ($check_email && $check_email->num_rows > 0) {
-            $profile_error = "Email is already taken by another account.";
-        } else {
-            $sql = "UPDATE CUSTOMER SET Cust_Fname = '$fname', Cust_Lname = '$lname', Cust_Email = '$email', Cust_Phone = '$phone' ";
-            if (!empty($new_pass)) {
-                if (strlen($new_pass) < 6) {
-                    $profile_error = "Security key must be at least 6 characters long.";
-                    goto output_profile;
-                }
-                $hashed = password_hash($new_pass, PASSWORD_DEFAULT);
-                $sql .= ", Cust_PassHash = '$hashed' ";
-            }
-            $sql .= " WHERE Cust_ID = $cust_id";
-            
-            executeQuery($sql);
-            $_SESSION['name'] = $fname . ' ' . $lname;
-            header("Location: customer_home.php?tab=profile&profile_success=1");
-            exit();
+            $profile_errors[] = "This email is already taken by another account.";
         }
     }
+
+    // 3. Phone Validation (Strict 11 digits)
+    $phone = trim($_POST['phone']);
+    if (empty($phone)) {
+        $profile_errors[] = "Phone number is required.";
+    } elseif (!preg_match('/^[0-9]{11}$/', $phone)) {
+        $profile_errors[] = "Phone number must be exactly 11 digits (e.g., 09171234567).";
+    } else {
+        $safe_phone = safeEscape($phone);
+        $check_phone = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Phone = '$safe_phone' AND Cust_ID != $cust_id");
+        if ($check_phone && $check_phone->num_rows > 0) {
+            $profile_errors[] = "This phone number is already associated with another account.";
+        }
+    }
+
+    // 4. Password validation (if provided)
+    $new_pass = $_POST['new_password'] ?? '';
+    if (!empty($new_pass) && strlen($new_pass) < 6) {
+        $profile_errors[] = "Security key must be at least 6 characters long.";
+    }
+
+    if (empty($profile_errors)) {
+        $s_fname = safeEscape($fname);
+        $s_lname = safeEscape($lname);
+        $s_email = safeEscape($email);
+        $s_phone = safeEscape($phone);
+        
+        $sql = "UPDATE CUSTOMER SET Cust_Fname = '$s_fname', Cust_Lname = '$s_lname', Cust_Email = '$s_email', Cust_Phone = '$s_phone' ";
+        if (!empty($new_pass)) {
+            $hashed = password_hash($new_pass, PASSWORD_DEFAULT);
+            $sql .= ", Cust_PassHash = '$hashed' ";
+        }
+        $sql .= " WHERE Cust_ID = $cust_id";
+        
+        executeQuery($sql);
+        $_SESSION['name'] = $fname . ' ' . $lname;
+        header("Location: customer_home.php?tab=profile&profile_success=1");
+        exit();
+    }
 }
-output_profile:
 
 // Fetch Customer Details
 $cust_details = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_ID = $cust_id")->fetch_assoc();
@@ -433,10 +466,17 @@ $tab = $_GET['tab'] ?? 'menu';
                                     </div>
                                 <?php endif; ?>
                                 
-                                <?php if(isset($profile_error)): ?>
-                                    <div class="bg-red-50 text-red-600 p-5 rounded-2xl mb-8 text-[11px] font-black uppercase text-center border border-red-100 flex items-center justify-center gap-3">
-                                        <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
-                                        <?php echo $profile_error; ?>
+                                <?php if(!empty($profile_errors)): ?>
+                                    <div class="bg-red-50 text-red-600 p-6 rounded-2xl mb-8 text-[11px] font-bold border border-red-100 flex items-center gap-4">
+                                        <div class="w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center flex-shrink-0 animate-pulse font-black">!</div>
+                                        <div class="flex-1">
+                                            <p class="text-[9px] uppercase tracking-widest mb-1 font-black opacity-60">Authentication Alert:</p>
+                                            <ul class="list-disc list-inside">
+                                                <?php foreach($profile_errors as $e): ?>
+                                                    <li><?php echo $e; ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        </div>
                                     </div>
                                 <?php endif; ?>
 
@@ -898,7 +938,19 @@ $tab = $_GET['tab'] ?? 'menu';
             errBox.classList.add('hidden');
 
             if (!fname || !lname || !email || !phone) {
-                errText.innerText = "All profile fields are required.";
+                errText.innerText = "All fields are required except security key.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            if (!/^[a-zA-Z\s]+$/.test(fname)) {
+                errText.innerText = "First name must ONLY contain letters.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            if (!/^[a-zA-Z\s]+$/.test(lname)) {
+                errText.innerText = "Last name must ONLY contain letters.";
                 errBox.classList.remove('hidden');
                 return false;
             }
@@ -909,14 +961,14 @@ $tab = $_GET['tab'] ?? 'menu';
                 return false;
             }
 
-            if (!/^[0-9+ ]{7,15}$/.test(phone)) {
-                errText.innerText = "Please enter a valid contact number (7-15 digits).";
+            if (!/^[0-9]{11}$/.test(phone)) {
+                errText.innerText = "Phone number must be exactly 11 digits (e.g., 09171234567).";
                 errBox.classList.remove('hidden');
                 return false;
             }
 
             if (pass && pass.length < 6) {
-                errText.innerText = "New security key must be at least 6 characters.";
+                errText.innerText = "Security key must be at least 6 characters.";
                 errBox.classList.remove('hidden');
                 return false;
             }
