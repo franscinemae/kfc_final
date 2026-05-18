@@ -1,9 +1,9 @@
 <?php
 require_once __DIR__ . '/auth.php';
 
-// Define assets locally as requested by user
+// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
 $PAGE_ASSETS = [
-    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
+    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop', // Better fallback
     'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
     'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
     'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
@@ -230,44 +230,45 @@ $tab = $_GET['tab'] ?? 'menu';
     </style>
 </head>
 <body>
-    <div class="flex min-h-screen">
+    <div class="flex">
         <!-- Sidebar Navigation -->
-        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0">
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen fixed top-0 left-0 z-50">
             <div class="p-6 bg-[#E4002B] flex items-center gap-3">
-                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-2 shrink-0 shadow-lg">
-                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-full h-auto object-contain">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-1 shrink-0 shadow-lg overflow-hidden">
+                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="w-10 h-10 object-contain">
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic">KFC PH</span>
+                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic uppercase">KFC PH</span>
                     <span class="text-white/80 text-[10px] font-black uppercase tracking-widest leading-none mt-1">Delivery</span>
                 </div>
             </div>
             
-            <nav class="flex-1 mt-6">
+            <nav class="flex-1 mt-6 overflow-y-auto">
                 <div class="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Main Menu</div>
-                <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">🍗</span> Bucket Menu</a>
-                <a href="?tab=track" class="flex items-center px-6 py-4 <?php echo $tab == 'track' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📍</span> Tracking</a>
-                <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">👤</span> My Account</a>
-                <a href="?tab=history" class="flex items-center px-6 py-4 <?php echo $tab == 'history' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3">📜</span> Order History</a>
+                <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">🍗</span> Bucket Menu</a>
+                <a href="?tab=track" class="flex items-center px-6 py-4 <?php echo $tab == 'track' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">📍</span> Tracking</a>
+                <a href="?tab=profile" class="flex items-center px-6 py-4 <?php echo $tab == 'profile' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">👤</span> My Account</a>
+                <a href="?tab=history" class="flex items-center px-6 py-4 <?php echo $tab == 'history' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>"><span class="mr-3 text-lg">📜</span> Order History</a>
             </nav>
-            <div class="p-6 border-t border-gray-100 flex items-center gap-4">
-                <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center font-black text-lg shrink-0 shadow-sm border-2 border-white">
-                    <?php echo strtoupper($_SESSION['name'][0]); ?>
-                </div>
-                <div class="flex-1 overflow-hidden">
-                    <div class="flex flex-col">
-                        <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-tight mb-0.5"><?php echo $_SESSION['role']; ?></p>
-                        <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter leading-none mb-3"><?php echo $_SESSION['name']; ?></p>
+
+            <div class="p-4 border-t border-gray-100 mb-0">
+                <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-base shrink-0 border-2 border-white shadow-sm">
+                        <?php echo strtoupper($_SESSION['name'][0]); ?>
                     </div>
-                    <a href="logout.php" class="inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-2 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-md shadow-zinc-100">
-                        Logout
-                    </a>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-wider leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
+                        <p class="text-[10px] font-extrabold text-gray-900 truncate leading-none capitalize"><?php echo strtolower($_SESSION['name']); ?></p>
+                    </div>
                 </div>
+                <a href="logout.php" class="mt-3 inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-md shadow-zinc-100">
+                    Logout
+                </a>
             </div>
         </aside>
 
-        <!-- Main Content -->
-        <main class="flex-1 p-8">
+        <!-- Main Content (Added ml-64 to compensate for fixed sidebar) -->
+        <main class="flex-1 p-8 ml-64 min-h-screen">
             <?php if($tab == 'menu'): ?>
                 <header class="flex justify-between items-center mb-10">
                     <div class="flex-1">
@@ -963,29 +964,51 @@ $tab = $_GET['tab'] ?? 'menu';
         }
 
         function editAddress(addr) {
+            console.log("Editing address:", addr);
             document.getElementById('addr-js-error').classList.add('hidden');
             document.getElementById('addr-modal-title').innerText = 'Modify Address';
-            document.getElementById('addr-modal-action').value = 'update';
-            document.getElementById('addr-modal-id').value = addr.Addr_ID;
-            document.getElementById('addr-modal-label').value = addr.Addr_Label;
-            document.getElementById('addr-modal-street').value = addr.Addr_Street;
-            document.getElementById('addr-modal-brgy').value = addr.Addr_Brgy;
-            document.getElementById('addr-modal-city').value = addr.Addr_City;
-            document.getElementById('addr-modal-default').checked = (addr.Addr_IsDflt === 'Y');
-            document.getElementById('addr-modal-submit').innerText = 'Update Location';
+            
+            const actionField = document.getElementById('addr-modal-action');
+            if (actionField) actionField.value = 'update';
+            
+            const idField = document.getElementById('addr-modal-id');
+            if (idField) idField.value = addr.Addr_ID;
+            
+            document.getElementById('addr-modal-label').value = addr.Addr_Label || '';
+            document.getElementById('addr-modal-street').value = addr.Addr_Street || '';
+            document.getElementById('addr-modal-brgy').value = addr.Addr_Brgy || '';
+            document.getElementById('addr-modal-city').value = addr.Addr_City || '';
+            
+            const defCheckbox = document.getElementById('addr-modal-default');
+            if (defCheckbox) defCheckbox.checked = (addr.Addr_IsDflt === 'Y');
+            
+            const submitBtn = document.getElementById('addr-modal-submit');
+            if (submitBtn) submitBtn.innerText = 'Update Location';
+            
             document.getElementById('addr-modal').classList.remove('hidden');
         }
 
         function openAddAddress() {
+            document.getElementById('addr-js-error').classList.add('hidden');
             document.getElementById('addr-modal-title').innerText = 'Register New Address';
-            document.getElementById('addr-modal-action').value = 'add';
-            document.getElementById('addr-modal-id').value = '';
+            
+            const actionField = document.getElementById('addr-modal-action');
+            if (actionField) actionField.value = 'add';
+            
+            const idField = document.getElementById('addr-modal-id');
+            if (idField) idField.value = '';
+            
             document.getElementById('addr-modal-label').value = '';
             document.getElementById('addr-modal-street').value = '';
             document.getElementById('addr-modal-brgy').value = '';
             document.getElementById('addr-modal-city').value = '';
-            document.getElementById('addr-modal-default').checked = false;
-            document.getElementById('addr-modal-submit').innerText = 'Save Location';
+            
+            const defCheckbox = document.getElementById('addr-modal-default');
+            if (defCheckbox) defCheckbox.checked = false;
+            
+            const submitBtn = document.getElementById('addr-modal-submit');
+            if (submitBtn) submitBtn.innerText = 'Save Location';
+            
             document.getElementById('addr-modal').classList.remove('hidden');
         }
     </script>

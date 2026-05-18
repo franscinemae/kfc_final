@@ -1,9 +1,9 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
 
-// Define assets locally as requested by user
+// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
 $PAGE_ASSETS = [
-    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
+    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop'
 ];
 
 if (session_status() === PHP_SESSION_NONE) {

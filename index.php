@@ -1,11 +1,11 @@
 <?php
 session_start();
 
-// Define assets locally as requested by user
+// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
 $PAGE_ASSETS = [
-    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png',
+    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop',
     'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
-    'colonel_icon' => 'https://upload.wikimedia.org/wikipedia/sco/d/d3/Colonel_Sanders_KFC_Logo.svg',
+    'colonel_icon' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=100',
     
     // Featured Items
     'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
