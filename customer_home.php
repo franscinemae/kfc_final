@@ -107,29 +107,29 @@ if (isset($_POST['update_profile'])) {
     $profile_errors = [];
     
     // 1. Name validation - STRICT LETTERS ONLY
-    $fname = trim($_POST['fname']);
-    $lname = trim($_POST['lname']);
+    $raw_fname = trim($_POST['fname']);
+    $raw_lname = trim($_POST['lname']);
     
-    if (empty($fname)) {
+    if (empty($raw_fname)) {
         $profile_errors[] = "First name is required.";
-    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $fname)) {
-        $profile_errors[] = "First name must ONLY contain letters.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_fname)) {
+        $profile_errors[] = "First name must ONLY contain letters (no numbers or special characters).";
     }
 
-    if (empty($lname)) {
+    if (empty($raw_lname)) {
         $profile_errors[] = "Last name is required.";
-    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $lname)) {
-        $profile_errors[] = "Last name must ONLY contain letters.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_lname)) {
+        $profile_errors[] = "Last name must ONLY contain letters (no numbers or special characters).";
     }
     
     // 2. Email Validation
-    $email = trim($_POST['email']);
-    if (empty($email)) {
+    $raw_email = trim($_POST['email']);
+    if (empty($raw_email)) {
         $profile_errors[] = "Email Address is required.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif (!filter_var($raw_email, FILTER_VALIDATE_EMAIL)) {
         $profile_errors[] = "Invalid email format.";
     } else {
-        $safe_email = safeEscape($email);
+        $safe_email = safeEscape($raw_email);
         $check_email = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Email = '$safe_email' AND Cust_ID != $cust_id");
         if ($check_email && $check_email->num_rows > 0) {
             $profile_errors[] = "This email is already taken by another account.";
@@ -137,13 +137,13 @@ if (isset($_POST['update_profile'])) {
     }
 
     // 3. Phone Validation (Strict 11 digits)
-    $phone = trim($_POST['phone']);
-    if (empty($phone)) {
+    $raw_phone = trim($_POST['phone']);
+    if (empty($raw_phone)) {
         $profile_errors[] = "Phone number is required.";
-    } elseif (!preg_match('/^[0-9]{11}$/', $phone)) {
+    } elseif (!preg_match('/^[0-9]{11}$/', $raw_phone)) {
         $profile_errors[] = "Phone number must be exactly 11 digits (e.g., 09171234567).";
     } else {
-        $safe_phone = safeEscape($phone);
+        $safe_phone = safeEscape($raw_phone);
         $check_phone = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_Phone = '$safe_phone' AND Cust_ID != $cust_id");
         if ($check_phone && $check_phone->num_rows > 0) {
             $profile_errors[] = "This phone number is already associated with another account.";
@@ -157,10 +157,10 @@ if (isset($_POST['update_profile'])) {
     }
 
     if (empty($profile_errors)) {
-        $s_fname = safeEscape($fname);
-        $s_lname = safeEscape($lname);
-        $s_email = safeEscape($email);
-        $s_phone = safeEscape($phone);
+        $s_fname = safeEscape($raw_fname);
+        $s_lname = safeEscape($raw_lname);
+        $s_email = safeEscape($raw_email);
+        $s_phone = safeEscape($raw_phone);
         
         $sql = "UPDATE CUSTOMER SET Cust_Fname = '$s_fname', Cust_Lname = '$s_lname', Cust_Email = '$s_email', Cust_Phone = '$s_phone' ";
         if (!empty($new_pass)) {
@@ -170,7 +170,7 @@ if (isset($_POST['update_profile'])) {
         $sql .= " WHERE Cust_ID = $cust_id";
         
         executeQuery($sql);
-        $_SESSION['name'] = $fname . ' ' . $lname;
+        $_SESSION['name'] = $raw_fname . ' ' . $raw_lname;
         header("Location: customer_home.php?tab=profile&profile_success=1");
         exit();
     }
@@ -266,13 +266,13 @@ $tab = $_GET['tab'] ?? 'menu';
     <div class="flex">
         <!-- Sidebar Navigation -->
         <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen fixed top-0 left-0 z-50">
-            <div class="p-6 bg-[#E4002B] flex items-center justify-center gap-3">
-                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-2 shrink-0 shadow-lg">
+            <div class="px-6 py-8 bg-[#E4002B] flex items-center gap-4">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-2.5 shrink-0 shadow-xl">
                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="w-full h-full object-contain">
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic uppercase truncate">KFC PH</span>
-                    <span class="text-white/80 text-[10px] font-black uppercase tracking-widest leading-none mt-1">Delivery</span>
+                    <span class="text-white kfc-font text-3xl tracking-tighter leading-none italic uppercase truncate">KFC PH</span>
+                    <span class="text-white/80 text-[10px] font-black uppercase tracking-[0.2em] leading-none mt-1.5 opacity-70">Delivery</span>
                 </div>
             </div>
             
@@ -297,13 +297,13 @@ $tab = $_GET['tab'] ?? 'menu';
             </nav>
 
             <div class="p-6 border-t border-gray-100 bg-white mt-auto">
-                <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center font-black text-base shrink-0 border-2 border-white shadow-sm overflow-hidden text-zinc-900">
-                        <?php echo strtoupper($_SESSION['name'][0]); ?>
+                <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3 mb-4 border border-gray-100/50">
+                    <div class="w-11 h-11 bg-yellow-400 rounded-full flex items-center justify-center font-black text-xl shrink-0 border-2 border-white shadow-md text-zinc-900 overflow-hidden leading-none">
+                        <span class="mt-0.5"><?php echo strtoupper($_SESSION['name'][0]); ?></span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-wider leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                        <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tight uppercase italic"><?php echo strtolower($_SESSION['name']); ?></p>
+                        <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-widest leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
+                        <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter uppercase italic"><?php echo strtolower($_SESSION['name']); ?></p>
                     </div>
                 </div>
                 <a href="logout.php" class="inline-flex items-center justify-center gap-2 bg-zinc-900 text-white w-full py-4 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
@@ -452,12 +452,12 @@ $tab = $_GET['tab'] ?? 'menu';
             <?php elseif($tab == 'profile'): ?>
                 <div class="max-w-6xl mx-auto italic uppercase">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                        <div class="lg:col-span-12 mb-4">
+                            <h1 class="kfc-font text-5xl text-gray-900 italic uppercase leading-none border-b-4 border-[#E4002B] pb-4 inline-block">Account Management</h1>
+                        </div>
                         <!-- Profile Info -->
                         <div class="lg:col-span-5">
-                            <header class="mb-10">
-                                <h1 class="kfc-font text-5xl text-gray-900 italic uppercase leading-none">Account<br><span class="text-[#E4002B]">Settings</span></h1>
-                            </header>
-                            
+                            <h2 class="kfc-font text-2xl text-gray-400 italic uppercase mb-6">Profile Details</h2>
                             <div class="bg-white p-10 rounded-[3rem] border border-gray-100 shadow-2xl relative">
                                 <?php if(isset($_GET['profile_success'])): ?>
                                     <div class="bg-green-50 text-green-600 p-5 rounded-2xl mb-8 text-[11px] font-black uppercase text-center border border-green-100 flex items-center justify-center gap-3">
@@ -486,22 +486,28 @@ $tab = $_GET['tab'] ?? 'menu';
                                     <div class="grid grid-cols-2 gap-6">
                                         <div class="space-y-2">
                                             <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">First Name</label>
-                                            <input type="text" name="fname" id="reg-fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                            <input type="text" name="fname" id="reg-fname" value="<?php echo htmlspecialchars($cust_details['Cust_Fname'] ?? ''); ?>" required 
+                                                   pattern="[A-Za-z\s]+" title="Only letters and spaces allowed"
+                                                   class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
                                         </div>
                                         <div class="space-y-2">
                                             <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Last Name</label>
-                                            <input type="text" name="lname" id="reg-lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                            <input type="text" name="lname" id="reg-lname" value="<?php echo htmlspecialchars($cust_details['Cust_Lname'] ?? ''); ?>" required 
+                                                   pattern="[A-Za-z\s]+" title="Only letters and spaces allowed"
+                                                   class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
                                         </div>
                                     </div>
 
                                     <div class="space-y-2">
                                         <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Email Address</label>
-                                        <input type="email" name="email" id="reg-email" value="<?php echo htmlspecialchars($cust_details['Cust_Email']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none lowercase">
+                                        <input type="email" name="email" id="reg-email" value="<?php echo htmlspecialchars($cust_details['Cust_Email'] ?? ''); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none lowercase">
                                     </div>
 
                                     <div class="space-y-2">
-                                        <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Contact Number</label>
-                                        <input type="text" name="phone" id="reg-phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone']); ?>" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        <label class="block text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Contact Number (11 Digits)</label>
+                                        <input type="text" name="phone" id="reg-phone" value="<?php echo htmlspecialchars($cust_details['Cust_Phone'] ?? ''); ?>" required 
+                                               pattern="[0-9]{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)"
+                                               class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
                                     </div>
 
                                     <div class="space-y-2">
@@ -526,9 +532,9 @@ $tab = $_GET['tab'] ?? 'menu';
 
                         <!-- Addresses -->
                         <div class="lg:col-span-7">
-                            <header class="mb-10 flex justify-between items-end">
-                                <h1 class="kfc-font text-5xl text-gray-900 italic uppercase leading-none">Delivery<br><span class="text-[#E4002B]">Addresses</span></h1>
-                                <button onclick="openAddAddress()" class="bg-black text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#E4002B] transition-all shadow-xl shadow-gray-200 mb-2">Add New Location</button>
+                            <header class="mb-6 flex justify-between items-end">
+                                <h2 class="kfc-font text-2xl text-gray-400 italic uppercase">Delivery Locations</h2>
+                                <button onclick="openAddAddress()" class="bg-black text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#E4002B] transition-all shadow-xl shadow-gray-200 mb-2">New Address</button>
                             </header>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
