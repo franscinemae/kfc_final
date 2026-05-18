@@ -150,7 +150,12 @@ if (isset($_GET['del_promo'])) {
 // Handle Delete Menu Item
 if (isset($_GET['delete_item'])) {
     $iid = (int)$_GET['delete_item'];
-    executeQuery("DELETE FROM MENU_ITEM WHERE Item_ID = $iid");
+    try {
+        executeQuery("DELETE FROM MENU_ITEM WHERE Item_ID = $iid");
+    } catch (Exception $e) {
+        // Soft delete if it has order history
+        executeQuery("UPDATE MENU_ITEM SET Item_IsAvail = 'D' WHERE Item_ID = $iid");
+    }
     header("Location: admin_settings.php?tab=menu&deleted=1");
     exit();
 }
@@ -626,7 +631,7 @@ $tab = $_GET['tab'] ?? 'staff';
                 <?php 
                 $search = safeEscape($_GET['search'] ?? '');
                 $cat_filter = safeEscape($_GET['category'] ?? 'All');
-                $menu_sql = "SELECT * FROM MENU_ITEM WHERE 1=1";
+                $menu_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail != 'D'";
                 if ($search) {
                     $menu_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
                 }

@@ -570,9 +570,9 @@ $tab = $_GET['tab'] ?? 'dashboard';
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <?php 
                 $search = safeEscape($_GET['search'] ?? '');
-                $menu_sql = "SELECT * FROM MENU_ITEM";
+                $menu_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail != 'D'";
                 if ($search) {
-                    $menu_sql .= " WHERE Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%'";
+                    $menu_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
                 }
                 $menu_q = executeQuery($menu_sql);
                 while($item = $menu_q->fetch_assoc()): 
