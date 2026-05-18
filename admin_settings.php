@@ -95,7 +95,7 @@ if (isset($_POST['add_menu_item'])) {
     $price = (float)$_POST['price'];
     $image = safeEscape($_POST['image']);
     if (empty($image)) {
-        $image = 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
+        $image = $PAGE_ASSETS['fallback_img'];
     }
     
     $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image) 
@@ -527,7 +527,7 @@ $tab = $_GET['tab'] ?? 'staff';
                         <input type="text" name="image" id="menu-image-input" placeholder="e.g., uploads/item.jpg or https://..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div class="flex items-center justify-center bg-gray-100 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
-                        <img id="menu-image-preview" src="https://images.unsplash.com/photo-1562967914-608f82629710?w=100" class="h-full object-cover w-full opacity-50">
+                        <img id="menu-image-preview" src="<?php echo $PAGE_ASSETS['fallback_img']; ?>" class="h-full object-cover w-full opacity-50">
                     </div>
                     <div class="md:col-span-3 flex justify-end gap-4 mt-4">
                         <button type="button" onclick="document.getElementById('menu-modal').classList.add('hidden')" class="text-[10px] font-black uppercase text-gray-400 hover:underline">Cancel</button>
@@ -541,7 +541,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             preview.src = e.target.value;
                             preview.classList.remove('opacity-50');
                         } else {
-                            preview.src = 'https://images.unsplash.com/photo-1562967914-608f82629710?w=100';
+                            preview.src = '<?php echo $PAGE_ASSETS['fallback_img']; ?>';
                             preview.classList.add('opacity-50');
                         }
                     });

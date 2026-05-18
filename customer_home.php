@@ -897,7 +897,7 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('p-price-hidden').value = item.Item_Price;
             
             const imgElement = document.getElementById('p-image');
-            imgElement.src = item.Display_Image || 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500';
+            imgElement.src = item.Display_Image || '<?php echo $PAGE_ASSETS['fallback_img']; ?>';
             document.getElementById('p-image-hidden').value = item.Display_Image;
             
             const categ = item.Item_Categ.toLowerCase();
