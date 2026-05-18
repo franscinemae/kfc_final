@@ -6,12 +6,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
 /**
  * XAMPP LOCAL CONFIGURATION
- * 
  * Update these if you changed your MySQL settings in XAMPP
  */
 $servername = "localhost"; 
 $username = "root";
-$password = "Cine92004"; 
+$password = ""; 
 $dbname = "kfc_delivery";
 $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;
@@ -33,6 +32,12 @@ try {
 // Display error if not active and we are in a browser
 if (!$db_active && !isset($DB_SILENT)) {
     echo "<!-- DATABASE CONNECTION ERROR: $mysql_error -->";
+    if (isset($_SERVER['REQUEST_URI']) && (strpos($_SERVER['REQUEST_URI'], 'index.php') !== false || strpos($_SERVER['REQUEST_URI'], 'login.php') !== false || strpos($_SERVER['REQUEST_URI'], 'register.php') !== false)) {
+        echo "<div style='background:#E4002B; color:white; padding:15px; text-align:center; font-family:sans-serif; position:fixed; top:0; left:0; width:100%; z-index:9999; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.3)'>
+                ⚠️ DATABASE DISCONNECTED: Please check if XAMPP MySQL is started and database '$dbname' exists. <br>
+                <small style='opacity:0.8'>Error: $mysql_error</small>
+              </div>";
+    }
 }
 
 function safeEscape($str) {

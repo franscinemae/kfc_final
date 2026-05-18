@@ -1,10 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-
-// Define assets locally as requested by user
-$PAGE_ASSETS = [
-    'logo' => 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/1200px-KFC_logo.svg.png'
-];
+require_once __DIR__ . '/assets.php';
 
 checkRole(['Branch Manager', 'Admin']);
 
