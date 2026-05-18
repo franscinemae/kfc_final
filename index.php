@@ -1,6 +1,25 @@
 <?php
 session_start();
-require_once __DIR__ . '/db_connect.php';
+
+// Define assets locally as requested by user
+$PAGE_ASSETS = [
+    'logo' => 'pics/logo.png',
+    'hero_img' => 'pics/buckets.jpg',
+    'colonel_icon' => 'pics/colonel.png',
+    'fallback_img' => 'pics/logo.png',
+    
+    // Featured Items
+    'item_chicken' => 'pics/1pc chicken.jpg',
+    'item_zinger' => 'pics/zinger burger.jpg',
+    'item_loaded' => 'pics/fully.jpg',
+    
+    // Categories
+    'cat_buckets' => 'pics/buckets.jpg',             
+    'cat_chicken' => 'pics/1pc chicken.jpg',
+    'cat_burgers' => 'pics/zinger burger.jpg',
+    'cat_snacks' => 'pics/CF-LARGE.jpg',
+    'cat_drinks' => 'pics/fizz.jpg'
+];
 
 // If already logged in, redirect to appropriate dashboard
 if (isset($_SESSION['role'])) {

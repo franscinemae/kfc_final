@@ -721,7 +721,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="pt-6">
-                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Secure My Branch</button>
+                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Select a Branch</button>
                          <?php if(isset($_SESSION['selected_branch_id'])): ?>
                             <button type="button" onclick="document.getElementById('branch-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 font-bold text-xs uppercase hover:underline">Keep Current Branch</button>
                          <?php endif; ?>
@@ -820,7 +820,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="mt-8 sticky bottom-0 bg-white/95 backdrop-blur-md pt-4 border-t border-gray-100">
-                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Bucket</button>
+                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Cart</button>
                     </div>
                 </form>
             </div>
