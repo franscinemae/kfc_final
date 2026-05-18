@@ -259,6 +259,7 @@ $tab = $_GET['tab'] ?? 'menu';
     </style>
 </head>
 <body>
+    
     <div class="flex">
         <!-- Sidebar Navigation -->
         <aside class="w-64 bg-white border-r border-gray-100 flex flex-col h-screen fixed top-0 left-0 z-50">

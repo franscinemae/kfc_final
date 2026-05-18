@@ -36,13 +36,15 @@ $PAGE_ASSETS = [
 ];
 
 $ITEM_PICS_MAP = [
-    '6-PC BUCKET' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/6pcBucket.png',
-    '8-PC BUCKET' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/8pcBucket.png',
-    'ZINGER BURGER' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/Zinger.png',
-    'FAMOUS BOWL' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/FamousBowl.png',
-    'LARGE FRIES' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/LargeFries.png'
+    '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
+    '8-PC BUCKET' => 'pics/8pcs bucket.jpg',
+    '10-PC BUCKET' => 'pics/10pcs.jpg',
+    '1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
+    '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
+    'ZINGER BURGER' => 'pics/zinger burger.jpg',
+    'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
+    'LARGE FRIES' => 'pics/large fries.jpg'
 ];
-
 // Try MySQL Connection
 try {
     $conn = @new mysqli($servername, $username, $password, $dbname, $port);
