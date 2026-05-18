@@ -111,15 +111,19 @@ if (isset($_POST['update_profile'])) {
     $raw_lname = trim($_POST['lname']);
     
     if (empty($raw_fname)) {
-        $profile_errors[] = "First name is required.";
-    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_fname)) {
-        $profile_errors[] = "First name must ONLY contain letters (no numbers or special characters).";
+        $profile_errors[] = "First name is mandatory.";
+    } elseif (preg_match('/[0-9]/', $raw_fname)) {
+        $profile_errors[] = "First name must NOT contain numbers.";
+    } elseif (preg_match('/[^a-zA-Z\s]/', $raw_fname)) {
+        $profile_errors[] = "First name must NOT contain special characters.";
     }
 
     if (empty($raw_lname)) {
-        $profile_errors[] = "Last name is required.";
-    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_lname)) {
-        $profile_errors[] = "Last name must ONLY contain letters (no numbers or special characters).";
+        $profile_errors[] = "Last name is mandatory.";
+    } elseif (preg_match('/[0-9]/', $raw_lname)) {
+        $profile_errors[] = "Last name must NOT contain numbers.";
+    } elseif (preg_match('/[^a-zA-Z\s]/', $raw_lname)) {
+        $profile_errors[] = "Last name must NOT contain special characters.";
     }
     
     // 2. Email Validation
@@ -459,7 +463,7 @@ $tab = $_GET['tab'] ?? 'menu';
                         <div class="lg:col-span-5">
                             <h2 class="kfc-font text-2xl text-gray-400 italic uppercase mb-6">Profile Details</h2>
                             <div class="bg-white p-10 rounded-[3rem] border border-gray-100 shadow-2xl relative">
-                                <?php if(isset($_GET['profile_success'])): ?>
+                                <?php if(isset($_GET['profile_success']) && empty($profile_errors)): ?>
                                     <div class="bg-green-50 text-green-600 p-5 rounded-2xl mb-8 text-[11px] font-black uppercase text-center border border-green-100 flex items-center justify-center gap-3">
                                         <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                                         Profile Secured Successfully
@@ -527,6 +531,58 @@ $tab = $_GET['tab'] ?? 'menu';
 
                                     <button type="submit" class="w-full bg-zinc-900 text-white py-6 rounded-3xl kfc-font text-3xl italic uppercase tracking-widest shadow-2xl shadow-zinc-200 hover:bg-[#E4002B] transition-all transform active:scale-95">Update Profile</button>
                                 </form>
+                            </div>
+                        </div>
+
+                        <!-- Address Modal (Restored) -->
+                        <div id="addr-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-6">
+                            <div class="bg-white rounded-[3rem] w-full max-w-2xl overflow-hidden shadow-2xl relative">
+                                <div class="h-3 bg-[#E4002B] w-full"></div>
+                                <button onclick="document.getElementById('addr-modal').classList.add('hidden')" class="absolute top-8 right-10 text-gray-400 hover:text-red-500 transition-colors font-black text-sm">✕ ESC</button>
+                                <div class="p-12">
+                                    <h2 id="addr-modal-title" class="kfc-font text-4xl italic uppercase mb-2">My Delivery Spot</h2>
+                                    <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-8">Save your location for faster bucket drops</p>
+                                    
+                                    <div id="addr-js-error" class="hidden bg-red-50 text-red-500 p-4 rounded-2xl mb-6 text-[10px] font-black uppercase tracking-widest border border-red-100">
+                                        <span id="addr-js-error-text"></span>
+                                    </div>
+
+                                    <form method="POST" onsubmit="return validateAddress()" class="grid grid-cols-2 gap-6">
+                                        <input type="hidden" name="addr_action" id="addr-modal-action" value="add">
+                                        <input type="hidden" name="address_id" id="addr-modal-id">
+                                        
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">Address Label (e.g. Home / Work)</label>
+                                            <input type="text" name="label" id="addr-modal-label" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+                                        
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">Street / House No.</label>
+                                            <input type="text" name="street" id="addr-modal-street" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">Barangay</label>
+                                            <input type="text" name="brgy" id="addr-modal-brgy" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2">City</label>
+                                            <input type="text" name="city" id="addr-modal-city" required class="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl px-6 py-4 text-sm font-black focus:bg-white focus:border-[#E4002B] transition-all outline-none">
+                                        </div>
+
+                                        <div class="col-span-2 pt-4">
+                                            <label class="flex items-center gap-3 cursor-pointer group">
+                                                <input type="checkbox" name="is_default" id="addr-modal-default" value="Y" class="w-6 h-6 rounded-lg accent-[#E4002B]">
+                                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest group-hover:text-gray-900 transition-colors">Set as my primary delivery address</span>
+                                            </label>
+                                        </div>
+
+                                        <div class="col-span-2 pt-4">
+                                            <button type="submit" id="addr-modal-submit" class="w-full bg-black text-white py-6 rounded-3xl kfc-font text-2xl italic uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-gray-100">Save Location</button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                         </div>
 
@@ -950,13 +1006,19 @@ $tab = $_GET['tab'] ?? 'menu';
             }
 
             if (!/^[a-zA-Z\s]+$/.test(fname)) {
-                errText.innerText = "First name must ONLY contain letters.";
+                errText.innerText = "First name must ONLY contain letters and spaces.";
                 errBox.classList.remove('hidden');
                 return false;
             }
 
             if (!/^[a-zA-Z\s]+$/.test(lname)) {
-                errText.innerText = "Last name must ONLY contain letters.";
+                errText.innerText = "Last name must ONLY contain letters and spaces.";
+                errBox.classList.remove('hidden');
+                return false;
+            }
+
+            if (/[0-9]/.test(fname) || /[0-9]/.test(lname)) {
+                errText.innerText = "Names cannot contain numbers.";
                 errBox.classList.remove('hidden');
                 return false;
             }
