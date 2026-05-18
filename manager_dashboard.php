@@ -216,44 +216,77 @@ $tab = $_GET['tab'] ?? 'dashboard';
     </style>
 </head>
 <body class="flex">
-    <aside class="w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex flex-col">
-        <div class="p-6 bg-[#E4002B] flex items-center justify-center space-x-2">
-            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
-                <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-7">
+    <aside class="w-72 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
+        <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
+            <div class="w-16 h-16 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform -rotate-12">
+                <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-full">
             </div>
-            <span class="text-white kfc-font text-2xl tracking-tighter">OPERATIONS</span>
+            <div class="text-center">
+                <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">HQ PORTAL</span>
+                <span class="text-white/60 text-[8px] font-black uppercase tracking-[0.3em] mt-1 block">Management Unit</span>
+            </div>
         </div>
+
         <div class="px-6 py-8">
-            <div class="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-4 flex items-center gap-4 shadow-sm">
-                <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-extrabold text-xl shadow-inner border-2 border-white shrink-0">
+            <div class="bg-gray-50 border border-gray-100 rounded-[2.5rem] p-5 flex items-center gap-4 hover:shadow-md transition-all group">
+                <div class="w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-black text-2xl shadow-inner border-4 border-white shrink-0 group-hover:scale-105 transition-transform">
                     <?php echo strtoupper(substr($_SESSION['name'], 0, 1)); ?>
                 </div>
-                <div class="min-w-0 overflow-hidden">
-                    <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1 truncate"><?php echo $_SESSION['role']; ?></p>
-                    <p class="text-[11px] font-black text-zinc-900 truncate uppercase italic leading-tight"><?php echo $_SESSION['name']; ?></p>
+                <div class="min-w-0">
+                    <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
+                    <p class="text-[13px] font-black text-zinc-900 truncate uppercase italic leading-tight"><?php echo $_SESSION['name']; ?></p>
+                    <p class="text-[8px] font-bold text-gray-400 truncate uppercase mt-0.5"><?php echo $_SESSION['branch_name'] ?? 'General HQ'; ?></p>
                 </div>
             </div>
         </div>
-        <nav class="flex-1">
-            <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Store Operations</div>
-            <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Real-time Dashboard</a>
-            <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📦 Order Handoff</a>
-            <a href="?tab=tracking" class="flex items-center px-6 py-4 <?php echo $tab == 'tracking' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📍 Order Tracking</a>
-            <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">🛠️ Store Menu</a>
-            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">👥 Staff Management</a>
-            <a href="?tab=feedback" class="flex items-center px-6 py-4 <?php echo $tab == 'feedback' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">⭐ Feedbacks</a>
-            
-            <div class="px-6 py-4 border-t border-gray-50 mt-4">
-                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4">Operational Views</p>
-                <div class="grid grid-cols-1 gap-2">
-                    <a href="kitchen_kds.php" class="text-[9px] font-bold text-gray-500 hover:text-[#E4002B] flex items-center gap-2">🔥 KITCHEN DISPLAY</a>
-                    <a href="rider_tracker.php" class="text-[9px] font-bold text-gray-500 hover:text-[#E4002B] flex items-center gap-2">🛵 RIDER TRACKER</a>
+
+        <nav class="flex-1 px-4 overflow-y-auto pb-6">
+            <div class="px-4 py-2 text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 opacity-50">Main Operations</div>
+            <div class="space-y-1">
+                <a href="?tab=dashboard" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'dashboard' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
+                    <span class="text-lg">📊</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider italic">Dashboard</span>
+                </a>
+                <a href="?tab=dispatch" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'dispatch' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
+                    <span class="text-lg">📦</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider italic">Dispatch</span>
+                </a>
+                <a href="?tab=tracking" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'tracking' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
+                    <span class="text-lg">📍</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider italic">Live Tracking</span>
+                </a>
+                <a href="?tab=menu" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'menu' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
+                    <span class="text-lg">🍔</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider italic">Store Menu</span>
+                </a>
+                <a href="?tab=staff" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'staff' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
+                    <span class="text-lg">👥</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider italic">Personnel</span>
+                </a>
+                <a href="?tab=feedback" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'feedback' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
+                    <span class="text-lg">⭐</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider italic">Feedbacks</span>
+                </a>
+            </div>
+
+            <div class="mt-8 px-4 py-2 border-t border-gray-50">
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 mt-6 opacity-50">Terminal Views</p>
+                <div class="space-y-3">
+                    <a href="kitchen_kds.php" class="flex items-center gap-3 text-[10px] font-black text-zinc-500 hover:text-[#E4002B] uppercase tracking-widest italic group">
+                        <span class="w-1.5 h-1.5 bg-zinc-200 rounded-full group-hover:bg-[#E4002B] transition-colors"></span>
+                        Kitchen Hub
+                    </a>
+                    <a href="rider_tracker.php" class="flex items-center gap-3 text-[10px] font-black text-zinc-500 hover:text-[#E4002B] uppercase tracking-widest italic group">
+                        <span class="w-1.5 h-1.5 bg-zinc-200 rounded-full group-hover:bg-[#E4002B] transition-colors"></span>
+                        Fleet Map
+                    </a>
                 </div>
             </div>
         </nav>
-        <div class="p-6 border-t border-gray-100 mt-auto">
-             <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
-                Logout
+
+        <div class="p-6 border-t border-gray-50">
+             <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-2xl kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-200 active:scale-95">
+                Sign Out
              </a>
         </div>
     </aside>

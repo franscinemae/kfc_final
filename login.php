@@ -48,22 +48,24 @@ if (isset($_POST['login'])) {
     }
 
     // Then check Customers
-    try {
-        $cust_sql = "SELECT Cust_ID as id, Cust_PassHash as pass, 'Customer' as role, Cust_Fname as name FROM CUSTOMER WHERE Cust_Email = '$email'";
-        $result = executeQuery($cust_sql);
-        $row = $result ? $result->fetch_assoc() : null;
+    if (!isset($error)) {
+        try {
+            $cust_sql = "SELECT Cust_ID as id, Cust_PassHash as pass, 'Customer' as role, Cust_Fname as name FROM CUSTOMER WHERE Cust_Email = '$email'";
+            $result = executeQuery($cust_sql);
+            $row = $result ? $result->fetch_assoc() : null;
 
-        if ($row && isset($row['pass'])) {
-            if (password_verify($password, $row['pass']) || $password === $row['pass']) {
-                $_SESSION['user_id'] = $row['id'];
-                $_SESSION['role'] = 'Customer';
-                $_SESSION['name'] = $row['name'];
-                header("Location: customer_home.php");
-                exit();
+            if ($row && isset($row['pass'])) {
+                if (password_verify($password, $row['pass']) || $password === $row['pass']) {
+                    $_SESSION['user_id'] = $row['id'];
+                    $_SESSION['role'] = 'Customer';
+                    $_SESSION['name'] = $row['name'];
+                    header("Location: customer_home.php");
+                    exit();
+                }
             }
+        } catch (Exception $e) {
+            error_log("Customer login query failed: " . $e->getMessage());
         }
-    } catch (Exception $e) {
-        error_log("Customer login query failed: " . $e->getMessage());
     }
     
     if (!isset($error)) $error = "Invalid credentials";

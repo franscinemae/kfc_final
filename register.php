@@ -38,8 +38,9 @@ if (isset($_POST['register'])) {
     } elseif (!filter_var($raw_email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Invalid email format.";
     } else {
-        $check_email = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
-        if ($check_email && $check_email->num_rows > 0) {
+        $check_email_cust = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
+        $check_email_staff = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email'");
+        if (($check_email_cust && $check_email_cust->num_rows > 0) || ($check_email_staff && $check_email_staff->num_rows > 0)) {
             $errors[] = "This email is already registered. Please login or use a different one.";
         }
     }
@@ -51,8 +52,9 @@ if (isset($_POST['register'])) {
     } elseif (!preg_match('/^[0-9]{11}$/', $raw_phone)) {
         $errors[] = "Phone number must be exactly 11 digits (e.g., 09171234567).";
     } else {
-        $check_phone = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
-        if ($check_phone && $check_phone->num_rows > 0) {
+        $check_phone_cust = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
+        $check_phone_staff = executeQuery("SELECT * FROM STAFF WHERE Staff_Phone = '$phone'");
+        if (($check_phone_cust && $check_phone_cust->num_rows > 0) || ($check_phone_staff && $check_phone_staff->num_rows > 0)) {
             $errors[] = "This phone number is already associated with another account.";
         }
     }
