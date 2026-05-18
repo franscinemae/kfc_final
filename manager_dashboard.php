@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+global $PAGE_ASSETS, $ITEM_PICS_MAP;
 checkRole(['Branch Manager', 'Admin']);
 
 // Support Admin viewing specific branch

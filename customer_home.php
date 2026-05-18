@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+global $PAGE_ASSETS, $ITEM_PICS_MAP;
 checkRole(['Customer']);
 
 // Verify session branch still exists (Only if database is active)
