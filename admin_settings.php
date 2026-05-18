@@ -158,10 +158,10 @@ if (isset($_GET['revoke_staff'])) {
 // Handle Approve Staff (Activation)
 if (isset($_GET['approve_staff'])) {
     $sid = (int)$_GET['approve_staff'];
-    $staff = executeQuery("SELECT Staff_Role_ID FROM STAFF WHERE Staff_ID = $sid")->fetch_assoc();
+    $staff = executeQuery("SELECT r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_ID = $sid")->fetch_assoc();
     
     // Only HQ Admin can approve non-riders. Riders are approved by Branch Managers.
-    if ($staff['Staff_Role_ID'] != 4) {
+    if ($staff['Role_Name'] != 'Branch Rider') {
         executeQuery("UPDATE STAFF SET Staff_Status = 'Active' WHERE Staff_ID = $sid");
         header("Location: admin_settings.php?tab=staff&approved=1");
     } else {
@@ -200,7 +200,18 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
             <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic">HQ Portal</span>
         </div>
-        <div class="flex-1 mt-8">
+        <div class="px-6 py-8">
+            <div class="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-4 flex items-center gap-4 shadow-sm">
+                <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-extrabold text-xl shadow-inner border-2 border-white shrink-0">
+                    <?php echo strtoupper(substr($_SESSION['name'], 0, 1)); ?>
+                </div>
+                <div class="min-w-0 overflow-hidden">
+                    <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1 truncate"><?php echo $_SESSION['role']; ?></p>
+                    <p class="text-[11px] font-black text-zinc-900 truncate uppercase italic leading-tight"><?php echo $_SESSION['name']; ?></p>
+                </div>
+            </div>
+        </div>
+        <div class="flex-1">
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Navigation</div>
             <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">👥 Personnel</a>
             <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">👤 Users</a>
@@ -259,9 +270,18 @@ $tab = $_GET['tab'] ?? 'staff';
                             <p class="text-xs text-zinc-400 uppercase font-black italic tracking-tighter"><?php echo $ps['Role_Name']; ?> @ <?php echo $ps['Brnch_Name']; ?></p>
                         </div>
                         <div class="flex gap-2">
-                             <?php if($ps['Staff_Status'] == 'Pending Approval'): ?>
-                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-green-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-green-600 shadow-lg shadow-green-900/20">Approve</a>
-                                 <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Reject</a>
+                              <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
+                                 <div class="flex flex-col items-end gap-2 text-right">
+                                     <div class="bg-zinc-800 text-amber-500 px-5 py-3 rounded-2xl text-[9px] font-black uppercase italic tracking-widest flex items-center gap-3 border border-zinc-700 shadow-xl">
+                                         <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                                         Pending Field Management Verification
+                                     </div>
+                                      <p class="text-[8px] text-zinc-500 font-bold uppercase italic tracking-tighter">HQ Oversight Only</p>
+                                 </div>
+                             <?php else: ?>
+                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
+                                 <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
+                             <?php endif; ?>
                              <?php else: ?>
                                  <a href="?tab=staff&confirm_revoke=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 shadow-lg shadow-red-900/20">Confirm</a>
                                  <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Dismiss</a>
@@ -364,24 +384,27 @@ $tab = $_GET['tab'] ?? 'staff';
                     <?php while($s = $members->fetch_assoc()): ?>
                     <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative group hover:shadow-md transition-all">
                         <div class="flex items-start justify-between mb-4">
-                            <div class="w-12 h-12 bg-zinc-900 text-white rounded-2xl flex items-center justify-center font-black text-lg uppercase italic"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
+                            <div class="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center font-black text-xl uppercase italic text-zinc-400 shrink-0 border-2 border-white shadow-sm"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
                             <span class="bg-red-50 text-[#E4002B] px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest"><?php echo $s['Role_Name']; ?></span>
                         </div>
-                        <h4 class="font-black text-gray-900 text-lg mb-1">
+                        <h4 class="font-black text-zinc-900 text-xl mb-1 uppercase tracking-tighter italic">
                             <?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?>
                             <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
-                                <span class="ml-2 bg-amber-100 text-amber-700 text-[8px] px-2 py-0.5 rounded font-black uppercase">Pending Admission</span>
+                                <span class="ml-2 bg-amber-100 text-amber-700 text-[8px] px-2 py-0.5 rounded-lg font-black uppercase tracking-widest italic">Pending Admission</span>
                             <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
-                                <span class="ml-2 bg-red-100 text-red-700 text-[8px] px-2 py-0.5 rounded font-black uppercase">Deactivation Requested</span>
+                                <span class="ml-2 bg-red-100 text-red-700 text-[8px] px-2 py-0.5 rounded-lg font-black uppercase tracking-widest italic">Deactivation Required</span>
                             <?php endif; ?>
                         </h4>
-                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-6 italic"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mb-6 italic leading-none"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
                         <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
                             <div class="flex gap-4">
-                                <?php if($s['Staff_Status'] === 'Pending Approval' && $s['Staff_Role_ID'] != 4): ?>
-                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="bg-green-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg hover:bg-black transition-all">Approve</a>
-                                <?php elseif($s['Staff_Status'] === 'Pending Approval' && $s['Staff_Role_ID'] == 4): ?>
-                                     <span class="text-amber-500 text-[8px] font-black uppercase tracking-widest bg-amber-50 px-3 py-1 rounded-lg italic">Waiting for Branch Mgr</span>
+                                <?php if($s['Staff_Status'] === 'Pending Approval' && $s['Role_Name'] != 'Branch Rider'): ?>
+                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="bg-[#E4002B] text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl hover:bg-black transition-all shadow-lg shadow-red-100 italic">Approve</a>
+                                <?php elseif($s['Staff_Status'] === 'Pending Approval' && $s['Role_Name'] == 'Branch Rider'): ?>
+                                     <div class="flex items-center gap-2 bg-amber-50 px-4 py-2 rounded-xl border border-amber-100">
+                                         <span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></span>
+                                         <span class="text-amber-600 text-[9px] font-black uppercase tracking-widest italic leading-none">Awaiting Field Mgr</span>
+                                     </div>
                                 <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
                                      <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
                                 <?php else: ?>

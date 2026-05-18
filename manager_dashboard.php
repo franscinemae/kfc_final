@@ -26,6 +26,9 @@ if (isset($_POST['dispatch_order'])) {
         executeQuery("INSERT INTO DELIVERY (Dlvry_Order_ID, Dlvry_Staff_ID, Dlvry_Status) VALUES ($order_id, $rider_id, 'Waiting for Pickup')");
     }
     
+    // Mark Rider as Busy immediately
+    executeQuery("UPDATE STAFF SET Staff_Status = 'Busy' WHERE Staff_ID = $rider_id");
+    
     header("Location: manager_dashboard.php?tab=dispatch&dispatched=1");
     exit();
 }
@@ -220,7 +223,18 @@ $tab = $_GET['tab'] ?? 'dashboard';
             </div>
             <span class="text-white kfc-font text-2xl tracking-tighter">OPERATIONS</span>
         </div>
-        <nav class="flex-1 mt-8">
+        <div class="px-6 py-8">
+            <div class="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-4 flex items-center gap-4 shadow-sm">
+                <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-extrabold text-xl shadow-inner border-2 border-white shrink-0">
+                    <?php echo strtoupper(substr($_SESSION['name'], 0, 1)); ?>
+                </div>
+                <div class="min-w-0 overflow-hidden">
+                    <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1 truncate"><?php echo $_SESSION['role']; ?></p>
+                    <p class="text-[11px] font-black text-zinc-900 truncate uppercase italic leading-tight"><?php echo $_SESSION['name']; ?></p>
+                </div>
+            </div>
+        </div>
+        <nav class="flex-1">
             <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Store Operations</div>
             <a href="?tab=dashboard" class="flex items-center px-6 py-4 <?php echo $tab == 'dashboard' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📊 Real-time Dashboard</a>
             <a href="?tab=dispatch" class="flex items-center px-6 py-4 <?php echo $tab == 'dispatch' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-bold' : 'text-gray-600 hover:bg-gray-50'; ?>">📦 Order Handoff</a>
@@ -662,10 +676,23 @@ $tab = $_GET['tab'] ?? 'dashboard';
                         <?php while($s = $staff_q->fetch_assoc()): ?>
                         <tr>
                             <td class="px-8 py-5">
-                                <p class="font-bold text-gray-900"><?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?></p>
-                                <p class="text-[10px] text-gray-400 italic"><?php echo $s['Staff_Email']; ?></p>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-zinc-100 rounded-full flex items-center justify-center font-black text-sm uppercase italic text-zinc-400 shrink-0 border-2 border-white shadow-sm">
+                                        <?php echo substr($s['Staff_Fname'], 0, 1); ?>
+                                    </div>
+                                    <div>
+                                        <p class="font-black text-zinc-900 leading-none mb-1 uppercase italic text-sm tracking-tighter"><?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?></p>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest leading-none"><?php echo $s['Staff_Email']; ?></span>
+                                            <span class="bg-red-50 text-[#E4002B] px-2 py-0.5 rounded-full text-[7px] font-black uppercase tracking-widest italic"><?php echo $s['Role_Name']; ?></span>
+                                        </div>
+                                    </div>
+                                </div>
                                 <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
-                                    <span class="text-[8px] font-black uppercase text-amber-500 bg-amber-50 px-2 py-0.5 rounded">Awaiting Admin Confirmation</span>
+                                    <div class="mt-2 flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></span>
+                                        <span class="text-[8px] font-black uppercase text-amber-500 tracking-widest italic">Awaiting Branch Manager Verification</span>
+                                    </div>
                                 <?php endif; ?>
                             </td>
                             <td class="px-8 py-5">

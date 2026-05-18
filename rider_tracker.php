@@ -88,10 +88,13 @@ $active_q = executeQuery("
     <div class="max-w-2xl w-full">
         <header class="bg-white rounded-[3rem] p-8 mb-10 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex items-center gap-6">
-                <div class="w-20 h-20 bg-zinc-900 rounded-[2.5rem] flex items-center justify-center text-4xl shadow-2xl shadow-zinc-200">🛵</div>
+                <div class="w-20 h-20 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-extrabold text-3xl shadow-inner border-4 border-white shrink-0">
+                    <?php echo strtoupper(substr($_SESSION['name'], 0, 1)); ?>
+                </div>
                 <div>
-                    <h1 class="kfc-font text-4xl tracking-tighter italic uppercase leading-none"><?php echo $_SESSION['name']; ?></h1>
-                    <p class="text-[10px] font-black text-[#E4002B] uppercase tracking-[0.2em] mt-2 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?> Dispatcher</p>
+                    <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-[0.2em] mb-1 italic"><?php echo $_SESSION['role']; ?></p>
+                    <h1 class="font-black text-zinc-900 text-3xl tracking-tighter italic uppercase leading-none"><?php echo $_SESSION['name']; ?></h1>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-2 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?> Unit</p>
                     <div class="flex gap-4 mt-4">
                          <a href="logout.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500 tracking-widest italic underline">Logout Signal</a>
                     </div>
