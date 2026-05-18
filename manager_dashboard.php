@@ -526,12 +526,12 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 while($item = $menu_q->fetch_assoc()): 
                     // Simple fallback mapping for menu items
                     $item_img = $item['Item_Image'];
-                    if (empty($item_img) || strpos($item_img, 'pics/') !== false) {
+                    if (empty($item_img) || strpos($item_img, 'pics/') === false) {
                         $lower_name = strtolower($item['Item_Name']);
-                        if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
-                        elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
-                        else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
+                        if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
+                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
+                        elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
+                        else $item_img = $PAGE_ASSETS['fallback_img'];
                     }
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">

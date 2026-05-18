@@ -185,12 +185,14 @@ if (isset($_POST['place_order'])) {
 
                                         if (isset($ITEM_PICS_MAP[$item_name_up])) {
                                             $item_img = $ITEM_PICS_MAP[$item_name_up];
-                                        } elseif (empty($item_img) || strpos($item_img, 'pics/') !== false || strpos($item_img, 'item_') !== false) {
+                                        } elseif (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0)) {
+                                            // Keep existing valid URL or path
+                                        } else {
                                             $lower_name = strtolower($item['name']);
-                                            if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
-                                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
-                                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
-                                            else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; 
+                                            if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
+                                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
+                                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
+                                            else $item_img = $PAGE_ASSETS['fallback_img']; 
                                         }
                                         ?>
                                         <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover">

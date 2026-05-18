@@ -18,21 +18,21 @@ $db_active = false;
 // Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
     'logo' => 'pics/logo.png',
-    'hero_img' => 'pics/6pcs bucket.jpg',
-    'colonel_icon' => 'pics/FAMBOWL.jpg',
+    'hero_img' => 'pics/buckets.jpg',
+    'colonel_icon' => 'pics/buckets.jpg',
     'fallback_img' => 'pics/1pc chicken.jpg',
     
     // Featured Items
     'item_chicken' => 'pics/1pc chicken.jpg',
     'item_zinger' => 'pics/zinger burger.jpg',
-    'item_loaded' => 'pics/FULLY-LOADED.jpg',
+    'item_loaded' => 'pics/fully.jpg',
     
     // Categories
-    'cat_buckets' => 'pics/6pcs bucket.jpg',             
+    'cat_buckets' => 'pics/buckets.jpg',             
     'cat_chicken' => 'pics/1pc chicken.jpg',
     'cat_burgers' => 'pics/zinger burger.jpg',
     'cat_snacks' => 'pics/CF-LARGE.jpg',
-    'cat_drinks' => 'pics/ST-LARGE.jpg'
+    'cat_drinks' => 'pics/fizz.jpg'
 ];
 
 $ITEM_PICS_MAP = [
