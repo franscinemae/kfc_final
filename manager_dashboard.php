@@ -202,6 +202,7 @@ $orders_q = executeQuery("SELECT * FROM `ORDER` WHERE Order_Brnch_ID = $branch_i
 $staff_q = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $branch_id");
 
 $tab = $_GET['tab'] ?? 'dashboard';
+global $PAGE_ASSETS, $ITEM_PICS_MAP;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -220,7 +221,7 @@ $tab = $_GET['tab'] ?? 'dashboard';
     <aside class="w-64 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
         <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
             <div class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform -rotate-12">
-                <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-full">
+                <img src="<?php echo $GLOBALS['PAGE_ASSETS']['logo']; ?>" class="w-full">
             </div>
             <div class="text-center">
                 <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">HQ PORTAL</span>
@@ -578,24 +579,25 @@ $tab = $_GET['tab'] ?? 'dashboard';
                 $menu_q = executeQuery($menu_sql);
                 while($item = $menu_q->fetch_assoc()): 
                     // Simple fallback mapping for menu items
-                    $item_img = $item['Item_Image'];
-                    $item_name_up = strtoupper($item['Item_Name']);
+                    $item_img = $item['Item_Image'] ?? '';
+                    $item_name_raw = $item['Item_Name'] ?? '';
+                    $item_name_up = strtoupper((string)$item_name_raw);
                     
-                    // Priority 1: Database image
-                    if (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0 || strpos($item_img, 'uploads/') === 0)) {
+                    // Priority 1: Map (User's preferred pictures)
+                    if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                        $display_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+                    }
+                    // Priority 2: Database image (if defined)
+                    elseif (!empty($item_img) && (strpos((string)$item_img, 'http') === 0 || strpos((string)$item_img, 'pics/') === 0 || strpos((string)$item_img, 'uploads/') === 0)) {
                         $display_img = $item_img;
                     } 
-                    // Priority 2: Map
-                    elseif (isset($ITEM_PICS_MAP[$item_name_up])) {
-                        $display_img = $ITEM_PICS_MAP[$item_name_up];
-                    }
-                    // Priority 3: Fallback
+                    // Priority 3: Fallback smart mapping
                     else {
-                        $lower_name = strtolower($item['Item_Name']);
-                        if (strpos($lower_name, 'chicken') !== false) $display_img = $PAGE_ASSETS['item_chicken'];
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $display_img = $PAGE_ASSETS['item_zinger'];
-                        elseif (strpos($lower_name, 'bucket') !== false) $display_img = $PAGE_ASSETS['item_chicken'];
-                        else $display_img = $PAGE_ASSETS['fallback_img'];
+                        $lower_name = strtolower((string)$item_name_raw);
+                        if (strpos($lower_name, 'chicken') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
+                        elseif (strpos($lower_name, 'bucket') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                        else $display_img = $GLOBALS['PAGE_ASSETS']['fallback_img'];
                     }
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">

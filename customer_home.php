@@ -259,13 +259,12 @@ $tab = $_GET['tab'] ?? 'menu';
     </style>
 </head>
 <body>
-    
     <div class="flex">
         <!-- Sidebar Navigation -->
         <aside class="w-64 bg-white border-r border-gray-100 flex flex-col h-screen fixed top-0 left-0 z-50">
             <div class="px-6 py-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
                 <div class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform rotate-3">
-                   <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="w-full h-full object-contain">
+                   <img src="<?php echo $GLOBALS['PAGE_ASSETS']['logo']; ?>" alt="KFC Logo" class="w-full h-full object-contain">
                 </div>
                 <div class="text-center">
                     <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic uppercase block">KFC PH</span>
@@ -371,21 +370,21 @@ $tab = $_GET['tab'] ?? 'menu';
                         $item_name_up = strtoupper($item['Item_Name']);
                         $item_img_val = $item['Display_Image'];
                         
-                        // Priority 1: Database image
-                        if (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                        // Priority 1: Map (User's preferred pictures)
+                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+                        } 
+                        // Priority 2: Database image (if defined)
+                        elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
                             $item_img = $item_img_val;
                         } 
-                        // Priority 2: Map
-                        elseif (isset($ITEM_PICS_MAP[$item_name_up])) {
-                            $item_img = $ITEM_PICS_MAP[$item_name_up];
-                        } 
-                        // Priority 3: Fallback
+                        // Priority 3: Fallback smart mapping
                         else {
                             $lower_name = strtolower($item['Item_Name']);
-                            if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
-                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
-                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
-                            else $item_img = $PAGE_ASSETS['item_chicken'];
+                            if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
+                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                            else $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
                         }
                         $item['Display_Image'] = $item_img;
                     ?>
@@ -726,7 +725,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="pt-6">
-                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Select a Branch</button>
+                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Secure My Branch</button>
                          <?php if(isset($_SESSION['selected_branch_id'])): ?>
                             <button type="button" onclick="document.getElementById('branch-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 font-bold text-xs uppercase hover:underline">Keep Current Branch</button>
                          <?php endif; ?>
@@ -825,7 +824,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="mt-8 sticky bottom-0 bg-white/95 backdrop-blur-md pt-4 border-t border-gray-100">
-                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Cart</button>
+                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Bucket</button>
                     </div>
                 </form>
             </div>
@@ -902,7 +901,7 @@ $tab = $_GET['tab'] ?? 'menu';
             document.getElementById('p-price-hidden').value = item.Item_Price;
             
             const imgElement = document.getElementById('p-image');
-            imgElement.src = item.Display_Image || '<?php echo $PAGE_ASSETS['fallback_img']; ?>';
+            imgElement.src = item.Display_Image || '<?php echo $GLOBALS['PAGE_ASSETS']['fallback_img']; ?>';
             document.getElementById('p-image-hidden').value = item.Display_Image;
             
             const categ = item.Item_Categ.toLowerCase();

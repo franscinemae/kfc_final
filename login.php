@@ -92,7 +92,7 @@ if (isset($_POST['login'])) {
             
             <div class="relative z-10">
                 <a href="index.php" class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 shadow-xl hover:scale-110 transition-transform">
-                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" class="w-9">
+                    <img src="<?php echo $GLOBALS['PAGE_ASSETS']['logo']; ?>" class="w-9">
                 </a>
                 <h2 class="kfc-font text-5xl uppercase italic leading-[0.9] mb-4">Finger<br>Lickin'<br>Good.</h2>
                 <p class="text-white/80 font-medium max-w-xs text-sm">Experience the Colonel's finest, freshly house-prepared chicken delivered to you.</p>

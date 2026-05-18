@@ -15,7 +15,7 @@ $dbname = "kfc_delivery";
 $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;
 
-// Global Assets Configuration for KgiFC PH Delivery Platform
+// Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
     'logo' => 'https://logos-world.net/wp-content/uploads/2020/04/KFC-Logo.png',
     'hero_img' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Static/HomeBanner/Buckets.jpg',
@@ -23,8 +23,8 @@ $PAGE_ASSETS = [
     'fallback_img' => 'https://cdn-icons-png.flaticon.com/512/135/135161.png',
     
     // Featured Items
-    'item_chicken' => 'https://www.kfc.com.ph/en/menu/1-pc_chicken_combo', // Note: Needs actual image link but setting logical placeholders
-    'item_zinger' => 'https://www.kfc.com.ph/en/menu/zinger_burger',
+    'item_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
+    'item_zinger' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/Zinger.png',
     'item_loaded' => 'https://www.kfc.com.ph/en/menu/fully_loaded_meal',
     
     // Categories
@@ -45,6 +45,10 @@ $ITEM_PICS_MAP = [
     'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
     'LARGE FRIES' => 'pics/large fries.jpg'
 ];
+
+$GLOBALS['PAGE_ASSETS'] = $PAGE_ASSETS;
+$GLOBALS['ITEM_PICS_MAP'] = $ITEM_PICS_MAP;
+
 // Try MySQL Connection
 try {
     $conn = @new mysqli($servername, $username, $password, $dbname, $port);

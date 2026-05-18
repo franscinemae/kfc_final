@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-global $PAGE_ASSETS, $ITEM_PICS_MAP;
+global $PAGE_ASSETS, $ITEM_PICS_MAP, $conn;
 checkRole(['Admin']);
 
 $staff_result = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID");
@@ -85,6 +85,7 @@ if (isset($_POST['update_menu_item'])) {
     // Handle File Upload
     if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] == 0) {
         $target_dir = "uploads/";
+        if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
         $file_extension = pathinfo($_FILES["image_file"]["name"], PATHINFO_EXTENSION);
         $file_name = "item_" . $id . "_" . time() . "." . $file_extension;
         $target_file = $target_dir . $file_name;
@@ -102,7 +103,7 @@ if (isset($_POST['update_menu_item'])) {
 
 // Handle Add Menu Item
 if (isset($_POST['add_menu_item'])) {
-    global $conn; // Ensure global conn is accessible
+    global $PAGE_ASSETS, $conn;
     $name = safeEscape($_POST['name']);
     $category = safeEscape($_POST['category']);
     $desc = safeEscape($_POST['desc']);
@@ -118,6 +119,7 @@ if (isset($_POST['add_menu_item'])) {
     // Handle File Upload
     if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] == 0) {
         $target_dir = "uploads/";
+        if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
         $file_extension = pathinfo($_FILES["image_file"]["name"], PATHINFO_EXTENSION);
         $file_name = "item_" . $new_id . "_" . time() . "." . $file_extension;
         $target_file = $target_dir . $file_name;
@@ -126,13 +128,12 @@ if (isset($_POST['add_menu_item'])) {
             $image = $target_file;
         }
     }
-    
+
     if (empty($image)) {
-        $image = $PAGE_ASSETS['fallback_img'];
+        $image = $GLOBALS['PAGE_ASSETS']['fallback_img'];
     }
     
     executeQuery("UPDATE MENU_ITEM SET Item_Image = '$image' WHERE Item_ID = $new_id");
-    
     header("Location: admin_settings.php?tab=menu&added=1");
     exit();
 }
@@ -224,6 +225,7 @@ if (isset($_GET['confirm_revoke'])) {
 }
 
 $tab = $_GET['tab'] ?? 'staff';
+global $PAGE_ASSETS, $ITEM_PICS_MAP;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -241,7 +243,7 @@ $tab = $_GET['tab'] ?? 'staff';
     <aside class="w-64 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
         <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
             <div class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform rotate-3">
-                <img src="<?php echo $KFC_ASSETS['app_logo'] ?? $PAGE_ASSETS['logo']; ?>" class="w-full">
+                <img src="<?php echo $GLOBALS['PAGE_ASSETS']['logo']; ?>" class="w-full">
             </div>
             <div class="text-center">
                 <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">COMMAND HUB</span>
@@ -641,7 +643,7 @@ $tab = $_GET['tab'] ?? 'staff';
                         <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
                     </div>
                     <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
-                        <img id="menu-image-preview" src="<?php echo $PAGE_ASSETS['fallback_img']; ?>" 
+                        <img id="menu-image-preview" src="<?php echo $GLOBALS['PAGE_ASSETS']['fallback_img']; ?>" 
                              onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
                              class="h-full object-cover w-full opacity-50">
                     </div>
@@ -690,31 +692,30 @@ $tab = $_GET['tab'] ?? 'staff';
                 }
                 $menu_res = executeQuery($menu_sql);
                 while($item = $menu_res->fetch_assoc()): 
-                    $item_name_up = strtoupper($item['Item_Name']);
-                    $item_img = $item['Item_Image'];
+                    $item_name_raw = $item['Item_Name'] ?? '';
+                    $item_name_up = strtoupper((string)$item_name_raw);
+                    $item_img = $item['Item_Image'] ?? '';
                     
-                    // Priority 1: Database image (if defined and looks like a valid path/URL)
-                    if (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0 || strpos($item_img, 'uploads/') === 0)) {
-                        $mapped_image = $item_img;
+                    // Priority 1: Map (User's preferred pictures)
+                    if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                        $mapped_image = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
                     } 
-                    // Priority 2: Hardcoded map in db_connect.php
-                    elseif (isset($ITEM_PICS_MAP[$item_name_up])) {
-                        $mapped_image = $ITEM_PICS_MAP[$item_name_up];
+                    // Priority 2: Database image (if defined)
+                    elseif (!empty($item_img) && (strpos((string)$item_img, 'http') === 0 || strpos((string)$item_img, 'pics/') === 0 || strpos((string)$item_img, 'uploads/') === 0)) {
+                        $mapped_image = $item_img;
                     } 
                     // Priority 3: Fallback smart mapping
                     else {
-                        $lower_name = strtolower($item['Item_Name']);
-                        if (strpos($lower_name, 'chicken') !== false) $mapped_image = $PAGE_ASSETS['item_chicken'];
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $mapped_image = $PAGE_ASSETS['item_zinger'];
-                        elseif (strpos($lower_name, 'bucket') !== false) $mapped_image = $PAGE_ASSETS['item_chicken'];
-                        else $mapped_image = $PAGE_ASSETS['fallback_img'];
+                        $lower_name = strtolower((string)$item_name_raw);
+                        if (strpos($lower_name, 'chicken') !== false) $mapped_image = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $mapped_image = $GLOBALS['PAGE_ASSETS']['item_zinger'];
+                        elseif (strpos($lower_name, 'bucket') !== false) $mapped_image = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                        else $mapped_image = $GLOBALS['PAGE_ASSETS']['fallback_img'];
                     }
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $mapped_image; ?>" 
-                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-1/2 h-1/2 object-contain opacity-20';"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                         <div class="absolute top-4 right-4 flex gap-2">
                             <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
@@ -1002,10 +1003,7 @@ $tab = $_GET['tab'] ?? 'staff';
              document.getElementById('edit-item-desc').value = item.Item_Desc;
              document.getElementById('edit-item-price').value = item.Item_Price;
              document.getElementById('edit-item-image').value = item.Item_Image;
-             
-             const preview = document.getElementById('edit-item-preview');
-             preview.src = item.mapped_image;
-             preview.className = 'h-full object-cover w-full'; // Reset class 
+             document.getElementById('edit-item-preview').src = item.mapped_image;
              
              document.getElementById('edit-menu-modal').classList.remove('hidden');
              window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1014,18 +1012,7 @@ $tab = $_GET['tab'] ?? 'staff';
         const editImgInput = document.getElementById('edit-item-image');
         if (editImgInput) {
             editImgInput.addEventListener('input', function(e) {
-                const preview = document.getElementById('edit-item-preview');
-                preview.src = e.target.value;
-                preview.className = 'h-full object-cover w-full';
-            });
-        }
-
-        const addImgInput = document.getElementById('menu-image-input');
-        if (addImgInput) {
-            addImgInput.addEventListener('input', function(e) {
-                const preview = document.getElementById('menu-image-preview');
-                preview.src = e.target.value;
-                preview.className = 'h-full object-cover w-full';
+                document.getElementById('edit-item-preview').src = e.target.value;
             });
         }
 
@@ -1035,7 +1022,9 @@ $tab = $_GET['tab'] ?? 'staff';
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     preview.src = e.target.result;
+                    preview.classList.remove('opacity-10');
                     preview.classList.remove('opacity-50');
+                    preview.style.opacity = "1";
                     preview.className = 'h-full object-cover w-full';
                 }
                 reader.readAsDataURL(input.files[0]);

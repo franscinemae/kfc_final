@@ -180,19 +180,19 @@ if (isset($_POST['place_order'])) {
                                 <div class="flex items-center gap-6">
                                     <div class="w-20 h-20 bg-zinc-50 rounded-2xl overflow-hidden">
                                         <?php 
-                                        $item_img = $item['image'];
                                         $item_name_up = strtoupper($item['name']);
+                                        $item_img_val = $item['image'];
 
-                                        if (isset($ITEM_PICS_MAP[$item_name_up])) {
-                                            $item_img = $ITEM_PICS_MAP[$item_name_up];
-                                        } elseif (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0)) {
-                                            // Keep existing valid URL or path
+                                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+                                        } elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                                            $item_img = $item_img_val;
                                         } else {
                                             $lower_name = strtolower($item['name']);
-                                            if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
-                                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
-                                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
-                                            else $item_img = $PAGE_ASSETS['fallback_img']; 
+                                            if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
+                                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                                            else $item_img = $GLOBALS['PAGE_ASSETS']['fallback_img']; 
                                         }
                                         ?>
                                         <img src="<?php echo $item_img; ?>" class="w-full h-full object-cover">
