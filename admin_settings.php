@@ -557,7 +557,20 @@ $tab = $_GET['tab'] ?? 'staff';
                 }
                 $menu_res = executeQuery($menu_sql);
                 while($item = $menu_res->fetch_assoc()): 
-                    $mapped_image = getKFCImage($item['Item_Name'], $item['Item_Image']);
+                    $item_name_up = strtoupper($item['Item_Name']);
+                    $item_img = $item['Item_Image'];
+                    
+                    if (isset($ITEM_PICS_MAP[$item_name_up])) {
+                        $mapped_image = $ITEM_PICS_MAP[$item_name_up];
+                    } elseif (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0)) {
+                        $mapped_image = $item_img;
+                    } else {
+                        $lower_name = strtolower($item['Item_Name']);
+                        if (strpos($lower_name, 'chicken') !== false) $mapped_image = $PAGE_ASSETS['item_chicken'];
+                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $mapped_image = $PAGE_ASSETS['item_zinger'];
+                        elseif (strpos($lower_name, 'bucket') !== false) $mapped_image = $PAGE_ASSETS['item_chicken'];
+                        else $mapped_image = $PAGE_ASSETS['fallback_img'];
+                    }
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
