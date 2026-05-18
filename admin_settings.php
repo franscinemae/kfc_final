@@ -202,30 +202,18 @@ $tab = $_GET['tab'] ?? 'staff';
 </head>
 <body class="flex">
     <aside class="w-64 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
-        <div class="p-6 bg-[#E4002B] flex flex-col items-center justify-center space-y-3">
-            <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-2 shadow-lg transform rotate-3">
+        <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
+            <div class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform rotate-3">
                 <img src="<?php echo $KFC_ASSETS['app_logo'] ?? $PAGE_ASSETS['logo']; ?>" class="w-full">
             </div>
             <div class="text-center">
-                <span class="text-white kfc-font text-xl tracking-tighter uppercase italic block leading-none">COMMAND HUB</span>
+                <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">COMMAND HUB</span>
+                <span class="text-white/60 text-[8px] font-black uppercase tracking-[0.3em] mt-1 block">Full Authority</span>
             </div>
         </div>
 
-        <div class="px-6 py-8">
-            <div class="bg-gray-50 border border-gray-100 rounded-[2.5rem] p-5 flex items-center gap-4 hover:shadow-md transition-all group">
-                <div class="w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-black text-2xl shadow-inner border-4 border-white shrink-0 group-hover:scale-105 transition-transform">
-                    <?php echo strtoupper(substr($_SESSION['name'], 0, 1)); ?>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                    <p class="text-[13px] font-black text-zinc-900 truncate uppercase italic leading-tight"><?php echo $_SESSION['name']; ?></p>
-                    <p class="text-[8px] font-bold text-gray-400 truncate uppercase mt-0.5">KFC HQ Administrator</p>
-                </div>
-            </div>
-        </div>
-
-        <nav class="flex-1 px-4 overflow-y-auto pb-6">
-            <div class="px-4 py-2 text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 opacity-50">Administration</div>
+        <nav class="flex-1 px-4 overflow-y-auto pb-6 mt-6">
+            <div class="px-4 py-2 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-2 opacity-70">Administration</div>
             <div class="space-y-1">
                 <a href="?tab=staff" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'staff' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
                     <span class="text-lg">👥</span>
@@ -254,10 +242,19 @@ $tab = $_GET['tab'] ?? 'staff';
             </div>
         </nav>
 
-        <div class="p-6 border-t border-gray-50">
-             <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-2xl kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-200 active:scale-95">
+        <div class="p-6 border-t border-gray-100 bg-white mt-auto">
+            <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3 mb-4 border border-gray-100/50">
+                <div class="w-11 h-11 bg-amber-500 rounded-full flex items-center justify-center font-black text-xl shrink-0 border-2 border-white shadow-md text-zinc-900 overflow-hidden leading-none italic">
+                    <span class="mt-0.5"><?php echo strtoupper($_SESSION['name'][0]); ?></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-widest leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
+                    <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter uppercase italic"><?php echo strtolower($_SESSION['name']); ?></p>
+                </div>
+            </div>
+            <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
                 Logout
-             </a>
+            </a>
         </div>
     </aside>
 

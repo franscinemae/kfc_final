@@ -260,18 +260,18 @@ $tab = $_GET['tab'] ?? 'menu';
 <body>
     <div class="flex">
         <!-- Sidebar Navigation -->
-        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen fixed top-0 left-0 z-50">
-            <div class="px-6 py-8 bg-[#E4002B] flex items-center gap-4">
-                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-2.5 shrink-0 shadow-xl">
+        <aside class="w-64 bg-white border-r border-gray-100 flex flex-col h-screen fixed top-0 left-0 z-50">
+            <div class="px-6 py-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
+                <div class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform rotate-3">
                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="w-full h-full object-contain">
                 </div>
-                <div class="flex flex-col min-w-0">
-                    <span class="text-white kfc-font text-3xl tracking-tighter leading-none italic uppercase truncate">KFC PH</span>
-                    <span class="text-white/80 text-[10px] font-black uppercase tracking-[0.2em] leading-none mt-1.5 opacity-70">Delivery</span>
+                <div class="text-center">
+                    <span class="text-white kfc-font text-2xl tracking-tighter leading-none italic uppercase block">KFC PH</span>
+                    <span class="text-white/60 text-[8px] font-black uppercase tracking-[0.3em] mt-1 block">Delivery Unit</span>
                 </div>
             </div>
             
-            <nav class="flex-1 mt-8 overflow-y-auto">
+            <nav class="flex-1 mt-6 overflow-y-auto scrollbar-hide">
                 <div class="px-6 py-2 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-2">Main Menu</div>
                 <a href="?tab=menu" class="flex items-center px-6 py-4 transition-all group <?php echo $tab == 'menu' ? 'border-r-4 border-[#E4002B] bg-red-50 text-[#E4002B]' : 'text-gray-500 hover:bg-gray-50'; ?>">
                     <span class="mr-4 text-xl group-hover:scale-110 transition-transform">🍗</span>
