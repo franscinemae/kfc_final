@@ -147,19 +147,6 @@ if (isset($_GET['del_promo'])) {
     exit();
 }
 
-// Handle Delete Menu Item
-if (isset($_GET['delete_item'])) {
-    $iid = (int)$_GET['delete_item'];
-    try {
-        executeQuery("DELETE FROM MENU_ITEM WHERE Item_ID = $iid");
-    } catch (Exception $e) {
-        // Soft delete if it has order history
-        executeQuery("UPDATE MENU_ITEM SET Item_IsAvail = 'D' WHERE Item_ID = $iid");
-    }
-    header("Location: admin_settings.php?tab=menu&deleted=1");
-    exit();
-}
-
 // Handle Revoke Staff
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
@@ -206,60 +193,37 @@ $tab = $_GET['tab'] ?? 'staff';
     </style>
 </head>
 <body class="flex">
-    <aside class="w-64 bg-white border-r border-gray-100 h-screen sticky top-0 flex flex-col shadow-sm">
-        <div class="p-8 bg-[#E4002B] flex flex-col items-center justify-center space-y-4">
-            <div class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center p-3 shadow-xl transform rotate-3">
-                <img src="<?php echo $KFC_ASSETS['app_logo'] ?? $PAGE_ASSETS['logo']; ?>" class="w-full">
+    <aside class="w-64 bg-white border-r border-gray-200 h-screen sticky top-0 flex flex-col">
+        <div class="p-6 bg-zinc-900 flex items-center justify-center space-x-2">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
+                <img src="<?php echo $KFC_ASSETS['app_logo']; ?>" class="w-7">
             </div>
-            <div class="text-center">
-                <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic block leading-none">COMMAND HUB</span>
-                <span class="text-white/60 text-[8px] font-black uppercase tracking-[0.3em] mt-1 block">Full Authority</span>
+            <span class="text-white kfc-font text-2xl tracking-tighter uppercase italic">HQ Portal</span>
+        </div>
+        <div class="px-6 py-8">
+            <div class="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-4 flex items-center gap-4 shadow-sm">
+                <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-zinc-900 font-extrabold text-xl shadow-inner border-2 border-white shrink-0">
+                    <?php echo strtoupper(substr($_SESSION['name'], 0, 1)); ?>
+                </div>
+                <div class="min-w-0 overflow-hidden">
+                    <p class="text-[8px] font-black text-[#E4002B] uppercase tracking-[0.2em] leading-none mb-1 truncate"><?php echo $_SESSION['role']; ?></p>
+                    <p class="text-[11px] font-black text-zinc-900 truncate uppercase italic leading-tight"><?php echo $_SESSION['name']; ?></p>
+                </div>
             </div>
         </div>
-
-        <nav class="flex-1 px-4 overflow-y-auto pb-6 mt-6">
-            <div class="px-4 py-2 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-2 opacity-70">Administration</div>
-            <div class="space-y-1">
-                <a href="?tab=staff" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'staff' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
-                    <span class="text-lg">👥</span>
-                    <span class="text-[11px] font-black uppercase tracking-wider italic">Personnel</span>
-                </a>
-                <a href="?tab=customers" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'customers' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
-                    <span class="text-lg">👤</span>
-                    <span class="text-[11px] font-black uppercase tracking-wider italic">User Directory</span>
-                </a>
-                <a href="?tab=branches" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'branches' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
-                    <span class="text-lg">🏪</span>
-                    <span class="text-[11px] font-black uppercase tracking-wider italic">Network Map</span>
-                </a>
-                <a href="?tab=menu" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'menu' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
-                    <span class="text-lg">🍗</span>
-                    <span class="text-[11px] font-black uppercase tracking-wider italic">Master Menu</span>
-                </a>
-                <a href="?tab=promos" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'promos' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
-                    <span class="text-lg">🔥</span>
-                    <span class="text-[11px] font-black uppercase tracking-wider italic">Campaigns</span>
-                </a>
-                <a href="?tab=reports" class="flex items-center gap-4 px-6 py-4 rounded-2xl transition-all <?php echo $tab == 'reports' ? 'bg-red-50 text-[#E4002B] font-black italic shadow-sm' : 'text-zinc-600 hover:bg-gray-50 hover:text-zinc-900'; ?>">
-                    <span class="text-lg">📈</span>
-                    <span class="text-[11px] font-black uppercase tracking-wider italic">Intelligence</span>
-                </a>
-            </div>
-        </nav>
-
-        <div class="p-6 border-t border-gray-100 bg-white mt-auto">
-            <div class="bg-gray-50 rounded-2xl p-4 flex items-center gap-3 mb-4 border border-gray-100/50">
-                <div class="w-11 h-11 bg-amber-500 rounded-full flex items-center justify-center font-black text-xl shrink-0 border-2 border-white shadow-md text-zinc-900 overflow-hidden leading-none italic">
-                    <span class="mt-0.5"><?php echo strtoupper($_SESSION['name'][0]); ?></span>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-[9px] font-black text-[#E4002B] uppercase tracking-widest leading-none mb-1"><?php echo $_SESSION['role']; ?></p>
-                    <p class="text-[11px] font-extrabold text-gray-900 truncate tracking-tighter uppercase italic"><?php echo strtolower($_SESSION['name']); ?></p>
-                </div>
-            </div>
-            <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
+        <div class="flex-1">
+            <div class="px-6 py-2 text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Navigation</div>
+            <a href="?tab=staff" class="flex items-center px-6 py-4 <?php echo $tab == 'staff' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">👥 Personnel</a>
+            <a href="?tab=customers" class="flex items-center px-6 py-4 <?php echo $tab == 'customers' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">👤 Users</a>
+            <a href="?tab=branches" class="flex items-center px-6 py-4 <?php echo $tab == 'branches' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">🏪 Branches</a>
+            <a href="?tab=menu" class="flex items-center px-6 py-4 <?php echo $tab == 'menu' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">🍗 Menu</a>
+            <a href="?tab=promos" class="flex items-center px-6 py-4 <?php echo $tab == 'promos' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">🔥 Promos</a>
+            <a href="?tab=reports" class="flex items-center px-6 py-4 <?php echo $tab == 'reports' ? 'border-l-4 border-[#E4002B] bg-red-50 text-[#E4002B] font-black italic' : 'text-zinc-600 hover:bg-gray-50'; ?>">📈 Reports</a>
+        </div>
+        <div class="p-6 border-t border-gray-100 mt-auto">
+             <a href="logout.php" class="flex items-center justify-center gap-3 bg-zinc-900 text-white w-full py-4 rounded-[1.5rem] kfc-font text-lg uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-lg shadow-zinc-200">
                 Logout
-            </a>
+             </a>
         </div>
     </aside>
 
@@ -306,19 +270,18 @@ $tab = $_GET['tab'] ?? 'staff';
                             <p class="text-xs text-zinc-400 uppercase font-black italic tracking-tighter"><?php echo $ps['Role_Name']; ?> @ <?php echo $ps['Brnch_Name']; ?></p>
                         </div>
                         <div class="flex gap-2">
-                             <?php if($ps['Staff_Status'] == 'Pending Approval'): ?>
-                                <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
-                                   <div class="flex flex-col items-end gap-2 text-right">
-                                       <div class="bg-zinc-800 text-amber-500 px-5 py-3 rounded-2xl text-[9px] font-black uppercase italic tracking-widest flex items-center gap-3 border border-zinc-700 shadow-xl">
-                                           <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
-                                           Pending Field Management Verification
-                                       </div>
-                                        <p class="text-[8px] text-zinc-500 font-bold uppercase italic tracking-tighter">HQ Oversight Only</p>
-                                   </div>
-                                <?php else: ?>
-                                   <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
-                                   <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
-                                <?php endif; ?>
+                              <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
+                                 <div class="flex flex-col items-end gap-2 text-right">
+                                     <div class="bg-zinc-800 text-amber-500 px-5 py-3 rounded-2xl text-[9px] font-black uppercase italic tracking-widest flex items-center gap-3 border border-zinc-700 shadow-xl">
+                                         <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                                         Pending Field Management Verification
+                                     </div>
+                                      <p class="text-[8px] text-zinc-500 font-bold uppercase italic tracking-tighter">HQ Oversight Only</p>
+                                 </div>
+                             <?php else: ?>
+                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
+                                 <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
+                             <?php endif; ?>
                              <?php else: ?>
                                  <a href="?tab=staff&confirm_revoke=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 shadow-lg shadow-red-900/20">Confirm</a>
                                  <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Dismiss</a>
@@ -631,7 +594,7 @@ $tab = $_GET['tab'] ?? 'staff';
                 <?php 
                 $search = safeEscape($_GET['search'] ?? '');
                 $cat_filter = safeEscape($_GET['category'] ?? 'All');
-                $menu_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail != 'D'";
+                $menu_sql = "SELECT * FROM MENU_ITEM WHERE 1=1";
                 if ($search) {
                     $menu_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
                 }
@@ -668,10 +631,7 @@ $tab = $_GET['tab'] ?? 'staff';
                             $js_item = $item;
                             $js_item['mapped_image'] = $mapped_image;
                         ?>
-                        <div class="absolute bottom-4 left-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
-                            <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Edit</button>
-                            <a href="?tab=menu&delete_item=<?php echo $item['Item_ID']; ?>" onclick="return confirm('Permanently delete this item?')" class="bg-red-600/90 backdrop-blur text-white px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Delete</a>
-                        </div>
+                        <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="absolute bottom-4 left-4 bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">Edit Info</button>
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
                          <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
