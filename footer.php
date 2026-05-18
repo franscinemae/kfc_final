@@ -4,7 +4,11 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-white/10 pb-12">
             <!-- Branding column -->
             <div>
-                <img src="https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop" class="h-10 brightness-0 invert opacity-80 mb-6 rounded-full">
+                <?php if (isset($PAGE_ASSETS['logo'])): ?>
+                    <img src="<?php echo $PAGE_ASSETS['logo']; ?>" alt="KFC Logo" class="h-10 brightness-0 invert opacity-80 mb-6 rounded-full">
+                <?php else: ?>
+                    <img src="pics/logo.png" alt="KFC Logo" class="h-10 brightness-0 invert opacity-80 mb-6 rounded-full">
+                <?php endif; ?>
             </div>
 
             <!-- KFC Links -->

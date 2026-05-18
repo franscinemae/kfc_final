@@ -10,7 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
  */
 $servername = "localhost"; 
 $username = "root";
-$password = "Cine92004"; 
+$password = ""; 
 $dbname = "kfc_delivery";
 $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;
@@ -18,34 +18,31 @@ $db_active = false;
 // Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
     'logo' => 'pics/logo.png',
-    'hero_img' => 'pics/buckets.jpg',
-    'colonel_icon' => 'pics/buckets.jpg',
+    'hero_img' => 'pics/6pcs bucket.jpg',
+    'colonel_icon' => 'pics/FAMBOWL.jpg',
     'fallback_img' => 'pics/1pc chicken.jpg',
     
     // Featured Items
     'item_chicken' => 'pics/1pc chicken.jpg',
     'item_zinger' => 'pics/zinger burger.jpg',
-    'item_loaded' => 'pics/fully.jpg',
+    'item_loaded' => 'pics/FULLY-LOADED.jpg',
     
     // Categories
-    'cat_buckets' => 'pics/buckets.jpg',             
+    'cat_buckets' => 'pics/6pcs bucket.jpg',             
     'cat_chicken' => 'pics/1pc chicken.jpg',
     'cat_burgers' => 'pics/zinger burger.jpg',
     'cat_snacks' => 'pics/CF-LARGE.jpg',
-    'cat_drinks' => 'pics/fizz.jpg'
+    'cat_drinks' => 'pics/ST-LARGE.jpg'
 ];
 
 $ITEM_PICS_MAP = [
-    '6-PC BUCKET MEAL' => 'pics/6pcs bucket.jpg',
-    '6-PC BUCKET COMBO' => 'pics/6pcs bucket.jpg',
-    '8-PC BUCKET MEAL' => 'pics/8pcs bucket.jpg',
-    '8-PC BUCKET COMBO' => 'pics/8pcs bucket.jpg',
-    '10-PC BUCKET MEAL' => 'pics/10pcs.jpg',
+    '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
+    '8-PC BUCKET' => 'pics/8pcs bucket.jpg',
+    '10-PC BUCKET' => 'pics/10pcs.jpg',
+    '1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
+    '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
     'ZINGER BURGER' => 'pics/zinger burger.jpg',
-    'GARLIC BUTTER TWISTER' => 'pics/zinger burger.jpg',
     'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
-    '1PC CHICKEN MEAL' => 'pics/1pc chicken.jpg',
-    '2PC CHICKEN MEAL' => 'pics/2pcs chicken.jpg',
 ];
 
 // Try MySQL Connection

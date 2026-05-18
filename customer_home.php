@@ -372,13 +372,15 @@ $tab = $_GET['tab'] ?? 'menu';
                         
                         if (isset($ITEM_PICS_MAP[$item_name_up])) {
                             $item_img = $ITEM_PICS_MAP[$item_name_up];
-                        } elseif (empty($item_img) || strpos($item_img, 'pics/') !== false || strpos($item_img, 'item_') !== false) {
+                        } elseif (!empty($item_img) && (strpos($item_img, 'http') === 0 || strpos($item_img, 'pics/') === 0)) {
+                            // Keep it as is if it looks like a valid URL or already has the pics/ prefix
+                        } else {
+                            // Smart mapping based on keywords if no image is found
                             $lower_name = strtolower($item['Item_Name']);
-                            if (strpos($lower_name, 'chicken') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
-                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500';
-                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500';
-                            elseif (strpos($lower_name, 'meal') !== false) $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500';
-                            else $item_img = 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'; // Default
+                            if (strpos($lower_name, 'chicken') !== false) $item_img = $PAGE_ASSETS['item_chicken'];
+                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $PAGE_ASSETS['item_zinger'];
+                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $PAGE_ASSETS['item_chicken']; // Default to chicken pic for generic bucket
+                            else $item_img = $PAGE_ASSETS['item_chicken']; // Ultimate fallback
                         }
                         $item['Display_Image'] = $item_img;
                     ?>
