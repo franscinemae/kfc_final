@@ -1,20 +1,11 @@
 <?php
 require_once __DIR__ . '/auth.php';
-
-// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
-$PAGE_ASSETS = [
-    'logo' => 'https://logo.clearbit.com/kfc.com',
-    'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
-    'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-    'item_bucket' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-    'fallback_img' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500'
-];
+require_once __DIR__ . '/assets.php';
 
 checkRole(['Customer']);
 
-// Verify session branch still exists
-if (isset($_SESSION['selected_branch_id'])) {
+// Verify session branch still exists (Only if database is active)
+if ($db_active && isset($_SESSION['selected_branch_id'])) {
     $br_id = (int)$_SESSION['selected_branch_id'];
     $br_check = executeQuery("SELECT Brnch_ID FROM BRANCH WHERE Brnch_ID = $br_id");
     if (!$br_check || $br_check->num_rows == 0) {
@@ -25,12 +16,14 @@ if (isset($_SESSION['selected_branch_id'])) {
 
 $cust_id = $_SESSION['user_id'];
 
-// Verify customer exists to prevent foreign key errors with stale sessions
-$verify_cust = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_ID = $cust_id");
-if (!$verify_cust || $verify_cust->num_rows == 0) {
-    session_destroy();
-    header("Location: login.php?error=Session+Invalid.+Please+login+again.");
-    exit();
+// Verify customer exists to prevent foreign key errors with stale sessions (Only if database is active)
+if ($db_active) {
+    $verify_cust = executeQuery("SELECT Cust_ID FROM CUSTOMER WHERE Cust_ID = $cust_id");
+    if (!$verify_cust || $verify_cust->num_rows == 0) {
+        session_destroy();
+        header("Location: login.php?error=Session+Invalid.+Please+login+again.");
+        exit();
+    }
 }
 
 // Handle Cart Logic
@@ -101,21 +94,6 @@ if ($search) {
     $item_sql .= " AND Item_Categ = '" . safeEscape($active_categ) . "'";
 }
 $items_result = executeQuery($item_sql);
-
-// --- START ITEM IMAGE CONFIGURATION ---
-// You can map your item names to high-quality URLs here.
-// These will override any broken links or missing images in the database.
-$ITEM_PICS_MAP = [
-    '6-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    '6-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    '8-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-    '8-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-    'ZINGER BURGER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-    'GARLIC BUTTER TWISTER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-    'FAMOUS BOWL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    // Add more item names here exactly as they are in the database!
-];
-// --- END ITEM IMAGE CONFIGURATION ---
 
 // Handle Customer Profile Update
 if (isset($_POST['update_profile'])) {

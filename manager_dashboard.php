@@ -1,10 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-
-// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
-$PAGE_ASSETS = [
-    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop'
-];
+require_once __DIR__ . '/assets.php';
 
 checkRole(['Branch Manager', 'Admin']);
 

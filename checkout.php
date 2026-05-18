@@ -1,10 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-
-// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
-$PAGE_ASSETS = [
-    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop'
-];
+require_once __DIR__ . '/assets.php';
 
 checkRole(['Customer']);
 
@@ -185,17 +181,6 @@ if (isset($_POST['place_order'])) {
                                 <div class="flex items-center gap-6">
                                     <div class="w-20 h-20 bg-zinc-50 rounded-2xl overflow-hidden">
                                         <?php 
-                                        // Consistency with mapping in customer_home.php
-                                        $ITEM_PICS_MAP = [
-                                            '6-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-                                            '6-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-                                            '8-PC BUCKET MEAL' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-                                            '8-PC BUCKET COMBO' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-                                            'ZINGER BURGER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-                                            'GARLIC BUTTER TWISTER' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-                                            'FAMOUS BOWL' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-                                        ];
-
                                         $item_img = $item['image'];
                                         $item_name_up = strtoupper($item['name']);
 

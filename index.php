@@ -1,24 +1,6 @@
 <?php
 session_start();
-
-// Define assets locally - You can change these URLs or replace them with local paths (e.g., 'pics/logo.png')
-$PAGE_ASSETS = [
-    'logo' => 'https://images.unsplash.com/photo-1513639732840-c9d86f4971c4?q=80&w=200&h=200&fit=crop',
-    'hero_img' => 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1000',
-    'colonel_icon' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=100',
-    
-    // Featured Items
-    'item_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500',
-    'item_zinger' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=500',
-    'item_loaded' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=500',
-    
-    // Categories
-    'cat_buckets' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500',
-    'cat_chicken' => 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
-    'cat_burgers' => 'https://images.unsplash.com/photo-1521305916504-4a1121188589?w=500',
-    'cat_snacks' => 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500',
-    'cat_drinks' => 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?w=500'
-];
+require_once __DIR__ . '/assets.php';
 
 // If already logged in, redirect to appropriate dashboard
 if (isset($_SESSION['role'])) {
