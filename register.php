@@ -128,7 +128,7 @@ if (isset($_POST['register'])) {
             <div class="mb-6 mt-4">
                 <div class="w-12 h-1 bg-[#E4002B] mb-4"></div>
                 <h1 class="kfc-font text-4xl text-zinc-900 uppercase italic mb-1">Register</h1>
-                <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">New Customer Account</p>
+                <p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">New Account</p>
             </div>
 
             <?php if(!empty($errors)): ?>
