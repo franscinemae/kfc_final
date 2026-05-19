@@ -17,7 +17,7 @@ $db_active = false;
 
 // Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
-    'logo' => 'logo.png', // Local logo file in the project directory
+    'logo' => 'logo.png', 
     'hero_img' => 'colonel.jpg',
     'colonel_icon' => 'logo.png',
     'fallback_img' => 'colonel.jpg',

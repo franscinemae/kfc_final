@@ -4,7 +4,7 @@ session_start();
 $PAGE_ASSETS = [
     'logo' => 'pics/logo.png',
     'hero_img' => 'pics/colonel.jpg',
-    'colonel_icon' => 'pics/colonel.jpg',
+    'colonel_icon' => 'pics/colonel1.jpg',
     'fallback_img' => 'pics/logo.png',
     
     // Featured Items
@@ -13,7 +13,7 @@ $PAGE_ASSETS = [
     'item_loaded' => 'pics/fully.jpg',
     
     // Categories
-    'cat_buckets' => 'pics/buckets.jpg',             
+    'cat_buckets' => 'pics/buckets.png',             
     'cat_chicken' => 'pics/1pc chicken.jpg',
     'cat_burgers' => 'pics/zinger burger.jpg',
     'cat_snacks' => 'pics/CF-LARGE.jpg',
