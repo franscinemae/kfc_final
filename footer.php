@@ -1,7 +1,7 @@
 <!-- SHARED FOOTER COMPONENT -->
-<footer class="bg-zinc-900 text-white pt-12 pb-6 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 md:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-white/10 pb-12">
+<footer class="bg-zinc-900 text-white <?php echo isset($FOOTER_COMPACT) ? 'pt-8 pb-4' : 'pt-12 pb-6'; ?> mt-auto">
+    <div class="<?php echo isset($FOOTER_COMPACT) ? 'max-w-full' : 'max-w-7xl'; ?> mx-auto px-4 md:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 <?php echo isset($FOOTER_COMPACT) ? 'pb-8' : 'border-b border-white/10 pb-12'; ?>">
             <!-- Branding column -->
             <div>
                 <?php if (isset($GLOBALS['PAGE_ASSETS']['logo'])): ?>

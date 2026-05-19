@@ -804,6 +804,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             <?php endwhile; ?>
         </div>
         <?php endif; ?>
+        <?php $FOOTER_COMPACT = true; include 'footer.php'; ?>
     </main>
     <script>
         function editStaff(s) {

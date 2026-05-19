@@ -58,7 +58,6 @@ function formatKitchenItems($order_id) {
         $html .= "</div>";
     }
     return $html;
-    
 }
 
 $pending_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Received'")->fetch_assoc()['c'] ?? 0;
@@ -162,6 +161,7 @@ $prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_
             </div>
         <?php endif; ?>
     </div>
+    <?php $FOOTER_COMPACT = true; include 'footer.php'; ?>
     <script>
         let lastSyncState = "";
         async function syncKDS() {

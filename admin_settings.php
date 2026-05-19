@@ -942,6 +942,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             </div>
 
         <?php endif; ?>
+        <?php $FOOTER_COMPACT = true; include 'footer.php'; ?>
     </main>
     <script>
         function editStaff(staff) {
