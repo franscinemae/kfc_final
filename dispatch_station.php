@@ -246,6 +246,7 @@ function formatDispatchItems($order_id) {
                 <?php endif; ?>
             </div>
         </div>
+        <?php $FOOTER_COMPACT = true; include 'footer.php'; ?>
     </main>
     <script>
         async function syncDispatch() {
