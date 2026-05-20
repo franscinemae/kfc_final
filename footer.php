@@ -7,7 +7,7 @@
                 <?php if (isset($GLOBALS['PAGE_ASSETS']['logo'])): ?>
                     <img src="<?php echo $GLOBALS['PAGE_ASSETS']['logo']; ?>" alt="KFC Logo" class="h-10 brightness-0 invert opacity-80 mb-6 rounded-full">
                 <?php else: ?>
-                    <img src="pics/logo.png" alt="KFC Logo" class="h-10 brightness-0 invert opacity-80 mb-6 rounded-full">
+                    <img src="pics/colonel.png" alt="KFC Logo" class="h-10 brightness-0 invert opacity-80 mb-6 rounded-full">
                 <?php endif; ?>
             </div>
 

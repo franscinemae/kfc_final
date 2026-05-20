@@ -17,23 +17,26 @@ $db_active = false;
 
 // Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
-    'logo' => 'https://logos-world.net/wp-content/uploads/2020/04/KFC-Logo.png',
-    'hero_img' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Static/HomeBanner/Buckets.jpg',
-    'colonel_icon' => 'https://cdn-icons-png.flaticon.com/512/732/732240.png',
-    'fallback_img' => 'https://cdn-icons-png.flaticon.com/512/135/135161.png',
+    'logo' => 'logo.png', 
+    'hero_img' => 'colonel.png',
+    'colonel_icon' => 'colonel.png',
+    'fallback_img' => 'colonel.png',
     
     // Featured Items
     'item_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
     'item_zinger' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/Zinger.png',
-    'item_loaded' => 'https://www.kfc.com.ph/en/menu/fully_loaded_meal',
+    'item_loaded' => 'fully.jpg',
     
     // Categories
-    'cat_buckets' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Buckets.jpg',             
+    'cat_buckets' => 'buckets.png',             
     'cat_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
     'cat_burgers' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Burgers-Sandwiches.jpg',
     'cat_snacks' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Snacks.jpg',
     'cat_drinks' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Drinks.jpg'
 ];
+
+ 
+
 
 $ITEM_PICS_MAP = [
     '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
@@ -43,7 +46,12 @@ $ITEM_PICS_MAP = [
     '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
     'ZINGER BURGER' => 'pics/zinger burger.jpg',
     'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
-    'LARGE FRIES' => 'pics/large fries.jpg'
+    'LARGE FRIES' => 'pics/CF-LARGE.jpg',
+    'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
+    'TWISTER' => 'pics/twister.jpg',
+    'ICED TEA' => 'pics/ice tea.jpg',
+    'REAL MANGO FIZZ' => 'pics/mango fizz.jpg'
+
 ];
 
 $GLOBALS['PAGE_ASSETS'] = $PAGE_ASSETS;
