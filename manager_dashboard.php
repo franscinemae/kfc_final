@@ -583,22 +583,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     $item_name_raw = $item['Item_Name'] ?? '';
                     $item_name_up = strtoupper((string)$item_name_raw);
                     
-                    // Priority 1: Map (User's preferred pictures)
-                    if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                        $display_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                    }
-                    // Priority 2: Database image (if defined)
-                    elseif (!empty($item_img) && (strpos((string)$item_img, 'http') === 0 || strpos((string)$item_img, 'pics/') === 0 || strpos((string)$item_img, 'uploads/') === 0)) {
-                        $display_img = $item_img;
-                    } 
-                    // Priority 3: Fallback smart mapping
-                    else {
-                        $lower_name = strtolower((string)$item_name_raw);
-                        if (strpos($lower_name, 'chicken') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
-                        elseif (strpos($lower_name, 'bucket') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        else $display_img = $GLOBALS['PAGE_ASSETS']['fallback_img'];
-                    }
+                    $display_img = resolveItemImage($item_img, $item_name_raw);
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">

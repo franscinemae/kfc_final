@@ -82,6 +82,10 @@ if (isset($_POST['update_menu_item'])) {
     $price = (float)$_POST['price'];
     $image = safeEscape($_POST['image']);
     
+    $req_recipe = isset($_POST['req_recipe']) ? 'Y' : 'N';
+    $req_sides = isset($_POST['req_sides']) ? 'Y' : 'N';
+    $req_drinks = isset($_POST['req_drinks']) ? 'Y' : 'N';
+    
     // Handle File Upload
     if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] == 0) {
         $target_dir = "uploads/";
@@ -95,7 +99,7 @@ if (isset($_POST['update_menu_item'])) {
         }
     }
     
-    $sql = "UPDATE MENU_ITEM SET Item_Name='$name', Item_Categ='$category', Item_Desc='$desc', Item_Price=$price, Item_Image='$image' WHERE Item_ID=$id";
+    $sql = "UPDATE MENU_ITEM SET Item_Name='$name', Item_Categ='$category', Item_Desc='$desc', Item_Price=$price, Item_Image='$image', Item_Req_Recipe='$req_recipe', Item_Req_Sides='$req_sides', Item_Req_Drinks='$req_drinks' WHERE Item_ID=$id";
     executeQuery($sql);
     header("Location: admin_settings.php?tab=menu&updated=1");
     exit();
@@ -110,9 +114,13 @@ if (isset($_POST['add_menu_item'])) {
     $price = (float)$_POST['price'];
     $image = safeEscape($_POST['image']);
     
+    $req_recipe = isset($_POST['req_recipe']) ? 'Y' : 'N';
+    $req_sides = isset($_POST['req_sides']) ? 'Y' : 'N';
+    $req_drinks = isset($_POST['req_drinks']) ? 'Y' : 'N';
+    
     // Temporary Insert to get the last ID for unique filename
-    $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image) 
-            VALUES ('$name', '$category', '$desc', $price, 'Y', '')";
+    $sql = "INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image, Item_Req_Recipe, Item_Req_Sides, Item_Req_Drinks) 
+            VALUES ('$name', '$category', '$desc', $price, 'Y', '', '$req_recipe', '$req_sides', '$req_drinks')";
     executeQuery($sql);
     $new_id = $conn->insert_id;
     
@@ -565,7 +573,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
-                        <select name="category" id="edit-item-categ" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
+                        <select name="category" id="edit-item-categ" required onchange="handleCategoryRequirementChange(this, 'edit-')" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
                             <option>Buckets</option>
                             <option>Chicken Meals</option>
                             <option>Burgers & Sandwiches</option>
@@ -598,6 +606,25 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                              onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
                              class="h-full object-cover w-full">
                     </div>
+                    
+                    <div class="md:col-span-3 bg-red-50/40 p-4 rounded-xl border border-red-100">
+                        <span class="block text-[10px] font-black text-gray-500 uppercase mb-3">Customization Requirements</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_recipe" id="edit-req-recipe" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Chicken Recipe choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_sides" id="edit-req-sides" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Fixins / Sides choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_drinks" id="edit-req-drinks" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Drink / Beverage choices</span>
+                            </label>
+                        </div>
+                    </div>
+                    
                     <div class="md:col-span-3 flex justify-end gap-4 mt-4">
                         <button type="submit" class="bg-zinc-900 text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">Update Changes</button>
                     </div>
@@ -614,7 +641,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
-                        <select name="category" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold appearance-none">
+                        <select name="category" required onchange="handleCategoryRequirementChange(this, 'add-')" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold appearance-none">
                             <option>Buckets</option>
                             <option>Chicken Meals</option>
                             <option>Burgers & Sandwiches</option>
@@ -647,6 +674,25 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                              onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
                              class="h-full object-cover w-full opacity-50">
                     </div>
+                    
+                    <div class="md:col-span-3 bg-red-50/40 p-4 rounded-xl border border-red-100">
+                        <span class="block text-[10px] font-black text-gray-500 uppercase mb-3">Customization Requirements</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_recipe" id="add-req-recipe" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Chicken Recipe choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_sides" id="add-req-sides" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Fixins / Sides choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_drinks" id="add-req-drinks" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Drink / Beverage choices</span>
+                            </label>
+                        </div>
+                    </div>
+                    
                     <div class="md:col-span-3 flex justify-end gap-4 mt-4">
                         <button type="button" onclick="document.getElementById('menu-modal').classList.add('hidden')" class="text-[10px] font-black uppercase text-gray-400 hover:underline">Cancel</button>
                         <button type="submit" class="bg-[#E4002B] text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-105 transition-all">Register Item</button>
@@ -696,22 +742,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     $item_name_up = strtoupper((string)$item_name_raw);
                     $item_img = $item['Item_Image'] ?? '';
                     
-                    // Priority 1: Map (User's preferred pictures)
-                    if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                        $mapped_image = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                    } 
-                    // Priority 2: Database image (if defined)
-                    elseif (!empty($item_img) && (strpos((string)$item_img, 'http') === 0 || strpos((string)$item_img, 'pics/') === 0 || strpos((string)$item_img, 'uploads/') === 0)) {
-                        $mapped_image = $item_img;
-                    } 
-                    // Priority 3: Fallback smart mapping
-                    else {
-                        $lower_name = strtolower((string)$item_name_raw);
-                        if (strpos($lower_name, 'chicken') !== false) $mapped_image = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $mapped_image = $GLOBALS['PAGE_ASSETS']['item_zinger'];
-                        elseif (strpos($lower_name, 'bucket') !== false) $mapped_image = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        else $mapped_image = $GLOBALS['PAGE_ASSETS']['fallback_img'];
-                    }
+                    $mapped_image = resolveItemImage($item_img, $item_name_raw);
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
@@ -1006,6 +1037,10 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
              document.getElementById('edit-item-image').value = item.Item_Image;
              document.getElementById('edit-item-preview').src = item.mapped_image;
              
+             if (document.getElementById('edit-req-recipe')) document.getElementById('edit-req-recipe').checked = (item.Item_Req_Recipe === 'Y');
+             if (document.getElementById('edit-req-sides')) document.getElementById('edit-req-sides').checked = (item.Item_Req_Sides === 'Y');
+             if (document.getElementById('edit-req-drinks')) document.getElementById('edit-req-drinks').checked = (item.Item_Req_Drinks === 'Y');
+             
              document.getElementById('edit-menu-modal').classList.remove('hidden');
              window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1015,6 +1050,33 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             editImgInput.addEventListener('input', function(e) {
                 document.getElementById('edit-item-preview').src = e.target.value;
             });
+        }
+
+        function handleCategoryRequirementChange(selectElement, prefix) {
+            const cat = selectElement.value.toLowerCase();
+            const reqRecipe = document.getElementById(prefix + 'req-recipe');
+            const reqSides = document.getElementById(prefix + 'req-sides');
+            const reqDrinks = document.getElementById(prefix + 'req-drinks');
+            
+            if (!reqRecipe || !reqSides || !reqDrinks) return;
+            
+            if (cat.includes('chicken') || cat.includes('bucket')) {
+                reqRecipe.checked = true;
+                reqSides.checked = true;
+                reqDrinks.checked = true;
+            } else if (cat.includes('burger') || cat.includes('sandwiches')) {
+                reqRecipe.checked = false;
+                reqSides.checked = true;
+                reqDrinks.checked = true;
+            } else if (cat.includes('drink')) {
+                reqRecipe.checked = false;
+                reqSides.checked = false;
+                reqDrinks.checked = true;
+            } else {
+                reqRecipe.checked = false;
+                reqSides.checked = false;
+                reqDrinks.checked = false;
+            }
         }
 
         function previewFile(input, previewId) {

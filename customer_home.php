@@ -370,22 +370,7 @@ $tab = $_GET['tab'] ?? 'menu';
                         $item_name_up = strtoupper($item['Item_Name']);
                         $item_img_val = $item['Display_Image'];
                         
-                        // Priority 1: Map (User's preferred pictures)
-                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                        } 
-                        // Priority 2: Database image (if defined)
-                        elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
-                            $item_img = $item_img_val;
-                        } 
-                        // Priority 3: Fallback smart mapping
-                        else {
-                            $lower_name = strtolower($item['Item_Name']);
-                            if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
-                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                            else $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        }
+                        $item_img = resolveItemImage($item_img_val, $item['Item_Name']);
                         $item['Display_Image'] = $item_img;
                     ?>
                     <div class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
@@ -397,7 +382,7 @@ $tab = $_GET['tab'] ?? 'menu';
                             <div class="mt-auto">
                                 <span class="text-lg font-bold text-gray-600 block mb-6">₱<?php echo number_format($item['Item_Price'], 2); ?></span>
                                 <button onclick='event.stopPropagation(); openPersonalize(<?php echo json_encode($item); ?>)' class="w-full bg-[#E4002B] text-white py-4 rounded-xl shadow-lg shadow-red-100 hover:bg-zinc-900 transition-all flex items-center justify-center gap-3 group/btn">
-                                    <span class="text-[10px] font-black uppercase tracking-widest italic">Add to Cart</span>
+                                    <span class="text-[10px] font-black uppercase tracking-widest italic">Add to Bucket</span>
                                     <svg class="w-4 h-4 group-hover/btn:rotate-90 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
                                 </button>
                             </div>
@@ -693,6 +678,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     <?php endwhile; ?>
                 </div>
             <?php endif; ?>
+            <?php $FOOTER_COMPACT = true; include 'footer.php'; ?>
         </main>
     </div>
 
@@ -701,7 +687,7 @@ $tab = $_GET['tab'] ?? 'menu';
         <div class="bg-white rounded-[3rem] w-full max-w-xl overflow-hidden shadow-2xl relative">
             <div class="h-4 bg-[#E4002B] w-full"></div>
             <div class="p-10">
-                <h2 class="kfc-font text-4xl italic uppercase mb-2">Select a Branch</h2>
+                <h2 class="kfc-font text-4xl italic uppercase mb-2">Find Your Bucket</h2>
                 <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-10">Select the nearest KFC store for delivery</p>
                 
                 <form method="POST" class="space-y-6">
@@ -725,7 +711,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="pt-6">
-                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Select  Branch</button>
+                         <button type="submit" class="w-full bg-black text-white py-5 rounded-2xl kfc-font text-2xl italic uppercase tracking-tighter hover:bg-[#E4002B] transition-all">Secure My Branch</button>
                          <?php if(isset($_SESSION['selected_branch_id'])): ?>
                             <button type="button" onclick="document.getElementById('branch-modal').classList.add('hidden')" class="w-full mt-4 text-gray-400 font-bold text-xs uppercase hover:underline">Keep Current Branch</button>
                          <?php endif; ?>
@@ -824,7 +810,7 @@ $tab = $_GET['tab'] ?? 'menu';
                     </div>
                     
                     <div class="mt-8 sticky bottom-0 bg-white/95 backdrop-blur-md pt-4 border-t border-gray-100">
-                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Cart</button>
+                         <button type="submit" class="w-full bg-[#E4002B] text-white py-5 rounded-[2.5rem] kfc-font text-2x italic uppercase tracking-tighter shadow-xl shadow-red-200 hover:scale-[1.01] active:scale-95 transition-all">Add to Bucket</button>
                     </div>
                 </form>
             </div>
@@ -908,15 +894,15 @@ $tab = $_GET['tab'] ?? 'menu';
             const name = item.Item_Name.toLowerCase();
 
             // Recipe selection logic
-            const isChicken = categ.includes('chicken') || name.includes('bucket') || categ.includes('buckets');
+            const isChicken = item.Item_Req_Recipe === 'Y' || (item.Item_Req_Recipe !== 'N' && (categ.includes('chicken') || name.includes('bucket') || categ.includes('buckets')));
             document.getElementById('recipe-section').style.display = isChicken ? 'block' : 'none';
 
             // Distribution of Fixins calculation
-            const hasSides = name.includes('combo') || name.includes('bucket') || categ.includes('meals') || name.includes('meal');
+            const hasSides = item.Item_Req_Sides === 'Y' || (item.Item_Req_Sides !== 'N' && (name.includes('combo') || name.includes('bucket') || categ.includes('meals') || name.includes('meal')));
             document.getElementById('sides-section').style.display = hasSides ? 'block' : 'none';
 
             // Drinks logic
-            const hasDrinks = name.includes('combo') || name.includes('bucket') || name.includes('meal') || categ.includes('drinks');
+            const hasDrinks = item.Item_Req_Drinks === 'Y' || (item.Item_Req_Drinks !== 'N' && (name.includes('combo') || name.includes('bucket') || name.includes('meal') || categ.includes('drinks')));
             document.getElementById('drinks-section').style.display = hasDrinks ? 'block' : 'none';
             
             // Adjust "Required" labels and generate radio/checkbox inputs

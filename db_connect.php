@@ -16,6 +16,7 @@ $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;
 
 // Global Assets Configuration for KFC PH Delivery Platform
+// Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
     'logo' => 'logo.png', 
     'hero_img' => 'colonel.png',
@@ -26,17 +27,14 @@ $PAGE_ASSETS = [
     'item_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
     'item_zinger' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/Zinger.png',
     'item_loaded' => 'fully.jpg',
-    
+
     // Categories
-    'cat_buckets' => 'buckets.png',             
+    'cat_buckets' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Buckets.jpg',             
     'cat_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
     'cat_burgers' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Burgers-Sandwiches.jpg',
     'cat_snacks' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Snacks.jpg',
     'cat_drinks' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Drinks.jpg'
 ];
-
- 
-
 
 $ITEM_PICS_MAP = [
     '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
@@ -46,12 +44,7 @@ $ITEM_PICS_MAP = [
     '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
     'ZINGER BURGER' => 'pics/zinger burger.jpg',
     'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
-    'LARGE FRIES' => 'pics/CF-LARGE.jpg',
-    'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
-    'TWISTER' => 'pics/twister.jpg',
-    'ICED TEA' => 'pics/ice tea.jpg',
-    'REAL MANGO FIZZ' => 'pics/mango fizz.jpg'
-
+    'LARGE FRIES' => 'pics/large fries.jpg'
 ];
 
 $GLOBALS['PAGE_ASSETS'] = $PAGE_ASSETS;
@@ -63,6 +56,19 @@ try {
     if ($conn && !$conn->connect_error) {
         $conn->set_charset("utf8mb4");
         $db_active = true;
+        
+        // Auto-migration: ensure customization requirement columns exist
+        $cols = [
+            'Item_Req_Recipe' => "VARCHAR(1) DEFAULT 'N'",
+            'Item_Req_Sides' => "VARCHAR(1) DEFAULT 'N'",
+            'Item_Req_Drinks' => "VARCHAR(1) DEFAULT 'N'"
+        ];
+        foreach ($cols as $colName => $def) {
+            $check = $conn->query("SHOW COLUMNS FROM MENU_ITEM LIKE '$colName'");
+            if ($check && $check->num_rows == 0) {
+                $conn->query("ALTER TABLE MENU_ITEM ADD COLUMN `$colName` $def");
+            }
+        }
     } else {
         throw new Exception($conn ? $conn->connect_error : "Connection failed");
     }
@@ -123,6 +129,47 @@ function executeQuery($sql) {
 function getLastInsertId() {
     global $conn;
     return $conn->insert_id;
+}
+
+function resolveItemImage($img_val, $item_name_raw = '') {
+    $item_name_up = strtoupper((string)$item_name_raw);
+    
+    // Check if db image is defined and has valid path
+    if (!empty($img_val)) {
+        $img_val = (string)$img_val;
+        if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
+            return $img_val;
+        }
+        if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
+            return ltrim($img_val, '/');
+        }
+        // Check local directories relative to the root
+        if (file_exists(__DIR__ . '/pics/' . $img_val)) {
+            return 'pics/' . $img_val;
+        }
+        if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
+            return 'uploads/' . $img_val;
+        }
+        if (file_exists(__DIR__ . '/' . $img_val)) {
+            return $img_val;
+        }
+        return $img_val;
+    }
+    
+    // Priority 2: Use mapping
+    if (!empty($item_name_up) && isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+        return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+    }
+    
+    // Priority 3: Fallback smart mapping
+    if (!empty($item_name_raw)) {
+        $lower_name = strtolower((string)$item_name_raw);
+        if (strpos($lower_name, 'chicken') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
+        if (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) return $GLOBALS['PAGE_ASSETS']['item_zinger'];
+        if (strpos($lower_name, 'bucket') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
+    }
+    
+    return $GLOBALS['PAGE_ASSETS']['fallback_img'];
 }
 
 ?>
