@@ -78,14 +78,15 @@ if (isset($_POST['select_branch'])) {
 }
 
 // Fetch categories
-$categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
+$selected_branch_id = isset($_SESSION['selected_branch_id']) ? (int)$_SESSION['selected_branch_id'] : 1;
+$categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y' AND Item_Brnch_ID = $selected_branch_id");
 $active_categ = $_GET['categ'] ?? 'All';
 
 // Handle Search
 $search = trim(safeEscape($_GET['search'] ?? ''));
 
 // Fetch items with images
-$item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' ";
+$item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' AND Item_Brnch_ID = $selected_branch_id ";
 if ($search) {
     // If searching, we search globally across all categories
     $item_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Desc LIKE '%$search%' OR Item_Categ LIKE '%$search%')";

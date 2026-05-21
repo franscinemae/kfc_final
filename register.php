@@ -15,6 +15,12 @@ if (isset($_POST['register'])) {
     $phone = safeEscape($_POST['phone']);
     $raw_password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
+    $role_type = isset($_POST['role_type']) ? safeEscape($_POST['role_type']) : 'Customer';
+    $branch_id = isset($_POST['branch_id']) ? (int)$_POST['branch_id'] : 0;
+
+    if ($role_type === 'Rider' && $branch_id <= 0) {
+        $errors[] = "Please select a branch to register under as a rider.";
+    }
 
     // 1. Name validation - STRICT LETTERS ONLY
     $raw_fname = trim($_POST['fname']);
@@ -73,8 +79,13 @@ if (isset($_POST['register'])) {
         $password_hash = password_hash($raw_password, PASSWORD_DEFAULT);
         $date = date('Y-m-d');
         
-        $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
-                VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
+        if ($role_type === 'Rider') {
+            $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
+                    VALUES ($branch_id, 4, '$fname', '$lname', '$email', '$phone', '$password_hash', '$date', 'Pending Approval')";
+        } else {
+            $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
+                    VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
+        }
         
         executeQuery($sql);
         header("Location: login.php?registered=1");
@@ -161,6 +172,28 @@ if (isset($_POST['register'])) {
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="group">
+                        <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1">Register As</label>
+                        <select name="role_type" id="role-type" onchange="toggleBranchSelect(this.value)" class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs">
+                            <option value="Customer" <?php echo (isset($_POST['role_type']) && $_POST['role_type'] === 'Customer') ? 'selected' : ''; ?>>Customer</option>
+                            <option value="Rider" <?php echo (isset($_POST['role_type']) && $_POST['role_type'] === 'Rider') ? 'selected' : ''; ?>>Delivery Rider</option>
+                        </select>
+                    </div>
+                    <div class="group" id="branch-select-container" style="display: <?php echo (isset($_POST['role_type']) && $_POST['role_type'] === 'Rider') ? 'block' : 'none'; ?>;">
+                        <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1">Selected Branch</label>
+                        <select name="branch_id" id="branch-id" class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs">
+                            <option value="">-- Choose Branch --</option>
+                            <?php 
+                            $branches_q = executeQuery("SELECT Brnch_ID, Brnch_Name, Brnch_City FROM BRANCH WHERE Brnch_Status = 'Y' ORDER BY Brnch_Name ASC");
+                            while($b = $branches_q->fetch_assoc()):
+                            ?>
+                                <option value="<?php echo $b['Brnch_ID']; ?>" <?php echo (isset($_POST['branch_id']) && (int)$_POST['branch_id'] === (int)$b['Brnch_ID']) ? 'selected' : ''; ?>><?php echo $b['Brnch_Name']; ?> (<?php echo $b['Brnch_City']; ?>)</option>
+                            <?php endwhile; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="group">
                         <label class="block text-[8px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 px-1 group-focus-within:text-[#E4002B] transition-colors">Password</label>
                         <input type="password" name="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 bg-gray-50 focus:bg-white focus:border-[#E4002B] outline-none transition-all font-bold text-zinc-800 text-xs" placeholder="••••••••">
                     </div>
@@ -182,5 +215,19 @@ if (isset($_POST['register'])) {
             </div>
         </div>
     </div>
+    <script>
+        function toggleBranchSelect(val) {
+            const container = document.getElementById('branch-select-container');
+            const selectEl = document.getElementById('branch-id');
+            if (val === 'Rider') {
+                container.style.display = 'block';
+                selectEl.required = true;
+            } else {
+                container.style.display = 'none';
+                selectEl.required = false;
+                selectEl.value = '';
+            }
+        }
+    </script>
 </body>
 </html>

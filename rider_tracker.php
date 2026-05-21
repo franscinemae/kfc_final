@@ -96,7 +96,7 @@ $active_q = executeQuery("
                     <h1 class="font-black text-zinc-900 text-3xl tracking-tighter italic uppercase leading-none"><?php echo $_SESSION['name']; ?></h1>
                     <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-2 italic"><?php echo $_SESSION['branch_name'] ?? 'HQ'; ?> Unit</p>
                     <div class="flex gap-4 mt-4">
-                         <a href="logout.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500 tracking-widest italic underline">Logout</a>
+                         <a href="logout.php" class="text-[10px] font-black uppercase text-gray-400 hover:text-red-500 tracking-widest italic underline">Logout Signal</a>
                     </div>
                 </div>
             </div>

@@ -692,9 +692,9 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
         <?php elseif($tab == 'menu'): ?>
             <header class="flex justify-between items-center mb-10">
                 <div class="flex flex-col flex-1">
-                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog</h1>
+                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog (HQ view)</h1>
                     <div class="flex items-center gap-4 mt-2">
-                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Manage global menu items across all branches</p>
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Branch managers are now exclusively responsible for managing their specific branch's menu items, prices, and stock availability.</p>
                          <form class="flex-1 max-w-sm">
                              <input type="hidden" name="tab" value="menu">
                              <div class="relative">
@@ -704,163 +704,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                          </form>
                     </div>
                 </div>
-                <div class="flex gap-4">
-                    <button onclick="document.getElementById('menu-modal').classList.toggle('hidden')" class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
-                </div>
             </header>
-
-            <div id="edit-menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-[#E4002B] border-2 shadow-2xl overflow-hidden relative">
-                <div class="absolute top-0 right-0 p-4">
-                    <button onclick="document.getElementById('edit-menu-modal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
-                </div>
-                <h3 class="kfc-font text-xl mb-6 uppercase text-[#E4002B] italic">Edit Menu Item Configuration</h3>
-                <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <input type="hidden" name="update_menu_item" value="1">
-                    <input type="hidden" name="item_id" id="edit-item-id">
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
-                        <input type="text" name="name" id="edit-item-name" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
-                        <select name="category" id="edit-item-categ" required onchange="handleCategoryRequirementChange(this, 'edit-')" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
-                            <option>Buckets</option>
-                            <option>Chicken Meals</option>
-                            <option>Burgers & Sandwiches</option>
-                            <option>Snacks</option>
-                            <option>Desserts</option>
-                            <option>Drinks</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
-                        <textarea name="desc" id="edit-item-desc" rows="2" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm"></textarea>
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
-                        <input type="number" step="0.01" name="price" id="edit-item-price" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Upload File)</label>
-                        <div class="flex flex-col gap-3">
-                            <input type="text" name="image" id="edit-item-image" placeholder="https://example.com/image.jpg" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                            <div class="relative">
-                                <input type="file" name="image_file" id="edit-item-file" class="hidden" onchange="previewFile(this, 'edit-item-preview')">
-                                <button type="button" onclick="document.getElementById('edit-item-file').click()" class="w-full border-2 border-dashed border-gray-200 rounded-xl py-3 text-[10px] font-black uppercase text-gray-400 hover:border-red-400 hover:text-red-400 transition-all">Or Upload From Machine</button>
-                            </div>
-                        </div>
-                        <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
-                    </div>
-                    <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
-                        <img id="edit-item-preview" src="" 
-                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
-                             class="h-full object-cover w-full">
-                    </div>
-                    
-                    <div class="md:col-span-3 bg-red-50/40 p-4 rounded-xl border border-red-100">
-                        <span class="block text-[10px] font-black text-gray-500 uppercase mb-3">Customization Requirements</span>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
-                                <input type="checkbox" name="req_recipe" id="edit-req-recipe" class="w-4 h-4 accent-[#E4002B]">
-                                <span class="text-[10px] font-bold text-gray-700">Require Chicken Recipe choices</span>
-                            </label>
-                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
-                                <input type="checkbox" name="req_sides" id="edit-req-sides" class="w-4 h-4 accent-[#E4002B]">
-                                <span class="text-[10px] font-bold text-gray-700">Require Fixins / Sides choices</span>
-                            </label>
-                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
-                                <input type="checkbox" name="req_drinks" id="edit-req-drinks" class="w-4 h-4 accent-[#E4002B]">
-                                <span class="text-[10px] font-bold text-gray-700">Require Drink / Beverage choices</span>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <div class="md:col-span-3 flex justify-end gap-4 mt-4">
-                        <button type="submit" class="bg-zinc-900 text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">Update Changes</button>
-                    </div>
-                </form>
-            </div>
-
-            <div id="menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden">
-                <h3 class="kfc-font text-xl mb-6 uppercase">New Item Registration</h3>
-                <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <input type="hidden" name="add_menu_item" value="1">
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
-                        <input type="text" name="name" required placeholder="e.g., 6-Pc Bucket" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
-                        <select name="category" required onchange="handleCategoryRequirementChange(this, 'add-')" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold appearance-none">
-                            <option>Buckets</option>
-                            <option>Chicken Meals</option>
-                            <option>Burgers & Sandwiches</option>
-                            <option>Snacks</option>
-                            <option>Desserts</option>
-                            <option>Drinks</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
-                        <textarea name="desc" rows="2" placeholder="Tell us about this finger-lickin' item..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-500"></textarea>
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
-                        <input type="number" step="0.01" name="price" required placeholder="0.00" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Upload File)</label>
-                        <div class="flex flex-col gap-3">
-                            <input type="text" name="image" id="menu-image-input" placeholder="https://example.com/image.jpg" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
-                            <div class="relative">
-                                <input type="file" name="image_file" id="add-item-file" class="hidden" onchange="previewFile(this, 'menu-image-preview')">
-                                <button type="button" onclick="document.getElementById('add-item-file').click()" class="w-full border-2 border-dashed border-gray-200 rounded-xl py-3 text-[10px] font-black uppercase text-gray-400 hover:border-red-400 hover:text-red-400 transition-all">Or Upload From Machine</button>
-                            </div>
-                        </div>
-                        <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
-                    </div>
-                    <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
-                        <img id="menu-image-preview" src="<?php echo $GLOBALS['PAGE_ASSETS']['fallback_img']; ?>" 
-                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
-                             class="h-full object-cover w-full opacity-50">
-                    </div>
-                    
-                    <div class="md:col-span-3 bg-red-50/40 p-4 rounded-xl border border-red-100">
-                        <span class="block text-[10px] font-black text-gray-500 uppercase mb-3">Customization Requirements</span>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
-                                <input type="checkbox" name="req_recipe" id="add-req-recipe" class="w-4 h-4 accent-[#E4002B]">
-                                <span class="text-[10px] font-bold text-gray-700">Require Chicken Recipe choices</span>
-                            </label>
-                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
-                                <input type="checkbox" name="req_sides" id="add-req-sides" class="w-4 h-4 accent-[#E4002B]">
-                                <span class="text-[10px] font-bold text-gray-700">Require Fixins / Sides choices</span>
-                            </label>
-                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
-                                <input type="checkbox" name="req_drinks" id="add-req-drinks" class="w-4 h-4 accent-[#E4002B]">
-                                <span class="text-[10px] font-bold text-gray-700">Require Drink / Beverage choices</span>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <div class="md:col-span-3 flex justify-end gap-4 mt-4">
-                        <button type="button" onclick="document.getElementById('menu-modal').classList.add('hidden')" class="text-[10px] font-black uppercase text-gray-400 hover:underline">Cancel</button>
-                        <button type="submit" class="bg-[#E4002B] text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-105 transition-all">Register Item</button>
-                    </div>
-                </form>
-                <script>
-                    document.getElementById('menu-image-input').addEventListener('input', function(e) {
-                        const preview = document.getElementById('menu-image-preview');
-                        if (e.target.value) {
-                            preview.src = e.target.value;
-                            preview.classList.remove('opacity-50');
-                        } else {
-                            preview.src = '<?php echo $PAGE_ASSETS['fallback_img']; ?>';
-                            preview.classList.add('opacity-50');
-                        }
-                    });
-                </script>
-            </div>
 
             <div class="mb-10 flex flex-wrap items-center gap-4 border-b border-gray-100 pb-4 overflow-x-auto">
                 <?php 
@@ -870,7 +714,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                 ?>
                 <a href="?tab=menu&category=<?php echo urlencode($cat); ?>&search=<?php echo urlencode($_GET['search'] ?? ''); ?>" 
                    class="px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $cat ? 'bg-[#E4002B] text-white shadow-lg shadow-red-100' : 'bg-white text-gray-400 hover:bg-gray-100'; ?>">
-                    <?php echo $cat; ?>
+                     <?php echo $cat; ?>
                 </a>
                 <?php endforeach; ?>
             </div>
@@ -879,40 +723,35 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                 <?php 
                 $search = safeEscape($_GET['search'] ?? '');
                 $cat_filter = safeEscape($_GET['category'] ?? 'All');
-                $menu_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail != 'D'";
+                $menu_sql = "SELECT m.*, b.Brnch_Name FROM MENU_ITEM m LEFT JOIN BRANCH b ON m.Item_Brnch_ID = b.Brnch_ID WHERE m.Item_IsAvail != 'D'";
                 if ($search) {
-                    $menu_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
+                    $menu_sql .= " AND (m.Item_Name LIKE '%$search%' OR m.Item_Categ LIKE '%$search%')";
                 }
                 if ($cat_filter != 'All') {
-                    $menu_sql .= " AND Item_Categ = '$cat_filter'";
+                    $menu_sql .= " AND m.Item_Categ = '$cat_filter'";
                 }
                 $menu_res = executeQuery($menu_sql);
                 while($item = $menu_res->fetch_assoc()): 
                     $item_name_raw = $item['Item_Name'] ?? '';
-                    $item_name_up = strtoupper((string)$item_name_raw);
                     $item_img = $item['Item_Image'] ?? '';
                     
                     $mapped_image = resolveItemImage($item_img, $item_name_raw);
                 ?>
-                <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
+                <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        <div class="absolute top-4 right-4 flex gap-2">
-                            <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
+                        <div class="absolute top-4 right-4">
+                            <span class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
                                 <?php echo $item['Item_IsAvail'] == 'Y' ? 'Available' : 'Sold Out'; ?>
-                            </a>
-                        </div>
-                        <?php 
-                            $js_item = $item;
-                            $js_item['mapped_image'] = $mapped_image;
-                        ?>
-                        <div class="absolute bottom-4 left-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
-                            <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Edit</button>
-                            <a href="?tab=menu&delete_item=<?php echo $item['Item_ID']; ?>" onclick="return confirm('Permanently delete this item?')" class="bg-red-600/90 backdrop-blur text-white px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Delete</a>
+                            </span>
                         </div>
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
+                         <div class="flex items-center gap-1.5 mb-1 bg-red-50 px-2 py-1 rounded-lg w-max shrink-0">
+                             <span class="text-[9px]">🏪</span>
+                             <span class="text-[8px] font-black text-[#E4002B] uppercase tracking-wider"><?php echo htmlspecialchars($item['Brnch_Name'] ?? 'All Branches'); ?></span>
+                         </div>
                          <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
                          <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-4"><?php echo $item['Item_Categ']; ?></p>
                          <p class="font-black text-[#E4002B] text-lg">₱<?php echo number_format($item['Item_Price'], 2); ?></p>
