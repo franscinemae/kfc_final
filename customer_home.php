@@ -371,13 +371,19 @@ $tab = $_GET['tab'] ?? 'menu';
                         $item_name_up = strtoupper($item['Item_Name']);
                         $item_img_val = $item['Display_Image'];
                         
-                        // Priority 1: Map (User's preferred pictures)
-                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                        } 
-                        // Priority 2: Database image (if defined)
-                        elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                        // Priority 1: Database image (if defined)
+                        if (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
                             $item_img = $item_img_val;
+                        } 
+                        elseif (!empty($item_img_val) && file_exists(__DIR__ . '/pics/' . $item_img_val)) {
+                            $item_img = 'pics/' . $item_img_val;
+                        }
+                        elseif (!empty($item_img_val) && file_exists(__DIR__ . '/uploads/' . $item_img_val)) {
+                            $item_img = 'uploads/' . $item_img_val;
+                        }
+                        // Priority 2: Map (User's preferred pictures)
+                        elseif (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
                         } 
                         // Priority 3: Fallback smart mapping
                         else {

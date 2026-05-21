@@ -25,16 +25,6 @@ if (!function_exists('resolveItemImage')) {
             'EGG TART' => 'pics/egg tart.jpeg',
             'BUCKET OF FRIES' => 'pics/bfries.jpg'
         ];
-        if (!empty($item_name_up)) {
-            if (isset($map[$item_name_up])) {
-                return $map[$item_name_up];
-            }
-            foreach ($map as $key => $path) {
-                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
-                    return $path;
-                }
-            }
-        }
         if (!empty($img_val)) {
             $img_val = (string)$img_val;
             if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
@@ -51,6 +41,17 @@ if (!function_exists('resolveItemImage')) {
             }
             if (file_exists(__DIR__ . '/' . $img_val)) {
                 return $img_val;
+            }
+            return $img_val;
+        }
+        if (!empty($item_name_up)) {
+            if (isset($map[$item_name_up])) {
+                return $map[$item_name_up];
+            }
+            foreach ($map as $key => $path) {
+                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
+                    return $path;
+                }
             }
         }
         return 'colonel.png';
@@ -127,8 +128,9 @@ if (isset($_POST['onboard_personnel'])) {
         exit();
     }
     
+    $status = ($role_id === 4) ? 'Available' : 'Active';
     $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
-            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$pass_hash', '$date', 'Active')";
+            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$pass_hash', '$date', '$status')";
     executeQuery($sql);
     header("Location: admin_settings.php?tab=staff&onboarded=1");
     exit();
@@ -690,17 +692,35 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             </div>
 
         <?php elseif($tab == 'menu'): ?>
+            <?php 
+            $br_list_res = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH ORDER BY Brnch_Name ASC");
+            $branches_opt = [];
+            while ($b_opt = $br_list_res->fetch_assoc()) {
+                $branches_opt[] = $b_opt;
+            }
+            $selected_branch_filter = isset($_GET['branch_id']) ? (int)$_GET['branch_id'] : 0;
+            $active_categ = $_GET['category'] ?? 'All';
+            ?>
             <header class="flex justify-between items-center mb-10">
                 <div class="flex flex-col flex-1">
                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog (HQ view)</h1>
                     <div class="flex items-center gap-4 mt-2">
-                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Branch managers are now exclusively responsible for managing their specific branch's menu items, prices, and stock availability.</p>
-                         <form class="flex-1 max-w-sm">
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none mr-4">Branch managers are now exclusively responsible for managing their specific branch's menu items, prices, and stock availability.</p>
+                         <form class="flex-1 max-w-xl flex items-center gap-3">
                              <input type="hidden" name="tab" value="menu">
-                             <div class="relative">
+                             <input type="hidden" name="category" value="<?php echo htmlspecialchars($active_categ); ?>">
+                             <div class="relative flex-1">
                                  <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search catalog..." class="w-full bg-white border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-bold outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm">
                                  <button type="submit" class="absolute right-3 top-2 text-gray-400">🔍</button>
                              </div>
+                             <select name="branch_id" onchange="this.form.submit()" class="bg-white border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm cursor-pointer min-w-[200px]">
+                                 <option value="0">All Branches</option>
+                                 <?php foreach($branches_opt as $b_opt): ?>
+                                     <option value="<?php echo $b_opt['Brnch_ID']; ?>" <?php echo $selected_branch_filter === (int)$b_opt['Brnch_ID'] ? 'selected' : ''; ?>>
+                                         🏪 <?php echo htmlspecialchars($b_opt['Brnch_Name']); ?>
+                                     </option>
+                                 <?php endforeach; ?>
+                             </select>
                          </form>
                     </div>
                 </div>
@@ -708,11 +728,10 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
 
             <div class="mb-10 flex flex-wrap items-center gap-4 border-b border-gray-100 pb-4 overflow-x-auto">
                 <?php 
-                $active_categ = $_GET['category'] ?? 'All';
                 $categories = ['All', 'Buckets', 'Chicken Meals', 'Burgers & Sandwiches', 'Snacks', 'Desserts', 'Drinks'];
                 foreach($categories as $cat):
                 ?>
-                <a href="?tab=menu&category=<?php echo urlencode($cat); ?>&search=<?php echo urlencode($_GET['search'] ?? ''); ?>" 
+                <a href="?tab=menu&category=<?php echo urlencode($cat); ?>&branch_id=<?php echo $selected_branch_filter; ?>&search=<?php echo urlencode($_GET['search'] ?? ''); ?>" 
                    class="px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $cat ? 'bg-[#E4002B] text-white shadow-lg shadow-red-100' : 'bg-white text-gray-400 hover:bg-gray-100'; ?>">
                      <?php echo $cat; ?>
                 </a>
@@ -729,6 +748,9 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                 }
                 if ($cat_filter != 'All') {
                     $menu_sql .= " AND m.Item_Categ = '$cat_filter'";
+                }
+                if ($selected_branch_filter > 0) {
+                    $menu_sql .= " AND m.Item_Brnch_ID = $selected_branch_filter";
                 }
                 $menu_res = executeQuery($menu_sql);
                 while($item = $menu_res->fetch_assoc()): 

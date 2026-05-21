@@ -135,6 +135,9 @@ try {
                 }
             }
         }
+        // Auto-approve and activate any staff that are marked as 'Pending Approval'
+        $conn->query("UPDATE STAFF SET Staff_Status = 'Available' WHERE Staff_Status = 'Pending Approval' AND Staff_Role_ID = 4");
+        $conn->query("UPDATE STAFF SET Staff_Status = 'Active' WHERE Staff_Status = 'Pending Approval' AND Staff_Role_ID != 4");
     } else {
         throw new Exception($conn ? $conn->connect_error : "Connection failed");
     }
@@ -200,19 +203,7 @@ function getLastInsertId() {
 function resolveItemImage($img_val, $item_name_raw = '') {
     $item_name_up = strtoupper(trim((string)$item_name_raw));
     
-    // Priority 1: Use direct or substring mapping from $ITEM_PICS_MAP first
-    if (!empty($item_name_up)) {
-        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-        }
-        foreach ($GLOBALS['ITEM_PICS_MAP'] as $key => $path) {
-            if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
-                return $path;
-            }
-        }
-    }
-    
-    // Check if db image is defined and has valid path
+    // Priority 1: Check if db image is defined and has valid path/URL
     if (!empty($img_val)) {
         $img_val = (string)$img_val;
         if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
@@ -232,6 +223,18 @@ function resolveItemImage($img_val, $item_name_raw = '') {
             return $img_val;
         }
         return $img_val;
+    }
+    
+    // Priority 2: Use direct or substring mapping from $ITEM_PICS_MAP
+    if (!empty($item_name_up)) {
+        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+        }
+        foreach ($GLOBALS['ITEM_PICS_MAP'] as $key => $path) {
+            if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
+                return $path;
+            }
+        }
     }
     
     // Priority 3: Fallback smart mapping

@@ -6,12 +6,7 @@ if (!function_exists('resolveItemImage')) {
     function resolveItemImage($img_val, $item_name_raw = '') {
         $item_name_up = strtoupper((string)$item_name_raw);
 
-        // Priority 1: Use ITEM_PICS_MAP (same as customer_home.php)
-        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-        }
-
-        // Priority 2: Database image value (if it's a valid path/URL)
+        // Priority 1: Database image value (if it's a valid path/URL)
         if (!empty($img_val)) {
             $img_val = (string)$img_val;
             if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
@@ -29,6 +24,12 @@ if (!function_exists('resolveItemImage')) {
             if (file_exists(__DIR__ . '/' . $img_val)) {
                 return $img_val;
             }
+            return $img_val;
+        }
+
+        // Priority 2: Use ITEM_PICS_MAP (same as customer_home.php)
+        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
         }
 
         // Priority 3: Fallback smart keyword mapping (same as customer_home.php)
@@ -139,7 +140,8 @@ if (isset($_POST['onboard_staff'])) {
     $role_id = (int)$_POST['role_id'];
     $date = date('Y-m-d');
     $current_branch_id = $_SESSION['branch_id'];
-    $status = ($_SESSION['role'] === 'Admin') ? 'Active' : 'Pending Approval';
+    // Staff/Riders created by the manager or admin do not need admin approval, set them active/available directly.
+    $status = ($role_id === 4) ? 'Available' : 'Active';
     
     $check_email = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email'");
     if ($check_email && $check_email->num_rows > 0) {

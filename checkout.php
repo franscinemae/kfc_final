@@ -23,16 +23,6 @@ if (!function_exists('resolveItemImage')) {
             'BROWNIE' => 'pics/brownie.jpg',
             'EGG TART' => 'pics/egg tart.jpeg'
         ];
-        if (!empty($item_name_up)) {
-            if (isset($map[$item_name_up])) {
-                return $map[$item_name_up];
-            }
-            foreach ($map as $key => $path) {
-                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
-                    return $path;
-                }
-            }
-        }
         if (!empty($img_val)) {
             $img_val = (string)$img_val;
             if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
@@ -49,6 +39,17 @@ if (!function_exists('resolveItemImage')) {
             }
             if (file_exists(__DIR__ . '/' . $img_val)) {
                 return $img_val;
+            }
+            return $img_val;
+        }
+        if (!empty($item_name_up)) {
+            if (isset($map[$item_name_up])) {
+                return $map[$item_name_up];
+            }
+            foreach ($map as $key => $path) {
+                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
+                    return $path;
+                }
             }
         }
         return 'colonel.png';

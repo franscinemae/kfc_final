@@ -1,7 +1,20 @@
 <!-- SHARED FOOTER COMPONENT -->
-<footer class="bg-zinc-900 text-white <?php echo isset($FOOTER_COMPACT) ? 'pt-8 pb-4' : 'pt-12 pb-6'; ?> mt-auto">
-    <div class="<?php echo isset($FOOTER_COMPACT) ? 'max-w-full' : 'max-w-7xl'; ?> mx-auto px-4 md:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 <?php echo isset($FOOTER_COMPACT) ? 'pb-8' : 'border-b border-white/10 pb-12'; ?>">
+<?php if (isset($FOOTER_COMPACT) && $FOOTER_COMPACT): ?>
+<footer class="mt-auto py-8 border-t border-gray-100 bg-gray-50/40 text-gray-400">
+    <div class="max-w-full mx-auto px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[9px] font-black uppercase tracking-widest">
+        <p class="text-gray-400/70">System Version 1.16.131 • © 2026 KFC PH Operations</p>
+        <div class="flex items-center gap-5">
+            <?php if (isset($db_active) && !$db_active): ?>
+                <span class="text-[8px] font-black uppercase text-red-500 bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">Offline</span>
+            <?php endif; ?>
+            <span class="text-right text-[#E4002B] kfc-font italic text-xs leading-none">Finger Lickin' Good Storefront</span>
+        </div>
+    </div>
+</footer>
+<?php else: ?>
+<footer class="bg-zinc-900 text-white pt-12 pb-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-white/10 pb-12">
             <!-- Branding column -->
             <div>
                 <?php if (isset($GLOBALS['PAGE_ASSETS']['logo'])): ?>
@@ -67,3 +80,4 @@
         </div>
     </div>
 </footer>
+<?php endif; ?>
