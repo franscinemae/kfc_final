@@ -18,7 +18,7 @@ if (isset($_GET['confirm_pickup'])) {
     $order_id = (int)$_GET['confirm_pickup'];
     $now = date('Y-m-d H:i:s');
     // Update Order
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'out for delivery' WHERE Order_ID = $order_id");
     // Update Delivery
     executeQuery("UPDATE DELIVERY SET Dlvry_PickupTm = '$now', Dlvry_Status = 'In Transit' WHERE Dlvry_Order_ID = $order_id");
     // Mark Rider as Busy
@@ -32,7 +32,7 @@ if (isset($_GET['complete_delivery'])) {
     $order_id = (int)$_GET['complete_delivery'];
     $now = date('Y-m-d H:i:s');
     // Update Order
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Delivered', Order_Payment_Status = 'Paid' WHERE Order_ID = $order_id");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'order complete', Order_Payment_Status = 'Paid' WHERE Order_ID = $order_id");
     // Update Delivery
     executeQuery("UPDATE DELIVERY SET Dlvry_CompleteTm = '$now', Dlvry_Status = 'Completed' WHERE Dlvry_Order_ID = $order_id");
     // Update Payment table record
@@ -60,7 +60,7 @@ $pickup_q = executeQuery("
     SELECT o.*, d.Dlvry_ID 
     FROM `ORDER` o 
     JOIN DELIVERY d ON o.Order_ID = d.Dlvry_Order_ID 
-    WHERE o.Order_Status = 'Ready for Pickup' AND o.Order_Brnch_ID = $branch_id AND d.Dlvry_Staff_ID = $staff_id
+    WHERE LOWER(o.Order_Status) IN ('ready for pickup', 'waiting for pick up') AND o.Order_Brnch_ID = $branch_id AND d.Dlvry_Staff_ID = $staff_id AND d.Dlvry_Status = 'Waiting for Pickup'
 ");
 
 $active_q = executeQuery("
@@ -69,7 +69,7 @@ $active_q = executeQuery("
     JOIN DELIVERY d ON o.Order_ID = d.Dlvry_Order_ID 
     JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
     JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
-    WHERE o.Order_Status = 'Out for Delivery' AND d.Dlvry_Staff_ID = $staff_id
+    WHERE LOWER(o.Order_Status) = 'out for delivery' AND d.Dlvry_Staff_ID = $staff_id
 ");
 ?>
 <!DOCTYPE html>

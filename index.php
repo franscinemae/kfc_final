@@ -1,24 +1,6 @@
 <?php
 session_start();
-
-$PAGE_ASSETS = [
-    'logo' => 'pics/logo.png',
-    'hero_img' => 'pics/colonel1.webp',
-    'colonel_icon' => 'pics/hero.png',
-    'fallback_img' => 'pics/logo.png',
-    
-    // Featured Items
-    'item_chicken' => 'pics/1pc chicken.jpg',
-    'item_zinger' => 'pics/zinger burger.jpg',
-    'item_loaded' => 'pics/fully.jpg',
-    
-    // Categories
-    'cat_buckets' => 'pics/6pcs bucket.jpg',             
-    'cat_chicken' => 'pics/1pc chicken.jpg',
-    'cat_burgers' => 'pics/zinger burger.jpg',
-    'cat_snacks' => 'pics/CF-LARGE.jpg',
-    'cat_drinks' => 'pics/fizz.jpg'
-];
+require_once __DIR__ . '/db_connect.php';
 
 // If already logged in, redirect to appropriate dashboard
 if (isset($_SESSION['role'])) {
@@ -29,7 +11,6 @@ if (isset($_SESSION['role'])) {
     }
     exit();
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -89,15 +70,15 @@ if (isset($_SESSION['role'])) {
                                 <li class="flex items-start gap-2">
                                     <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
                                     <div class="flex flex-col">
-                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">KFC CEBU BRANCH</span>
-                                        <span class="text-[9px] text-gray-400 leading-tight">Cebu City</span>
+                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">KFC CEBU IT PARK</span>
+                                        <span class="text-[9px] text-gray-400 leading-tight">Apas, Cebu City</span>
                                     </div>
                                 </li>
                                 <li class="flex items-start gap-2 border-t pt-3">
                                     <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
                                     <div class="flex flex-col">
-                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">KFC BOGO CITY BRANCH</span>
-                                        <span class="text-[9px] text-gray-400 leading-tight">Bogo City Cebu</span>
+                                        <span class="text-zinc-900 font-black uppercase text-[9px] leading-tight mb-0.5">KFC SM CITY CEBU</span>
+                                        <span class="text-[9px] text-gray-400 leading-tight">North Reclamation Area</span>
                                     </div>
                                 </li>
                              </ul>
@@ -310,7 +291,8 @@ if (isset($_SESSION['role'])) {
                         <img src="<?php echo $GLOBALS['PAGE_ASSETS']['colonel_icon']; ?>" class="w-full h-full object-cover scale-150 rotate-12">
                     </div>
                     <div class="mb-6 relative">
-<img src="<?php echo $GLOBALS['PAGE_ASSETS']['colonel_icon']; ?>" class="h-20 group-hover:scale-110 transition-transform duration-500 rounded-full">                    </div>
+                        <img src="<?php echo $GLOBALS['PAGE_ASSETS']['colonel_icon']; ?>" class="h-20 brightness-0 invert group-hover:scale-110 transition-transform duration-500">
+                    </div>
                     <h3 class="kfc-font text-4xl uppercase italic leading-[0.8] text-center relative z-10">Browse<br><span class="text-[#E4002B] group-hover:text-white transition-colors">Categories</span></h3>
                     <div class="mt-6 w-10 h-1.5 bg-[#E4002B] group-hover:bg-white transition-colors"></div>
                 </a>

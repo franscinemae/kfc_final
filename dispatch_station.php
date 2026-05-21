@@ -11,8 +11,8 @@ if (isset($_POST['dispatch_order'])) {
     $rider_id = (int)$_POST['rider_id'];
     
     // Update Order
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id");
-    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Ready for Pickup')");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'waiting for pick up' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'waiting for pick up')");
     
     // Insert/Update Delivery
     $chk = executeQuery("SELECT * FROM DELIVERY WHERE Dlvry_Order_ID = $order_id");
@@ -31,8 +31,8 @@ if (isset($_POST['handover_rider'])) {
     $order_id = (int)$_POST['order_id'];
     
     // Update Order to Out for Delivery
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
-    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Out for Delivery')");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'out for delivery' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'out for delivery')");
     
     // Update Delivery Status to In Transit
     executeQuery("UPDATE DELIVERY SET Dlvry_Status = 'In Transit' WHERE Dlvry_Order_ID = $order_id");
@@ -47,7 +47,7 @@ $dispatch_orders = executeQuery("
     FROM `ORDER` o 
     JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
     JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
-    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Cooked'
+    WHERE o.Order_Brnch_ID = $branch_id AND LOWER(o.Order_Status) IN ('cooked', 'waiting for pick up') AND NOT EXISTS (SELECT 1 FROM DELIVERY d WHERE d.Dlvry_Order_ID = o.Order_ID)
 ");
 
 // Fetch orders ready for pickup (assigned to rider but not yet handed over)
@@ -58,7 +58,7 @@ $pickup_orders = executeQuery("
     JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
     JOIN DELIVERY d ON o.Order_ID = d.Dlvry_Order_ID
     JOIN STAFF s ON d.Dlvry_Staff_ID = s.Staff_ID
-    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Ready for Pickup' AND d.Dlvry_Status = 'Waiting for Pickup'
+    WHERE o.Order_Brnch_ID = $branch_id AND LOWER(o.Order_Status) IN ('ready for pickup', 'waiting for pick up') AND d.Dlvry_Status = 'Waiting for Pickup'
 ");
 
 // Get available riders
@@ -259,8 +259,14 @@ function formatDispatchItems($order_id) {
                     const currentDispatchCount = <?php echo $dispatch_orders->num_rows; ?>;
                     const currentPickupCount = <?php echo $pickup_orders->num_rows; ?>;
                     
-                    const dispatchOrders = data.orders.filter(o => o.Order_Status === 'Cooked').length;
-                    const pickupOrders = data.orders.filter(o => o.Order_Status === 'Ready for Pickup').length;
+                    const dispatchOrders = data.orders.filter(o => {
+                        const s = o.Order_Status.toLowerCase();
+                        return (s === 'cooked' || s === 'waiting for pick up') && (!o.Dlvry_Status || o.Dlvry_Status === '');
+                    }).length;
+                    const pickupOrders = data.orders.filter(o => {
+                        const s = o.Order_Status.toLowerCase();
+                        return (s === 'ready for pickup' || s === 'waiting for pick up') && o.Dlvry_Status === 'Waiting for Pickup';
+                    }).length;
                     
                     if (dispatchOrders !== currentDispatchCount || pickupOrders !== currentPickupCount) {
                         window.location.reload();
