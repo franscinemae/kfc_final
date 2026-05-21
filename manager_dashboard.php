@@ -17,8 +17,8 @@ if (isset($_POST['dispatch_order'])) {
     $rider_id = (int)$_POST['rider_id'];
     
     // Update Order
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Ready for Pickup' WHERE Order_ID = $order_id");
-    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Ready for Pickup')");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'waiting for pick up' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'waiting for pick up')");
     
     // Insert/Update Delivery
     $chk = executeQuery("SELECT * FROM DELIVERY WHERE Dlvry_Order_ID = $order_id");
@@ -38,8 +38,8 @@ if (isset($_POST['dispatch_order'])) {
 // Handle Handover to Rider
 if (isset($_POST['handover_rider'])) {
     $order_id = (int)$_POST['order_id'];
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Out for Delivery' WHERE Order_ID = $order_id");
-    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Out for Delivery')");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'out for delivery' WHERE Order_ID = $order_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'out for delivery')");
     executeQuery("UPDATE DELIVERY SET Dlvry_Status = 'In Transit' WHERE Dlvry_Order_ID = $order_id");
     header("Location: manager_dashboard.php?tab=dispatch&handed_over=1");
     exit();
@@ -47,7 +47,7 @@ if (isset($_POST['handover_rider'])) {
 
 // Handle Status Updates
 if (isset($_GET['update_status']) && isset($_GET['order_id'])) {
-    $new_status = $_GET['update_status'];
+    $new_status = strtolower($_GET['update_status']);
     $order_id = (int)$_GET['order_id'];
     executeQuery("UPDATE `ORDER` SET Order_Status = '$new_status' WHERE Order_ID = $order_id AND Order_Brnch_ID = " . $_SESSION['branch_id']);
     executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, '$new_status')");
@@ -343,7 +343,7 @@ $sales_q = executeQuery("SELECT SUM(Order_TotalAmt) as total FROM `ORDER` WHERE 
 $sales = $sales_q->fetch_assoc()['total'] ?? 0;
 
 // Active Tickets
-$active_tickets_q = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status IN ('Received', 'Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery')");
+$active_tickets_q = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND LOWER(Order_Status) IN ('received', 'preparing', 'cooked', 'ready for pickup', 'waiting for pick up', 'out for delivery')");
 $active_tickets = $active_tickets_q->fetch_assoc()['c'] ?? 0;
 
 // Avg Prep Time (in minutes)
@@ -353,8 +353,8 @@ $prep_time_q = executeQuery("
     JOIN ORDER_STATUS_LOG l2 ON l1.Log_Order_ID = l2.Log_Order_ID
     JOIN `ORDER` o ON l1.Log_Order_ID = o.Order_ID
     WHERE o.Order_Brnch_ID = $branch_id
-    AND l1.Log_Status = 'Received'
-    AND l2.Log_Status = 'Ready for Pickup'
+    AND LOWER(l1.Log_Status) = 'received'
+    AND LOWER(l2.Log_Status) IN ('ready for pickup', 'waiting for pick up')
 ");
 $avg_prep_time = $prep_time_q->fetch_assoc()['avg_time'] ?? 0;
 
@@ -568,16 +568,19 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                             </td>
                             <td class="px-8 py-5">
                                 <span class="px-3 py-1 <?php 
-                                    echo $order['Order_Status'] == 'Delivered' ? 'bg-green-50 text-green-600' : 
-                                        ($order['Order_Status'] == 'Out for Delivery' ? 'bg-blue-50 text-blue-600' : 
-                                        ($order['Order_Status'] == 'Cooked' ? 'bg-zinc-900 text-white' : 
-                                        ($order['Order_Status'] == 'Preparing' ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600')));
+                                    $low_status = strtolower($order['Order_Status'] ?? '');
+                                    echo in_array($low_status, ['delivered', 'order complete']) ? 'bg-green-50 text-green-600' : 
+                                        ($low_status == 'out for delivery' ? 'bg-blue-50 text-blue-600' : 
+                                        (in_array($low_status, ['cooked', 'ready for pickup', 'waiting for pick up']) ? 'bg-zinc-900 text-white' : 
+                                        (in_array($low_status, ['received', 'preparing']) ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600')));
                                 ?> text-[10px] font-black rounded-full uppercase"><?php echo $order['Order_Status']; ?></span>
                             </td>
                             <td class="px-8 py-5 space-x-2">
-                                <?php if($order['Order_Status'] == 'Received'): ?>
-                                    <a href="?update_status=Preparing&order_id=<?php echo $order['Order_ID']; ?>" class="text-[10px] font-black text-[#E4002B] hover:underline uppercase tracking-widest">Cook Now</a>
-                                <?php elseif($order['Order_Status'] == 'Cooked'): ?>
+                                <?php 
+                                $low_status = strtolower($order['Order_Status'] ?? '');
+                                if($low_status == 'received'): ?>
+                                    <a href="?update_status=preparing&order_id=<?php echo $order['Order_ID']; ?>" class="text-[10px] font-black text-[#E4002B] hover:underline uppercase tracking-widest">Cook Now</a>
+                                <?php elseif(in_array($low_status, ['cooked', 'waiting for pick up'])): ?>
                                     <a href="?tab=dispatch" class="text-[10px] font-black text-zinc-900 hover:underline uppercase tracking-widest">Dispatch</a>
                                 <?php endif; ?>
                             </td>
@@ -601,7 +604,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     FROM `ORDER` o 
                     JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
                     JOIN CUSTOMER_ADDRESS a ON o.Order_Addr_ID = a.Addr_ID
-                    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Cooked'
+                    WHERE o.Order_Brnch_ID = $branch_id AND LOWER(o.Order_Status) IN ('cooked', 'waiting for pick up') AND NOT EXISTS (SELECT 1 FROM DELIVERY d WHERE d.Dlvry_Order_ID = o.Order_ID)
                 ");
                 // Get ONLY Available riders for this branch
                 $riders_q = executeQuery("SELECT * FROM STAFF WHERE Staff_Brnch_ID = $branch_id AND Staff_Role_ID = 4 AND Staff_Status = 'Available'");
@@ -653,7 +656,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     JOIN CUSTOMER c ON o.Order_Cust_ID = c.Cust_ID
                     JOIN DELIVERY d ON o.Order_ID = d.Dlvry_Order_ID
                     JOIN STAFF s ON d.Dlvry_Staff_ID = s.Staff_ID
-                    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status = 'Ready for Pickup' AND d.Dlvry_Status = 'Waiting for Pickup'
+                    WHERE o.Order_Brnch_ID = $branch_id AND LOWER(o.Order_Status) IN ('ready for pickup', 'waiting for pick up') AND d.Dlvry_Status = 'Waiting for Pickup'
                 ");
                 while($p = $pickup_orders->fetch_assoc()):
                 ?>

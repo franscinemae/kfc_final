@@ -7,16 +7,16 @@ $branch_id = $_SESSION['branch_id'];
 // Handle Status Updates
 if (isset($_GET['prepare'])) {
     $order_id = (int)$_GET['prepare'];
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Preparing' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
-    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Preparing')");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'preparing' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'preparing')");
     header("Location: kitchen_kds.php");
     exit();
 }
 
 if (isset($_GET['cooked'])) {
     $order_id = (int)$_GET['cooked'];
-    executeQuery("UPDATE `ORDER` SET Order_Status = 'Cooked' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
-    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'Cooked')");
+    executeQuery("UPDATE `ORDER` SET Order_Status = 'waiting for pick up' WHERE Order_ID = $order_id AND Order_Brnch_ID = $branch_id");
+    executeQuery("INSERT INTO ORDER_STATUS_LOG (Log_Order_ID, Log_Status) VALUES ($order_id, 'waiting for pick up')");
     header("Location: kitchen_kds.php");
     exit();
 }
@@ -24,7 +24,7 @@ if (isset($_GET['cooked'])) {
 $kds_orders = executeQuery("
     SELECT o.*
     FROM `ORDER` o 
-    WHERE o.Order_Brnch_ID = $branch_id AND o.Order_Status IN ('Received', 'Preparing') 
+    WHERE o.Order_Brnch_ID = $branch_id AND LOWER(o.Order_Status) IN ('received', 'preparing') 
     ORDER BY o.Order_DateTime ASC
 ");
 
@@ -60,8 +60,8 @@ function formatKitchenItems($order_id) {
     return $html;
 }
 
-$pending_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Received'")->fetch_assoc()['c'] ?? 0;
-$prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND Order_Status = 'Preparing'")->fetch_assoc()['c'] ?? 0;
+$pending_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND LOWER(Order_Status) = 'received'")->fetch_assoc()['c'] ?? 0;
+$prep_count = executeQuery("SELECT COUNT(*) as c FROM `ORDER` WHERE Order_Brnch_ID = $branch_id AND LOWER(Order_Status) = 'preparing'")->fetch_assoc()['c'] ?? 0;
 ?>
 <!DOCTYPE html>
 <html lang="en">
