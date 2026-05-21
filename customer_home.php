@@ -370,7 +370,22 @@ $tab = $_GET['tab'] ?? 'menu';
                         $item_name_up = strtoupper($item['Item_Name']);
                         $item_img_val = $item['Display_Image'];
                         
-                        $item_img = resolveItemImage($item_img_val, $item['Item_Name']);
+                        // Priority 1: Map (User's preferred pictures)
+                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+                        } 
+                        // Priority 2: Database image (if defined)
+                        elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                            $item_img = $item_img_val;
+                        } 
+                        // Priority 3: Fallback smart mapping
+                        else {
+                            $lower_name = strtolower($item['Item_Name']);
+                            if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
+                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                            else $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                        }
                         $item['Display_Image'] = $item_img;
                     ?>
                     <div class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
@@ -893,15 +908,15 @@ $tab = $_GET['tab'] ?? 'menu';
             const name = item.Item_Name.toLowerCase();
 
             // Recipe selection logic
-            const isChicken = item.Item_Req_Recipe === 'Y' || (item.Item_Req_Recipe !== 'N' && (categ.includes('chicken') || name.includes('bucket') || categ.includes('buckets')));
+            const isChicken = categ.includes('chicken') || name.includes('bucket') || categ.includes('buckets');
             document.getElementById('recipe-section').style.display = isChicken ? 'block' : 'none';
 
             // Distribution of Fixins calculation
-            const hasSides = item.Item_Req_Sides === 'Y' || (item.Item_Req_Sides !== 'N' && (name.includes('combo') || name.includes('bucket') || categ.includes('meals') || name.includes('meal')));
+            const hasSides = name.includes('combo') || name.includes('bucket') || categ.includes('meals') || name.includes('meal');
             document.getElementById('sides-section').style.display = hasSides ? 'block' : 'none';
 
             // Drinks logic
-            const hasDrinks = item.Item_Req_Drinks === 'Y' || (item.Item_Req_Drinks !== 'N' && (name.includes('combo') || name.includes('bucket') || name.includes('meal') || categ.includes('drinks')));
+            const hasDrinks = name.includes('combo') || name.includes('bucket') || name.includes('meal') || categ.includes('drinks');
             document.getElementById('drinks-section').style.display = hasDrinks ? 'block' : 'none';
             
             // Adjust "Required" labels and generate radio/checkbox inputs
