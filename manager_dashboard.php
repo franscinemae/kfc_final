@@ -195,16 +195,18 @@ if (isset($_GET['dismiss_issue'])) {
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
     if ($_SESSION['role'] === 'Admin' || $_SESSION['role'] === 'Branch Manager') {
-        if ($_SESSION['role'] === 'Admin') {
-            executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid");
-        } else {
-            executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
+        $branch_filter = ($_SESSION['role'] === 'Admin') ? "" : " AND Staff_Brnch_ID = " . $_SESSION['branch_id'];
+        try {
+            executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid" . $branch_filter);
+        } catch (Exception $e) {
+            // Soft delete if the staff has database links or order history
+            executeQuery("UPDATE STAFF SET Staff_Status = 'Deactivated' WHERE Staff_ID = $sid" . $branch_filter);
         }
         header("Location: manager_dashboard.php?tab=staff&deleted=1");
     } else {
-        // Instead of deleting, mark for admin review
-        executeQuery("UPDATE STAFF SET Staff_Status = 'Pending Deactivation' WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
-        header("Location: manager_dashboard.php?tab=staff&requested=1");
+        // Fallback or request if any other role
+        executeQuery("UPDATE STAFF SET Staff_Status = 'Deactivated' WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
+        header("Location: manager_dashboard.php?tab=staff&deleted=1");
     }
     exit();
 }

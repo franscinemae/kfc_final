@@ -441,42 +441,43 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                 $members = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $bid AND s.Staff_Status != 'Deactivated'");
                 if($members->num_rows > 0):
             ?>
-            <div class="mb-12">
-                <div class="flex items-center gap-4 mb-6">
-                    <h3 class="kfc-font text-2xl text-gray-400 uppercase italic"><?php echo $bg['Brnch_Name']; ?> Team</h3>
-                    <div class="h-px flex-1 bg-gray-100"></div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <?php while($s = $members->fetch_assoc()): ?>
-                    <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative group hover:shadow-md transition-all">
-                        <div class="flex items-start justify-between mb-4">
-                            <div class="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center font-black text-xl uppercase italic text-zinc-400 shrink-0 border-2 border-white shadow-sm"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
-                            <span class="bg-red-50 text-[#E4002B] px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest"><?php echo $s['Role_Name']; ?></span>
-                        </div>
-                        <h4 class="font-black text-zinc-900 text-xl mb-1 uppercase tracking-tighter italic">
-                            <?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?>
-                        </h4>
-                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mb-4 italic leading-none"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
-                        
-                        <div class="space-y-2 mb-6 text-left">
-                            <div class="flex justify-between text-[11px] font-medium">
-                                <span class="text-gray-400 font-black uppercase tracking-wider text-[8px]">Email:</span>
-                                <span class="text-gray-700 font-mono"><?php echo htmlspecialchars($s['Staff_Email']); ?></span>
-                            </div>
-                            <?php if(!empty($s['Staff_Phone'])): ?>
-                            <div class="flex justify-between text-[11px] font-medium">
-                                <span class="text-gray-400 font-black uppercase tracking-wider text-[8px]">Phone:</span>
-                                <span class="text-gray-800 font-mono"><?php echo htmlspecialchars($s['Staff_Phone']); ?></span>
-                            </div>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
-                            <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest bg-green-50 text-green-600 border border-green-100 italic"><?php echo htmlspecialchars($s['Staff_Status']); ?></span>
-                            <span class="text-[9px] text-gray-400 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
-                        </div>
-                    </div>
-                    <?php endwhile; ?>
+            <div class="mb-12 bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+                <h3 class="kfc-font text-2xl text-gray-900 uppercase italic mb-6 flex justify-between items-center pb-4 border-b border-gray-100 leading-none">
+                    <span>🏪 <?php echo $bg['Brnch_Name']; ?> Personnel</span>
+                    <span class="text-xs font-black text-gray-400 uppercase tracking-widest italic"><?php echo $members->num_rows; ?> active member(s)</span>
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-100">
+                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4 pl-4">Name</th>
+                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Role</th>
+                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Email Address</th>
+                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Contact Phone</th>
+                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Status</th>
+                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4 pr-4 text-right">Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            <?php while($s = $members->fetch_assoc()): ?>
+                            <tr class="hover:bg-gray-50/50 transition-colors">
+                                <td class="py-4 pl-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 bg-zinc-100 rounded-full flex items-center justify-center font-black text-xs uppercase italic text-zinc-500 border border-gray-200"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
+                                        <span class="font-extrabold text-[#E4002B] uppercase tracking-tight italic text-sm"><?php echo htmlspecialchars($s['Staff_Fname'] . ' ' . $s['Staff_Lname']); ?></span>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-xs font-black text-zinc-800 uppercase tracking-wider italic"><?php echo htmlspecialchars($s['Role_Name']); ?></td>
+                                <td class="py-4 text-xs font-mono text-gray-600"><?php echo htmlspecialchars($s['Staff_Email']); ?></td>
+                                <td class="py-4 text-xs font-mono text-gray-600"><?php echo !empty($s['Staff_Phone']) ? htmlspecialchars($s['Staff_Phone']) : '<span class="text-gray-300">N/A</span>'; ?></td>
+                                <td class="py-4">
+                                    <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest bg-green-50 text-green-600 border border-green-100 italic"><?php echo htmlspecialchars($s['Staff_Status']); ?></span>
+                                </td>
+                                <td class="py-4 pr-4 text-xs text-gray-400 font-bold uppercase italic text-right"><?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></td>
+                            </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
             <?php endif; endwhile; ?>
@@ -531,28 +532,32 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             $selected_branch_filter = isset($_GET['branch_id']) ? (int)$_GET['branch_id'] : 0;
             $active_categ = $_GET['category'] ?? 'All';
             ?>
-            <header class="flex justify-between items-center mb-10">
-                <div class="flex flex-col flex-1">
-                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog (HQ view)</h1>
-                    <div class="flex items-center gap-4 mt-2">
-                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none mr-4">Branch managers are now exclusively responsible for managing their specific branch's menu items, prices, and stock availability.</p>
-                         <form class="flex-1 max-w-xl flex items-center gap-3">
-                             <input type="hidden" name="tab" value="menu">
-                             <input type="hidden" name="category" value="<?php echo htmlspecialchars($active_categ); ?>">
-                             <div class="relative flex-1">
-                                 <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search catalog..." class="w-full bg-white border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-bold outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm">
-                                 <button type="submit" class="absolute right-3 top-2 text-gray-400">🔍</button>
-                             </div>
-                             <select name="branch_id" onchange="this.form.submit()" class="bg-white border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm cursor-pointer min-w-[200px]">
-                                 <option value="0">All Branches</option>
-                                 <?php foreach($branches_opt as $b_opt): ?>
-                                     <option value="<?php echo $b_opt['Brnch_ID']; ?>" <?php echo $selected_branch_filter === (int)$b_opt['Brnch_ID'] ? 'selected' : ''; ?>>
-                                         🏪 <?php echo htmlspecialchars($b_opt['Brnch_Name']); ?>
-                                     </option>
-                                 <?php endforeach; ?>
-                             </select>
-                         </form>
-                    </div>
+            <header class="flex flex-col gap-6 mb-10 border-b border-gray-100 pb-6">
+                <div>
+                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog (HQ View)</h1>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Master list of products across deployment zones. Select a branch to filter location-specific pricing and availability.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
+                    <!-- Branch Filter Dropdown -->
+                    <form class="w-full sm:w-auto flex flex-wrap items-center gap-3">
+                        <input type="hidden" name="tab" value="menu">
+                        <input type="hidden" name="category" value="<?php echo htmlspecialchars($active_categ); ?>">
+                        <div class="flex items-center gap-2 bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl shadow-sm">
+                            <span class="text-[11px] font-black text-gray-400 uppercase tracking-widest italic mr-2">Store:</span>
+                            <select name="branch_id" onchange="this.form.submit()" class="bg-transparent text-[11px] font-black uppercase text-[#E4002B] outline-none cursor-pointer">
+                                <option value="0">All Branches (HQ Catalog)</option>
+                                <?php foreach($branches_opt as $b_opt): ?>
+                                    <option value="<?php echo $b_opt['Brnch_ID']; ?>" <?php echo $selected_branch_filter === (int)$b_opt['Brnch_ID'] ? 'selected' : ''; ?>>
+                                        🏪 <?php echo htmlspecialchars($b_opt['Brnch_Name']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search menu..." class="w-full bg-white border border-gray-100 rounded-xl px-4 py-2.5 text-[11px] font-bold outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm">
+                            <button type="submit" class="absolute right-3 top-2.5 text-gray-400">🔍</button>
+                        </div>
+                    </form>
                 </div>
             </header>
 

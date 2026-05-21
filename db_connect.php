@@ -59,6 +59,25 @@ $ITEM_PICS_MAP = [
 $GLOBALS['PAGE_ASSETS'] = $PAGE_ASSETS;
 $GLOBALS['ITEM_PICS_MAP'] = $ITEM_PICS_MAP;
 
+// Auto-copy images from root to pics/ if pics/ has missing files
+$images_to_copy = [
+    '10pcs.jpg', '1pc chicken.jpg', '2pcs chicken.jpg', '6pcs bucket.jpg', '8pcs bucket.jpg',
+    'CF-LARGE.jpg', 'FAMBOWL.jpg', 'SUNDAECHOC.jpg', 'bfries.jpg', 'brownie.jpg', 'caramel.jpg',
+    'chicken steak-1.jpg', 'chicken steak.jpg', 'choco cake.jpg', 'colonel.png', 'colonel1.webp',
+    'egg tart.jpeg', 'fizz.jpg', 'fully.jpg', 'hero.png', 'hotshots.jpg', 'ice tea.jpg', 'kuya.jpg',
+    'logo.png', 'pickup.png', 'steak meal.jpg', 'strawberry.jpg', 'twister.jpg', 'zinger burger.jpg'
+];
+if (!is_dir(__DIR__ . '/pics')) {
+    @mkdir(__DIR__ . '/pics', 0777, true);
+}
+foreach ($images_to_copy as $img) {
+    $src = __DIR__ . '/' . $img;
+    $dst = __DIR__ . '/pics/' . $img;
+    if (file_exists($src) && !file_exists($dst)) {
+        @copy($src, $dst);
+    }
+}
+
 // Try MySQL Connection
 try {
     $conn = @new mysqli($servername, $username, $password, $dbname, $port);
