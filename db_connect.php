@@ -16,16 +16,17 @@ $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;
 
 // Global Assets Configuration for KFC PH Delivery Platform
+// Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
-    'logo' => 'pics/logo.png', 
-    'hero_img' => 'pics/hero.png',
-    'colonel_icon' => 'pics/colonel.png',
-    'fallback_img' => 'pics/logo.png',
+    'logo' => 'https://logos-world.net/wp-content/uploads/2020/04/KFC-Logo.png',
+    'hero_img' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Static/HomeBanner/Buckets.jpg',
+    'colonel_icon' => 'https://cdn-icons-png.flaticon.com/512/732/732240.png',
+    'fallback_img' => 'https://cdn-icons-png.flaticon.com/512/135/135161.png',
     
     // Featured Items
-    'item_chicken' => 'pics/1pc chicken.jpg',
-    'item_zinger' => 'pics/zinger burger.jpg',
-    'item_loaded' => 'pics/fully.jpg',
+    'item_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
+    'item_zinger' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/Zinger.png',
+    'item_loaded' => 'https://www.kfc.com.ph/en/menu/fully_loaded_meal',
     
     // Categories
     'cat_buckets' => 'pics/6pcs bucket.jpg',             
@@ -69,6 +70,19 @@ try {
     if ($conn && !$conn->connect_error) {
         $conn->set_charset("utf8mb4");
         $db_active = true;
+        
+        // Auto-migration: ensure customization requirement columns exist
+        $cols = [
+            'Item_Req_Recipe' => "VARCHAR(1) DEFAULT 'N'",
+            'Item_Req_Sides' => "VARCHAR(1) DEFAULT 'N'",
+            'Item_Req_Drinks' => "VARCHAR(1) DEFAULT 'N'"
+        ];
+        foreach ($cols as $colName => $def) {
+            $check = $conn->query("SHOW COLUMNS FROM MENU_ITEM LIKE '$colName'");
+            if ($check && $check->num_rows == 0) {
+                $conn->query("ALTER TABLE MENU_ITEM ADD COLUMN `$colName` $def");
+            }
+        }
     } else {
         throw new Exception($conn ? $conn->connect_error : "Connection failed");
     }
@@ -129,6 +143,47 @@ function executeQuery($sql) {
 function getLastInsertId() {
     global $conn;
     return $conn->insert_id;
+}
+
+function resolveItemImage($img_val, $item_name_raw = '') {
+    $item_name_up = strtoupper((string)$item_name_raw);
+    
+    // Check if db image is defined and has valid path
+    if (!empty($img_val)) {
+        $img_val = (string)$img_val;
+        if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
+            return $img_val;
+        }
+        if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
+            return ltrim($img_val, '/');
+        }
+        // Check local directories relative to the root
+        if (file_exists(__DIR__ . '/pics/' . $img_val)) {
+            return 'pics/' . $img_val;
+        }
+        if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
+            return 'uploads/' . $img_val;
+        }
+        if (file_exists(__DIR__ . '/' . $img_val)) {
+            return $img_val;
+        }
+        return $img_val;
+    }
+    
+    // Priority 2: Use mapping
+    if (!empty($item_name_up) && isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+        return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+    }
+    
+    // Priority 3: Fallback smart mapping
+    if (!empty($item_name_raw)) {
+        $lower_name = strtolower((string)$item_name_raw);
+        if (strpos($lower_name, 'chicken') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
+        if (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) return $GLOBALS['PAGE_ASSETS']['item_zinger'];
+        if (strpos($lower_name, 'bucket') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
+    }
+    
+    return $GLOBALS['PAGE_ASSETS']['fallback_img'];
 }
 
 ?>

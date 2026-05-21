@@ -183,10 +183,10 @@ if (isset($_POST['place_order'])) {
                                         $item_name_up = strtoupper($item['name']);
                                         $item_img_val = $item['image'];
 
-                                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                                        } elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                                        if (true) { $item_img = resolveItemImage($item_img_val, $item['name']); } elseif (false && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
                                             $item_img = $item_img_val;
+                                        } elseif (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
                                         } else {
                                             $lower_name = strtolower($item['name']);
                                             if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
