@@ -410,7 +410,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             <header class="flex justify-between items-center mb-10">
                 <div>
                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic leading-none">Command Hierarchy</h1>
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Register and manage Branch Managers and system personnel</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Active system and branch personnel</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="flex items-center gap-2">
@@ -426,122 +426,8 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                             <?php endwhile; ?>
                         </select>
                     </div>
-                    <button onclick="openOnboardModal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Add Staff</button>
                 </div>
             </header>
-
-            <?php 
-            $pending_actions = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID WHERE s.Staff_Status IN ('Pending Approval', 'Pending Deactivation')");
-            if($pending_actions->num_rows > 0):
-            ?>
-            <div class="mb-12 bg-zinc-900 p-8 rounded-[3rem] shadow-2xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-10 opacity-10 text-9xl font-black italic text-white pointer-events-none">APPROVALS</div>
-                <h3 class="kfc-font text-2xl text-white uppercase italic mb-6">Action Required: Field Approvals</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <?php while($ps = $pending_actions->fetch_assoc()): ?>
-                    <div class="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/10 flex justify-between items-center group hover:bg-white/20 transition-all">
-                        <div>
-                            <p class="text-[10px] font-black <?php echo $ps['Staff_Status'] == 'Pending Approval' ? 'text-green-400' : 'text-red-400'; ?> uppercase tracking-widest mb-1 italic">
-                                <?php echo $ps['Staff_Status'] == 'Pending Approval' ? 'Admission Request' : 'Deactivation Request'; ?>
-                            </p>
-                            <h4 class="font-bold text-white text-lg"><?php echo $ps['Staff_Fname'] . ' ' . $ps['Staff_Lname']; ?></h4>
-                            <p class="text-xs text-zinc-400 uppercase font-black italic tracking-tighter"><?php echo $ps['Role_Name']; ?> @ <?php echo $ps['Brnch_Name']; ?></p>
-                        </div>
-                        <div class="flex gap-2">
-                             <?php if($ps['Staff_Status'] == 'Pending Approval'): ?>
-                                <div class="flex flex-col md:flex-row gap-2 items-center">
-                                    <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
-                                         <span class="text-[8px] font-bold text-amber-400 bg-[#3F3F46]/60 px-3 py-1.5 rounded-xl uppercase tracking-wider block text-center border border-amber-500/20 italic">Field Request</span>
-                                    <?php endif; ?>
-                                    <div class="flex gap-2">
-                                        <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
-                                        <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
-                                    </div>
-                                </div>
-                             <?php else: ?>
-                                 <a href="?tab=staff&confirm_revoke=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 shadow-lg shadow-red-900/20">Confirm</a>
-                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Dismiss</a>
-                             <?php endif; ?>
-                        </div>
-                    </div>
-                    <?php endwhile; ?>
-                </div>
-            </div>
-            <?php endif; ?>
-
-            <!-- Personnel Modal (Add/Edit) -->
-            <div id="manager-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
-                <div class="bg-white w-full max-w-2xl my-auto p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] shadow-2xl relative max-h-[95vh] overflow-y-auto">
-                    <button onclick="document.getElementById('manager-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-[#E4002B] font-bold text-lg">✕</button>
-                    
-                    <h2 id="modal-title" class="kfc-font text-3xl mb-8 uppercase italic underline decoration-[#E4002B] decoration-4 underline-offset-8">Onboard Personnel</h2>
-                    
-                    <form method="POST" id="staff-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <input type="hidden" name="onboard_personnel" id="staff-action" value="1">
-                        <input type="hidden" name="staff_id" id="staff-id">
-
-                        <div id="modal-validation-error" class="hidden md:col-span-2 bg-red-100 border border-red-200 text-[#E4002B] p-4 rounded-xl text-[10px] font-black uppercase tracking-widest italic flex items-center gap-2">
-                             <span>⚠️</span> <span id="modal-validation-error-text"></span>
-                        </div>
-
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
-                            <input type="text" name="fname" id="staff-fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
-                            <input type="text" name="lname" id="staff-lname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Official Email</label>
-                            <input type="email" name="email" id="staff-email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Phone Number</label>
-                            <input type="text" name="phone" id="staff-phone" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
-                            <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
-                                <?php 
-                                $roles_q = executeQuery("SELECT * FROM ROLE WHERE Role_Name != 'Admin'");
-                                while($r = $roles_q->fetch_assoc()):
-                                ?>
-                                <option value="<?php echo $r['Role_ID']; ?>"><?php echo $r['Role_Name']; ?></option>
-                                <?php endwhile; ?>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Deployment Branch</label>
-                            <select name="branch_id" id="staff-branch" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
-                                <?php 
-                                $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
-                                while($br = $brs->fetch_assoc()) {
-                                    echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
-                                }
-                                ?>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Status</label>
-                            <select name="status" id="staff-status" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
-                                <option value="Active">Active</option>
-                                <option value="Pending Approval">Pending Approval</option>
-                                <option value="Pending Deactivation">Pending Deactivation</option>
-                                <option value="Suspended">Suspended</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-2">
-                             <label id="pass-label" class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Security Key</label>
-                             <input type="password" name="password" id="staff-pass" value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono text-sm tracking-widest">
-                             <p id="pass-hint" class="text-[9px] text-gray-400 italic mt-2 ml-2 uppercase tracking-tighter">Default key is password123. Ensure user updates this upon first login.</p>
-                        </div>
-                        <div class="md:col-span-2 pt-4">
-                            <button type="submit" id="staff-submit" class="bg-zinc-900 text-white w-full py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100">Confirm Onboarding</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
 
             <?php 
             $f_branch_id = $_GET['f_branch'] ?? '';
@@ -569,25 +455,25 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                         </div>
                         <h4 class="font-black text-zinc-900 text-xl mb-1 uppercase tracking-tighter italic">
                             <?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?>
-                            <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
-                                <span class="ml-2 bg-amber-100 text-amber-700 text-[8px] px-2 py-0.5 rounded-lg font-black uppercase tracking-widest italic">Pending Admission</span>
-                            <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
-                                <span class="ml-2 bg-red-100 text-red-700 text-[8px] px-2 py-0.5 rounded-lg font-black uppercase tracking-widest italic">Deactivation Required</span>
-                            <?php endif; ?>
                         </h4>
-                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mb-6 italic leading-none"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
-                        <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
-                            <div class="flex gap-4">
-                                <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
-                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="bg-[#E4002B] text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl hover:bg-black transition-all shadow-lg shadow-red-100 italic">Approve</a>
-                                <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
-                                     <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
-                                <?php else: ?>
-                                <button onclick='editStaff(<?php echo htmlspecialchars(json_encode($s), ENT_QUOTES, "UTF-8"); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic underline hover:text-black transition-colors">Edit Personnel</button>
-                                    <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-gray-400 text-[10px] font-black uppercase tracking-widest hover:text-red-500 italic">Deactivate</a>
-                                <?php endif; ?>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mb-4 italic leading-none"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
+                        
+                        <div class="space-y-2 mb-6 text-left">
+                            <div class="flex justify-between text-[11px] font-medium">
+                                <span class="text-gray-400 font-black uppercase tracking-wider text-[8px]">Email:</span>
+                                <span class="text-gray-700 font-mono"><?php echo htmlspecialchars($s['Staff_Email']); ?></span>
                             </div>
-                            <span class="text-[9px] text-gray-300 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
+                            <?php if(!empty($s['Staff_Phone'])): ?>
+                            <div class="flex justify-between text-[11px] font-medium">
+                                <span class="text-gray-400 font-black uppercase tracking-wider text-[8px]">Phone:</span>
+                                <span class="text-gray-800 font-mono"><?php echo htmlspecialchars($s['Staff_Phone']); ?></span>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                            <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest bg-green-50 text-green-600 border border-green-100 italic"><?php echo htmlspecialchars($s['Staff_Status']); ?></span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
                         </div>
                     </div>
                     <?php endwhile; ?>

@@ -16,44 +16,48 @@ $port = 3306; // Default XAMPP port is 3306, user can change if needed
 $db_active = false;
 
 // Global Assets Configuration for KFC PH Delivery Platform
-// Global Assets Configuration for KFC PH Delivery Platform
 $PAGE_ASSETS = [
-    'logo' => 'logo.png', 
-    'hero_img' => 'colonel.png',
-    'colonel_icon' => 'colonel.png',
-    'fallback_img' => 'colonel.png',
-    
-    // Featured Items
-    'item_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
-    'item_zinger' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Items/Zinger.png',
-    'item_loaded' => 'fully.jpg',
+'logo' => 'pics/logo.png',
+'hero_img' => 'pics/hero.png',
+'colonel_icon' => 'pics/colonel.png',
+'fallback_img' => 'pics/logo.png',
 
-    // Categories
-    'cat_buckets' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Buckets.jpg',             
-    'cat_chicken' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Chicken-Meals.jpg',
-    'cat_burgers' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Burgers-Sandwiches.jpg',
-    'cat_snacks' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Snacks.jpg',
-    'cat_drinks' => 'https://www.kfc.com.ph/Content/OnlineOrderingImages/Menu/Category/Banner/Drinks.jpg'
+// Featured Items
+'item_chicken' => 'pics/1pc chicken.jpg',
+'item_zinger' => 'pics/zinger burger.jpg',
+'item_loaded' => 'pics/fully.jpg',
+
+// Categories
+'cat_buckets' => 'pics/6pcs bucket.jpg',
+'cat_chicken' => 'pics/1pc chicken.jpg',
+'cat_burgers' => 'pics/zinger burger.jpg',
+'cat_snacks' => 'pics/CF-LARGE.jpg',
+'cat_drinks' => 'pics/fizz.jpg'
 ];
 
+
+
+
 $ITEM_PICS_MAP = [
-    '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
-    '8-PC BUCKET' => 'pics/8pcs bucket.jpg',
-    '10-PC BUCKET' => 'pics/10pcs.jpg',
-    '1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
-    '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
-    'ZINGER BURGER' => 'pics/zinger burger.jpg',
-    'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
-    'LARGE FRIES' => 'pics/CF-LARGE.jpg',
-    'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
-    'TWISTER' => 'pics/twister.jpg',
-    'ICED TEA' => 'pics/ice tea.jpg',
-    'REAL MANGO FIZZ' => 'pics/fizz.jpg',
-    'FULLY LOADED BOX' => 'pics/fully.jpg',
-    'FULLY LOADED MEAL' => 'pics/fully.jpg',
-    'CHOCOLATE SUNDAE' => 'pics/SUNDAECHOC.jpg',
-    'BROWNIE' => 'pics/brownie.jpg',
-    'EGG TART' => 'pics/egg tart.jpeg'
+'6-PC BUCKET' => 'pics/6pcs bucket.jpg',
+'8-PC BUCKET' => 'pics/8pcs bucket.jpg',
+'10-PC BUCKET' => 'pics/10pcs.jpg',
+'1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
+'2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
+'ZINGER BURGER' => 'pics/zinger burger.jpg',
+'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
+'LARGE FRIES' => 'pics/CF-LARGE.jpg',
+'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
+'TWISTER' => 'pics/twister.jpg',
+'ICED TEA' => 'pics/ice tea.jpg',
+'REAL MANGO FIZZ' => 'pics/fizz.jpg',
+'FULLY LOADED BOX' => 'pics/fully.jpg',
+'FULLY LOADED MEAL' => 'pics/fully.jpg',
+'CHOCOLATE SUNDAE' => 'pics/SUNDAECHOC.jpg',
+'BROWNIE' => 'pics/brownie.jpg',
+'EGG TART' => 'pics/egg tart.jpeg',
+'BUCKET OF FRIES' => 'pics/bfries.jpg'
+
 ];
 
 $GLOBALS['PAGE_ASSETS'] = $PAGE_ASSETS;
