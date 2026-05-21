@@ -2,6 +2,61 @@
 require_once __DIR__ . '/auth.php';
 global $PAGE_ASSETS, $ITEM_PICS_MAP, $conn;
 
+if (!function_exists('resolveItemImage')) {
+    function resolveItemImage($img_val, $item_name_raw = '') {
+        $item_name_up = strtoupper(trim((string)$item_name_raw));
+        $map = [
+            '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
+            '8-PC BUCKET' => 'pics/8pcs bucket.jpg',
+            '10-PC BUCKET' => 'pics/10pcs.jpg',
+            '1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
+            '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
+            'ZINGER BURGER' => 'pics/zinger burger.jpg',
+            'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
+            'LARGE FRIES' => 'pics/CF-LARGE.jpg',
+            'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
+            'TWISTER' => 'pics/twister.jpg',
+            'ICED TEA' => 'pics/ice tea.jpg',
+            'REAL MANGO FIZZ' => 'pics/fizz.jpg',
+            'FULLY LOADED BOX' => 'pics/fully.jpg',
+            'FULLY LOADED MEAL' => 'pics/fully.jpg',
+            'CHOCOLATE SUNDAE' => 'pics/SUNDAECHOC.jpg',
+            'BROWNIE' => 'pics/brownie.jpg',
+            'EGG TART' => 'pics/egg tart.jpeg',
+            'BUCKET OF FRIES' => 'pics/bfries.jpg'
+        ];
+        if (!empty($item_name_up)) {
+            if (isset($map[$item_name_up])) {
+                return $map[$item_name_up];
+            }
+            foreach ($map as $key => $path) {
+                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
+                    return $path;
+                }
+            }
+        }
+        if (!empty($img_val)) {
+            $img_val = (string)$img_val;
+            if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
+                return $img_val;
+            }
+            if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
+                return ltrim($img_val, '/');
+            }
+            if (file_exists(__DIR__ . '/pics/' . $img_val)) {
+                return 'pics/' . $img_val;
+            }
+            if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
+                return 'uploads/' . $img_val;
+            }
+            if (file_exists(__DIR__ . '/' . $img_val)) {
+                return $img_val;
+            }
+        }
+        return 'colonel.png';
+    }
+}
+
 checkRole(['Admin']);
 
 $staff_result = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID");
@@ -72,9 +127,8 @@ if (isset($_POST['onboard_personnel'])) {
         exit();
     }
     
-    $status = ($role_id === 4) ? 'Available' : 'Active';
     $sql = "INSERT INTO STAFF (Staff_Brnch_ID, Staff_Role_ID, Staff_Fname, Staff_Lname, Staff_Email, Staff_Phone, Staff_PassHash, Staff_RegisDate, Staff_Status) 
-            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$pass_hash', '$date', '$status')";
+            VALUES ($branch_id, $role_id, '$fname', '$lname', '$email', '$phone', '$pass_hash', '$date', 'Active')";
     executeQuery($sql);
     header("Location: admin_settings.php?tab=staff&onboarded=1");
     exit();
@@ -410,7 +464,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             <header class="flex justify-between items-center mb-10">
                 <div>
                     <h1 class="kfc-font text-4xl text-gray-900 uppercase italic leading-none">Command Hierarchy</h1>
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Active system and branch personnel</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Register and manage Branch Managers and system personnel</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="flex items-center gap-2">
@@ -426,8 +480,122 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                             <?php endwhile; ?>
                         </select>
                     </div>
+                    <button onclick="openOnboardModal()" class="bg-zinc-900 text-white px-8 py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100 italic">Add Staff</button>
                 </div>
             </header>
+
+            <?php 
+            $pending_actions = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID WHERE s.Staff_Status IN ('Pending Approval', 'Pending Deactivation')");
+            if($pending_actions->num_rows > 0):
+            ?>
+            <div class="mb-12 bg-zinc-900 p-8 rounded-[3rem] shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-10 opacity-10 text-9xl font-black italic text-white pointer-events-none">APPROVALS</div>
+                <h3 class="kfc-font text-2xl text-white uppercase italic mb-6">Action Required: Field Approvals</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <?php while($ps = $pending_actions->fetch_assoc()): ?>
+                    <div class="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/10 flex justify-between items-center group hover:bg-white/20 transition-all">
+                        <div>
+                            <p class="text-[10px] font-black <?php echo $ps['Staff_Status'] == 'Pending Approval' ? 'text-green-400' : 'text-red-400'; ?> uppercase tracking-widest mb-1 italic">
+                                <?php echo $ps['Staff_Status'] == 'Pending Approval' ? 'Admission Request' : 'Deactivation Request'; ?>
+                            </p>
+                            <h4 class="font-bold text-white text-lg"><?php echo $ps['Staff_Fname'] . ' ' . $ps['Staff_Lname']; ?></h4>
+                            <p class="text-xs text-zinc-400 uppercase font-black italic tracking-tighter"><?php echo $ps['Role_Name']; ?> @ <?php echo $ps['Brnch_Name']; ?></p>
+                        </div>
+                        <div class="flex gap-2">
+                             <?php if($ps['Staff_Status'] == 'Pending Approval'): ?>
+                                <div class="flex flex-col md:flex-row gap-2 items-center">
+                                    <?php if($ps['Role_Name'] == 'Branch Rider'): ?>
+                                         <span class="text-[8px] font-bold text-amber-400 bg-[#3F3F46]/60 px-3 py-1.5 rounded-xl uppercase tracking-wider block text-center border border-amber-500/20 italic">Field Request</span>
+                                    <?php endif; ?>
+                                    <div class="flex gap-2">
+                                        <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-[#E4002B] text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-red-900/40 italic">Approve</a>
+                                        <a href="?tab=staff&revoke_staff=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Reject this admission request?')" class="bg-white/10 text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 transition-all border border-white/20 italic">Reject</a>
+                                    </div>
+                                </div>
+                             <?php else: ?>
+                                 <a href="?tab=staff&confirm_revoke=<?php echo $ps['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 shadow-lg shadow-red-900/20">Confirm</a>
+                                 <a href="?tab=staff&approve_staff=<?php echo $ps['Staff_ID']; ?>" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-700">Dismiss</a>
+                             <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php endwhile; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <!-- Personnel Modal (Add/Edit) -->
+            <div id="manager-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
+                <div class="bg-white w-full max-w-2xl my-auto p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] shadow-2xl relative max-h-[95vh] overflow-y-auto">
+                    <button onclick="document.getElementById('manager-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-[#E4002B] font-bold text-lg">✕</button>
+                    
+                    <h2 id="modal-title" class="kfc-font text-3xl mb-8 uppercase italic underline decoration-[#E4002B] decoration-4 underline-offset-8">Onboard Personnel</h2>
+                    
+                    <form method="POST" id="staff-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <input type="hidden" name="onboard_personnel" id="staff-action" value="1">
+                        <input type="hidden" name="staff_id" id="staff-id">
+
+                        <div id="modal-validation-error" class="hidden md:col-span-2 bg-red-100 border border-red-200 text-[#E4002B] p-4 rounded-xl text-[10px] font-black uppercase tracking-widest italic flex items-center gap-2">
+                             <span>⚠️</span> <span id="modal-validation-error-text"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">First Name</label>
+                            <input type="text" name="fname" id="staff-fname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Last Name</label>
+                            <input type="text" name="lname" id="staff-lname" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Official Email</label>
+                            <input type="email" name="email" id="staff-email" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Phone Number</label>
+                            <input type="text" name="phone" id="staff-phone" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-[#E4002B] outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Assigned Role</label>
+                            <select name="role_id" id="staff-role" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
+                                <?php 
+                                $roles_q = executeQuery("SELECT * FROM ROLE WHERE Role_Name != 'Admin'");
+                                while($r = $roles_q->fetch_assoc()):
+                                ?>
+                                <option value="<?php echo $r['Role_ID']; ?>"><?php echo $r['Role_Name']; ?></option>
+                                <?php endwhile; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Deployment Branch</label>
+                            <select name="branch_id" id="staff-branch" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
+                                <?php 
+                                $brs = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH");
+                                while($br = $brs->fetch_assoc()) {
+                                    echo "<option value='{$br['Brnch_ID']}'>{$br['Brnch_Name']}</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Status</label>
+                            <select name="status" id="staff-status" required class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-sm font-bold appearance-none italic">
+                                <option value="Active">Active</option>
+                                <option value="Pending Approval">Pending Approval</option>
+                                <option value="Pending Deactivation">Pending Deactivation</option>
+                                <option value="Suspended">Suspended</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                             <label id="pass-label" class="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-2 tracking-widest">Account Security Key</label>
+                             <input type="password" name="password" id="staff-pass" value="password123" class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 font-mono text-sm tracking-widest">
+                             <p id="pass-hint" class="text-[9px] text-gray-400 italic mt-2 ml-2 uppercase tracking-tighter">Default key is password123. Ensure user updates this upon first login.</p>
+                        </div>
+                        <div class="md:col-span-2 pt-4">
+                            <button type="submit" id="staff-submit" class="bg-zinc-900 text-white w-full py-5 rounded-[2rem] kfc-font text-xl uppercase italic tracking-widest hover:bg-[#E4002B] transition-all shadow-xl shadow-zinc-100">Confirm Onboarding</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
             <?php 
             $f_branch_id = $_GET['f_branch'] ?? '';
@@ -441,43 +609,42 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                 $members = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $bid AND s.Staff_Status != 'Deactivated'");
                 if($members->num_rows > 0):
             ?>
-            <div class="mb-12 bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
-                <h3 class="kfc-font text-2xl text-gray-900 uppercase italic mb-6 flex justify-between items-center pb-4 border-b border-gray-100 leading-none">
-                    <span>🏪 <?php echo $bg['Brnch_Name']; ?> Personnel</span>
-                    <span class="text-xs font-black text-gray-400 uppercase tracking-widest italic"><?php echo $members->num_rows; ?> active member(s)</span>
-                </h3>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-gray-100">
-                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4 pl-4">Name</th>
-                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Role</th>
-                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Email Address</th>
-                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Contact Phone</th>
-                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4">Status</th>
-                                <th class="text-[10px] font-black text-gray-400 uppercase tracking-widest pb-4 pr-4 text-right">Registered</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-50">
-                            <?php while($s = $members->fetch_assoc()): ?>
-                            <tr class="hover:bg-gray-50/50 transition-colors">
-                                <td class="py-4 pl-4">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 bg-zinc-100 rounded-full flex items-center justify-center font-black text-xs uppercase italic text-zinc-500 border border-gray-200"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
-                                        <span class="font-extrabold text-[#E4002B] uppercase tracking-tight italic text-sm"><?php echo htmlspecialchars($s['Staff_Fname'] . ' ' . $s['Staff_Lname']); ?></span>
-                                    </div>
-                                </td>
-                                <td class="py-4 text-xs font-black text-zinc-800 uppercase tracking-wider italic"><?php echo htmlspecialchars($s['Role_Name']); ?></td>
-                                <td class="py-4 text-xs font-mono text-gray-600"><?php echo htmlspecialchars($s['Staff_Email']); ?></td>
-                                <td class="py-4 text-xs font-mono text-gray-600"><?php echo !empty($s['Staff_Phone']) ? htmlspecialchars($s['Staff_Phone']) : '<span class="text-gray-300">N/A</span>'; ?></td>
-                                <td class="py-4">
-                                    <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest bg-green-50 text-green-600 border border-green-100 italic"><?php echo htmlspecialchars($s['Staff_Status']); ?></span>
-                                </td>
-                                <td class="py-4 pr-4 text-xs text-gray-400 font-bold uppercase italic text-right"><?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></td>
-                            </tr>
-                            <?php endwhile; ?>
-                        </tbody>
-                    </table>
+            <div class="mb-12">
+                <div class="flex items-center gap-4 mb-6">
+                    <h3 class="kfc-font text-2xl text-gray-400 uppercase italic"><?php echo $bg['Brnch_Name']; ?> Team</h3>
+                    <div class="h-px flex-1 bg-gray-100"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <?php while($s = $members->fetch_assoc()): ?>
+                    <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative group hover:shadow-md transition-all">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center font-black text-xl uppercase italic text-zinc-400 shrink-0 border-2 border-white shadow-sm"><?php echo substr($s['Staff_Fname'],0,1); ?></div>
+                            <span class="bg-red-50 text-[#E4002B] px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest"><?php echo $s['Role_Name']; ?></span>
+                        </div>
+                        <h4 class="font-black text-zinc-900 text-xl mb-1 uppercase tracking-tighter italic">
+                            <?php echo $s['Staff_Fname'] . ' ' . $s['Staff_Lname']; ?>
+                            <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
+                                <span class="ml-2 bg-amber-100 text-amber-700 text-[8px] px-2 py-0.5 rounded-lg font-black uppercase tracking-widest italic">Pending Admission</span>
+                            <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
+                                <span class="ml-2 bg-red-100 text-red-700 text-[8px] px-2 py-0.5 rounded-lg font-black uppercase tracking-widest italic">Deactivation Required</span>
+                            <?php endif; ?>
+                        </h4>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mb-6 italic leading-none"><?php echo $s['Role_Name']; ?> @ <?php echo $bg['Brnch_Name']; ?></p>
+                        <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
+                            <div class="flex gap-4">
+                                <?php if($s['Staff_Status'] === 'Pending Approval'): ?>
+                                     <a href="?tab=staff&approve_staff=<?php echo $s['Staff_ID']; ?>" class="bg-[#E4002B] text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl hover:bg-black transition-all shadow-lg shadow-red-100 italic">Approve</a>
+                                <?php elseif($s['Staff_Status'] === 'Pending Deactivation'): ?>
+                                     <a href="?tab=staff&confirm_revoke=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Confirm deactivation?')" class="text-red-600 text-[10px] font-black uppercase tracking-widest border border-red-100 px-3 py-1 rounded-lg hover:bg-red-50">Confirm Deactivation</a>
+                                <?php else: ?>
+                                <button onclick='editStaff(<?php echo htmlspecialchars(json_encode($s), ENT_QUOTES, "UTF-8"); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic underline hover:text-black transition-colors">Edit Personnel</button>
+                                    <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Deactivate this staff account?')" class="text-gray-400 text-[10px] font-black uppercase tracking-widest hover:text-red-500 italic">Deactivate</a>
+                                <?php endif; ?>
+                            </div>
+                            <span class="text-[9px] text-gray-300 font-bold uppercase italic">Since <?php echo date('M Y', strtotime($s['Staff_RegisDate'])); ?></span>
+                        </div>
+                    </div>
+                    <?php endwhile; ?>
                 </div>
             </div>
             <?php endif; endwhile; ?>
@@ -523,52 +690,187 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             </div>
 
         <?php elseif($tab == 'menu'): ?>
-            <?php 
-            $br_list_res = executeQuery("SELECT Brnch_ID, Brnch_Name FROM BRANCH ORDER BY Brnch_Name ASC");
-            $branches_opt = [];
-            while ($b_opt = $br_list_res->fetch_assoc()) {
-                $branches_opt[] = $b_opt;
-            }
-            $selected_branch_filter = isset($_GET['branch_id']) ? (int)$_GET['branch_id'] : 0;
-            $active_categ = $_GET['category'] ?? 'All';
-            ?>
-            <header class="flex flex-col gap-6 mb-10 border-b border-gray-100 pb-6">
-                <div>
-                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog (HQ View)</h1>
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Master list of products across deployment zones. Select a branch to filter location-specific pricing and availability.</p>
+            <header class="flex justify-between items-center mb-10">
+                <div class="flex flex-col flex-1">
+                    <h1 class="kfc-font text-4xl text-gray-900 uppercase italic tracking-tighter">Kitchen Catalog</h1>
+                    <div class="flex items-center gap-4 mt-2">
+                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest italic leading-none">Manage global menu items across all branches</p>
+                         <form class="flex-1 max-w-sm">
+                             <input type="hidden" name="tab" value="menu">
+                             <div class="relative">
+                                 <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search catalog..." class="w-full bg-white border border-gray-100 rounded-xl px-4 py-2 text-[10px] font-bold outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm">
+                                 <button type="submit" class="absolute right-3 top-2 text-gray-400">🔍</button>
+                             </div>
+                         </form>
+                    </div>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
-                    <!-- Branch Filter Dropdown -->
-                    <form class="w-full sm:w-auto flex flex-wrap items-center gap-3">
-                        <input type="hidden" name="tab" value="menu">
-                        <input type="hidden" name="category" value="<?php echo htmlspecialchars($active_categ); ?>">
-                        <div class="flex items-center gap-2 bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl shadow-sm">
-                            <span class="text-[11px] font-black text-gray-400 uppercase tracking-widest italic mr-2">Store:</span>
-                            <select name="branch_id" onchange="this.form.submit()" class="bg-transparent text-[11px] font-black uppercase text-[#E4002B] outline-none cursor-pointer">
-                                <option value="0">All Branches (HQ Catalog)</option>
-                                <?php foreach($branches_opt as $b_opt): ?>
-                                    <option value="<?php echo $b_opt['Brnch_ID']; ?>" <?php echo $selected_branch_filter === (int)$b_opt['Brnch_ID'] ? 'selected' : ''; ?>>
-                                        🏪 <?php echo htmlspecialchars($b_opt['Brnch_Name']); ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="relative w-full sm:w-64">
-                            <input type="text" name="search" value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>" placeholder="Search menu..." class="w-full bg-white border border-gray-100 rounded-xl px-4 py-2.5 text-[11px] font-bold outline-none focus:ring-2 focus:ring-[#E4002B] shadow-sm">
-                            <button type="submit" class="absolute right-3 top-2.5 text-gray-400">🔍</button>
-                        </div>
-                    </form>
+                <div class="flex gap-4">
+                    <button onclick="document.getElementById('menu-modal').classList.toggle('hidden')" class="bg-zinc-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black">Add Item</button>
                 </div>
             </header>
 
+            <div id="edit-menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-[#E4002B] border-2 shadow-2xl overflow-hidden relative">
+                <div class="absolute top-0 right-0 p-4">
+                    <button onclick="document.getElementById('edit-menu-modal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 font-black text-xs uppercase tracking-widest">Close ✕</button>
+                </div>
+                <h3 class="kfc-font text-xl mb-6 uppercase text-[#E4002B] italic">Edit Menu Item Configuration</h3>
+                <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <input type="hidden" name="update_menu_item" value="1">
+                    <input type="hidden" name="item_id" id="edit-item-id">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
+                        <input type="text" name="name" id="edit-item-name" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
+                        <select name="category" id="edit-item-categ" required onchange="handleCategoryRequirementChange(this, 'edit-')" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold">
+                            <option>Buckets</option>
+                            <option>Chicken Meals</option>
+                            <option>Burgers & Sandwiches</option>
+                            <option>Snacks</option>
+                            <option>Desserts</option>
+                            <option>Drinks</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
+                        <textarea name="desc" id="edit-item-desc" rows="2" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm"></textarea>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
+                        <input type="number" step="0.01" name="price" id="edit-item-price" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Upload File)</label>
+                        <div class="flex flex-col gap-3">
+                            <input type="text" name="image" id="edit-item-image" placeholder="https://example.com/image.jpg" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                            <div class="relative">
+                                <input type="file" name="image_file" id="edit-item-file" class="hidden" onchange="previewFile(this, 'edit-item-preview')">
+                                <button type="button" onclick="document.getElementById('edit-item-file').click()" class="w-full border-2 border-dashed border-gray-200 rounded-xl py-3 text-[10px] font-black uppercase text-gray-400 hover:border-red-400 hover:text-red-400 transition-all">Or Upload From Machine</button>
+                            </div>
+                        </div>
+                        <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
+                    </div>
+                    <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
+                        <img id="edit-item-preview" src="" 
+                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
+                             class="h-full object-cover w-full">
+                    </div>
+                    
+                    <div class="md:col-span-3 bg-red-50/40 p-4 rounded-xl border border-red-100">
+                        <span class="block text-[10px] font-black text-gray-500 uppercase mb-3">Customization Requirements</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_recipe" id="edit-req-recipe" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Chicken Recipe choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_sides" id="edit-req-sides" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Fixins / Sides choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_drinks" id="edit-req-drinks" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Drink / Beverage choices</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-3 flex justify-end gap-4 mt-4">
+                        <button type="submit" class="bg-zinc-900 text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">Update Changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="menu-modal" class="hidden mb-8 bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden">
+                <h3 class="kfc-font text-xl mb-6 uppercase">New Item Registration</h3>
+                <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <input type="hidden" name="add_menu_item" value="1">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Item Name</label>
+                        <input type="text" name="name" required placeholder="e.g., 6-Pc Bucket" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Category</label>
+                        <select name="category" required onchange="handleCategoryRequirementChange(this, 'add-')" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-xs font-bold appearance-none">
+                            <option>Buckets</option>
+                            <option>Chicken Meals</option>
+                            <option>Burgers & Sandwiches</option>
+                            <option>Snacks</option>
+                            <option>Desserts</option>
+                            <option>Drinks</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Description</label>
+                        <textarea name="desc" rows="2" placeholder="Tell us about this finger-lickin' item..." class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Price (₱)</label>
+                        <input type="number" step="0.01" name="price" required placeholder="0.00" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">Image Source (URL or Upload File)</label>
+                        <div class="flex flex-col gap-3">
+                            <input type="text" name="image" id="menu-image-input" placeholder="https://example.com/image.jpg" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-500">
+                            <div class="relative">
+                                <input type="file" name="image_file" id="add-item-file" class="hidden" onchange="previewFile(this, 'menu-image-preview')">
+                                <button type="button" onclick="document.getElementById('add-item-file').click()" class="w-full border-2 border-dashed border-gray-200 rounded-xl py-3 text-[10px] font-black uppercase text-gray-400 hover:border-red-400 hover:text-red-400 transition-all">Or Upload From Machine</button>
+                            </div>
+                        </div>
+                        <p class="text-[8px] text-gray-400 mt-1 font-bold italic uppercase tracking-tighter">You can provide a URL or upload a file from your computer</p>
+                    </div>
+                    <div class="flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden h-[60px] border border-dashed border-gray-200">
+                        <img id="menu-image-preview" src="<?php echo $GLOBALS['PAGE_ASSETS']['fallback_img']; ?>" 
+                             onerror="this.src='https://cdn-icons-png.flaticon.com/512/135/135161.png'; this.className='w-8 h-8 object-contain opacity-10';"
+                             class="h-full object-cover w-full opacity-50">
+                    </div>
+                    
+                    <div class="md:col-span-3 bg-red-50/40 p-4 rounded-xl border border-red-100">
+                        <span class="block text-[10px] font-black text-gray-500 uppercase mb-3">Customization Requirements</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_recipe" id="add-req-recipe" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Chicken Recipe choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_sides" id="add-req-sides" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Fixins / Sides choices</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 cursor-pointer hover:bg-gray-50">
+                                <input type="checkbox" name="req_drinks" id="add-req-drinks" class="w-4 h-4 accent-[#E4002B]">
+                                <span class="text-[10px] font-bold text-gray-700">Require Drink / Beverage choices</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-3 flex justify-end gap-4 mt-4">
+                        <button type="button" onclick="document.getElementById('menu-modal').classList.add('hidden')" class="text-[10px] font-black uppercase text-gray-400 hover:underline">Cancel</button>
+                        <button type="submit" class="bg-[#E4002B] text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-red-100 hover:scale-105 transition-all">Register Item</button>
+                    </div>
+                </form>
+                <script>
+                    document.getElementById('menu-image-input').addEventListener('input', function(e) {
+                        const preview = document.getElementById('menu-image-preview');
+                        if (e.target.value) {
+                            preview.src = e.target.value;
+                            preview.classList.remove('opacity-50');
+                        } else {
+                            preview.src = '<?php echo $PAGE_ASSETS['fallback_img']; ?>';
+                            preview.classList.add('opacity-50');
+                        }
+                    });
+                </script>
+            </div>
+
             <div class="mb-10 flex flex-wrap items-center gap-4 border-b border-gray-100 pb-4 overflow-x-auto">
                 <?php 
+                $active_categ = $_GET['category'] ?? 'All';
                 $categories = ['All', 'Buckets', 'Chicken Meals', 'Burgers & Sandwiches', 'Snacks', 'Desserts', 'Drinks'];
                 foreach($categories as $cat):
                 ?>
-                <a href="?tab=menu&category=<?php echo urlencode($cat); ?>&branch_id=<?php echo $selected_branch_filter; ?>&search=<?php echo urlencode($_GET['search'] ?? ''); ?>" 
+                <a href="?tab=menu&category=<?php echo urlencode($cat); ?>&search=<?php echo urlencode($_GET['search'] ?? ''); ?>" 
                    class="px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all <?php echo $active_categ == $cat ? 'bg-[#E4002B] text-white shadow-lg shadow-red-100' : 'bg-white text-gray-400 hover:bg-gray-100'; ?>">
-                     <?php echo $cat; ?>
+                    <?php echo $cat; ?>
                 </a>
                 <?php endforeach; ?>
             </div>
@@ -577,38 +879,40 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                 <?php 
                 $search = safeEscape($_GET['search'] ?? '');
                 $cat_filter = safeEscape($_GET['category'] ?? 'All');
-                $menu_sql = "SELECT m.*, b.Brnch_Name FROM MENU_ITEM m LEFT JOIN BRANCH b ON m.Item_Brnch_ID = b.Brnch_ID WHERE m.Item_IsAvail != 'D'";
+                $menu_sql = "SELECT * FROM MENU_ITEM WHERE Item_IsAvail != 'D'";
                 if ($search) {
-                    $menu_sql .= " AND (m.Item_Name LIKE '%$search%' OR m.Item_Categ LIKE '%$search%')";
+                    $menu_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
                 }
                 if ($cat_filter != 'All') {
-                    $menu_sql .= " AND m.Item_Categ = '$cat_filter'";
-                }
-                if ($selected_branch_filter > 0) {
-                    $menu_sql .= " AND m.Item_Brnch_ID = $selected_branch_filter";
+                    $menu_sql .= " AND Item_Categ = '$cat_filter'";
                 }
                 $menu_res = executeQuery($menu_sql);
                 while($item = $menu_res->fetch_assoc()): 
                     $item_name_raw = $item['Item_Name'] ?? '';
+                    $item_name_up = strtoupper((string)$item_name_raw);
                     $item_img = $item['Item_Image'] ?? '';
                     
                     $mapped_image = resolveItemImage($item_img, $item_name_raw);
                 ?>
-                <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col">
+                <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group hover:shadow-xl transition-all h-full flex flex-col">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
-                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover">
+                        <img src="<?php echo $mapped_image; ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        <div class="absolute top-4 right-4">
-                            <span class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <a href="?tab=menu&toggle_item=<?php echo $item['Item_ID']; ?>&status=<?php echo $item['Item_IsAvail']; ?>" class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm <?php echo $item['Item_IsAvail'] == 'Y' ? 'bg-white text-green-600' : 'bg-red-500 text-white'; ?>">
                                 <?php echo $item['Item_IsAvail'] == 'Y' ? 'Available' : 'Sold Out'; ?>
-                            </span>
+                            </a>
+                        </div>
+                        <?php 
+                            $js_item = $item;
+                            $js_item['mapped_image'] = $mapped_image;
+                        ?>
+                        <div class="absolute bottom-4 left-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                            <button onclick='openEditMenu(<?php echo htmlspecialchars(json_encode($js_item), ENT_QUOTES, "UTF-8"); ?>)' class="bg-white/90 backdrop-blur text-zinc-900 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Edit</button>
+                            <a href="?tab=menu&delete_item=<?php echo $item['Item_ID']; ?>" onclick="return confirm('Permanently delete this item?')" class="bg-red-600/90 backdrop-blur text-white px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest">Delete</a>
                         </div>
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
-                         <div class="flex items-center gap-1.5 mb-1 bg-red-50 px-2 py-1 rounded-lg w-max shrink-0">
-                             <span class="text-[9px]">🏪</span>
-                             <span class="text-[8px] font-black text-[#E4002B] uppercase tracking-wider"><?php echo htmlspecialchars($item['Brnch_Name'] ?? 'All Branches'); ?></span>
-                         </div>
                          <h4 class="kfc-font text-xl text-gray-900 uppercase italic mb-1 truncate"><?php echo $item['Item_Name']; ?></h4>
                          <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-4"><?php echo $item['Item_Categ']; ?></p>
                          <p class="font-black text-[#E4002B] text-lg">₱<?php echo number_format($item['Item_Price'], 2); ?></p>

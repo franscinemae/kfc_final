@@ -78,15 +78,14 @@ if (isset($_POST['select_branch'])) {
 }
 
 // Fetch categories
-$selected_branch_id = isset($_SESSION['selected_branch_id']) ? (int)$_SESSION['selected_branch_id'] : 1;
-$categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y' AND Item_Brnch_ID = $selected_branch_id");
+$categ_result = executeQuery("SELECT DISTINCT Item_Categ FROM MENU_ITEM WHERE Item_IsAvail = 'Y'");
 $active_categ = $_GET['categ'] ?? 'All';
 
 // Handle Search
 $search = trim(safeEscape($_GET['search'] ?? ''));
 
 // Fetch items with images
-$item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' AND Item_Brnch_ID = $selected_branch_id ";
+$item_sql = "SELECT *, Item_Image as Display_Image FROM MENU_ITEM WHERE Item_IsAvail = 'Y' ";
 if ($search) {
     // If searching, we search globally across all categories
     $item_sql .= " AND (Item_Name LIKE '%$search%' OR Item_Desc LIKE '%$search%' OR Item_Categ LIKE '%$search%')";
@@ -371,7 +370,22 @@ $tab = $_GET['tab'] ?? 'menu';
                         $item_name_up = strtoupper($item['Item_Name']);
                         $item_img_val = $item['Display_Image'];
                         
-                        $item_img = resolveItemImage($item_img_val, $item['Item_Name']);
+                        // Priority 1: Map (User's preferred pictures)
+                        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+                        } 
+                        // Priority 2: Database image (if defined)
+                        elseif (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
+                            $item_img = $item_img_val;
+                        } 
+                        // Priority 3: Fallback smart mapping
+                        else {
+                            $lower_name = strtolower($item['Item_Name']);
+                            if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
+                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                            else $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
+                        }
                         $item['Display_Image'] = $item_img;
                     ?>
                     <div class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>
@@ -403,55 +417,37 @@ $tab = $_GET['tab'] ?? 'menu';
 <?php endif; ?>
                  </header>
                  <div class="space-y-6" id="order-tracking-list">
-                    <?php while($order = $active_orders->fetch_assoc()): 
-                        $db_status = $order['Order_Status'] ?? '';
-                        $disp_status = "Preparing";
-                        $status_hint = "Bucket secured! We are preparing it now.";
-                        $emoji = "🍳";
-                        $step_idx = 1;
-
-                        if (in_array($db_status, ['Received', 'Preparing'])) {
-                            $disp_status = "Preparing";
-                            $status_hint = ($db_status == 'Received') ? "Chef is checking the kitchen..." : "Your chicken is in the fryer!";
-                            $emoji = "🍳";
-                            $step_idx = 1;
-                        } elseif (in_array($db_status, ['Cooked', 'Ready for Pickup'])) {
-                            $disp_status = "Waiting for Pick Up";
-                            $status_hint = "Your chicken is ready! Waiting to be picked up by the rider.";
-                            $emoji = "📦";
-                            $step_idx = 2;
-                        } elseif ($db_status == 'Out for Delivery') {
-                            $disp_status = "Out for Delivery";
-                            $status_hint = "Your rider has picked up the order and is out for delivery!";
-                            $emoji = "🚲";
-                            $step_idx = 3;
-                        } elseif ($db_status == 'Delivered') {
-                            $disp_status = "Order Complete";
-                            $status_hint = "Your finger-lickin' dinner is complete!";
-                            $emoji = "🎉";
-                            $step_idx = 4;
-                        }
-                    ?>
+                    <?php while($order = $active_orders->fetch_assoc()): ?>
                     <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 flex flex-col md:flex-row gap-10 order-card" data-order-id="<?php echo $order['Order_ID']; ?>" data-status="<?php echo $order['Order_Status']; ?>">
                         <div class="flex-1">
                             <div class="flex items-center gap-4 mb-4">
                                 <span class="text-xs font-black text-[#E4002B] uppercase tracking-widest border border-red-50 border-double p-2 bg-red-50 rounded-lg">#<?php echo htmlspecialchars($order['Order_Num'] ?? '00000'); ?></span>
                                 <span class="text-xs font-black text-gray-400 uppercase tracking-widest"><?php echo htmlspecialchars($order['Brnch_Name'] ?? 'General Branch'); ?></span>
                             </div>
-                            <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase status-text"><?php echo $disp_status; ?></h2>
+                            <h2 class="kfc-font text-5xl text-gray-900 mb-8 italic uppercase status-text"><?php echo $order['Order_Status'] ?? 'Processing'; ?></h2>
                             
                             <!-- Tracking Bar -->
                             <div class="flex items-center gap-2 mb-8 tracking-bar">
-                                <div class="flex-grow h-3 bg-red-600 rounded-full" title="Preparing"></div>
-                                <div class="flex-grow h-3 <?php echo ($step_idx >= 2) ? 'bg-red-600' : 'bg-gray-100'; ?> rounded-full" title="Waiting for Pick Up"></div>
-                                <div class="flex-grow h-3 <?php echo ($step_idx >= 3) ? 'bg-red-600' : 'bg-gray-100'; ?> rounded-full" title="Out for Delivery"></div>
-                                <div class="flex-grow h-3 <?php echo ($step_idx >= 4) ? 'bg-red-600' : 'bg-gray-100'; ?> rounded-full" title="Order Complete"></div>
+                                <div class="flex-1 h-3 bg-red-500 rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Preparing', 'Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Cooked', 'Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo in_array($order['Order_Status'] ?? '', ['Ready for Pickup', 'Out for Delivery']) ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
+                                <div class="flex-1 h-3 <?php echo ($order['Order_Status'] ?? '') == 'Out for Delivery' ? 'bg-red-500' : 'bg-gray-100'; ?> rounded-full"></div>
                             </div>
 
-                            <p class="text-sm font-bold text-gray-400 uppercase tracking-widest italic status-hint"><?php echo $status_hint; ?></p>
+                            <p class="text-sm font-bold text-gray-400 uppercase tracking-widest italic status-hint"><?php 
+                                if(($order['Order_Status'] ?? '') == 'Received') echo "Chef is checking the kitchen...";
+                                if(($order['Order_Status'] ?? '') == 'Preparing') echo "Your chicken is in the fryer!";
+                                if(($order['Order_Status'] ?? '') == 'Cooked') echo "Chicken cooked! Preparing packaging!";
+                                if(($order['Order_Status'] ?? '') == 'Ready for Pickup') echo "Packed and waiting for the rider.";
+                                if(($order['Order_Status'] ?? '') == 'Out for Delivery') echo "The rider is on the way!";
+                            ?></p>
                         </div>
                         <div class="w-full md:w-64 bg-gray-50 rounded-[2rem] p-8 flex flex-col items-center justify-center text-center">
-                            <span class="text-5xl mb-4 status-emoji"><?php echo $emoji; ?></span>
+                            <span class="text-5xl mb-4 status-emoji"><?php 
+                                if(($order['Order_Status'] ?? '') == 'Out for Delivery') echo "🚲"; 
+                                else echo "🍗";
+                            ?></span>
                             <p class="font-black text-gray-900">₱<?php echo number_format($order['Order_TotalAmt'] ?? 0, 2); ?></p>
                             <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Total Amount</p>
                         </div>
