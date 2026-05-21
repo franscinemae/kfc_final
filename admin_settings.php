@@ -2,62 +2,6 @@
 require_once __DIR__ . '/auth.php';
 global $PAGE_ASSETS, $ITEM_PICS_MAP, $conn;
 
-if (!function_exists('resolveItemImage')) {
-    function resolveItemImage($img_val, $item_name_raw = '') {
-        $item_name_up = strtoupper(trim((string)$item_name_raw));
-        $map = [
-            '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
-            '8-PC BUCKET' => 'pics/8pcs bucket.jpg',
-            '10-PC BUCKET' => 'pics/10pcs.jpg',
-            '1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
-            '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
-            'ZINGER BURGER' => 'pics/zinger burger.jpg',
-            'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
-            'LARGE FRIES' => 'pics/CF-LARGE.jpg',
-            'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
-            'TWISTER' => 'pics/twister.jpg',
-            'ICED TEA' => 'pics/ice tea.jpg',
-            'REAL MANGO FIZZ' => 'pics/fizz.jpg',
-            'FULLY LOADED BOX' => 'pics/fully.jpg',
-            'FULLY LOADED MEAL' => 'pics/fully.jpg',
-            'CHOCOLATE SUNDAE' => 'pics/SUNDAECHOC.jpg',
-            'BROWNIE' => 'pics/brownie.jpg',
-            'EGG TART' => 'pics/egg tart.jpeg',
-            'BUCKET OF FRIES' => 'pics/bfries.jpg'
-        ];
-        if (!empty($img_val)) {
-            $img_val = (string)$img_val;
-            if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
-                return $img_val;
-            }
-            if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
-                return ltrim($img_val, '/');
-            }
-            if (file_exists(__DIR__ . '/pics/' . $img_val)) {
-                return 'pics/' . $img_val;
-            }
-            if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
-                return 'uploads/' . $img_val;
-            }
-            if (file_exists(__DIR__ . '/' . $img_val)) {
-                return $img_val;
-            }
-            return $img_val;
-        }
-        if (!empty($item_name_up)) {
-            if (isset($map[$item_name_up])) {
-                return $map[$item_name_up];
-            }
-            foreach ($map as $key => $path) {
-                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
-                    return $path;
-                }
-            }
-        }
-        return 'colonel.png';
-    }
-}
-
 checkRole(['Admin']);
 
 $staff_result = executeQuery("SELECT s.*, r.Role_Name, b.Brnch_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID");

@@ -2,49 +2,6 @@
 require_once __DIR__ . '/auth.php';
 global $PAGE_ASSETS, $ITEM_PICS_MAP;
 
-if (!function_exists('resolveItemImage')) {
-    function resolveItemImage($img_val, $item_name_raw = '') {
-        $item_name_up = strtoupper((string)$item_name_raw);
-
-        // Priority 1: Database image value (if it's a valid path/URL)
-        if (!empty($img_val)) {
-            $img_val = (string)$img_val;
-            if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
-                return $img_val;
-            }
-            if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
-                return ltrim($img_val, '/');
-            }
-            if (file_exists(__DIR__ . '/pics/' . $img_val)) {
-                return 'pics/' . $img_val;
-            }
-            if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
-                return 'uploads/' . $img_val;
-            }
-            if (file_exists(__DIR__ . '/' . $img_val)) {
-                return $img_val;
-            }
-            return $img_val;
-        }
-
-        // Priority 2: Use ITEM_PICS_MAP (same as customer_home.php)
-        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-        }
-
-        // Priority 3: Fallback smart keyword mapping (same as customer_home.php)
-        $lower_name = strtolower($item_name_raw);
-        if (strpos($lower_name, 'chicken') !== false || strpos($lower_name, 'bucket') !== false) {
-            return $GLOBALS['PAGE_ASSETS']['item_chicken'];
-        }
-        if (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) {
-            return $GLOBALS['PAGE_ASSETS']['item_zinger'];
-        }
-
-        return $GLOBALS['PAGE_ASSETS']['item_chicken'];
-    }
-}
-
 checkRole(['Branch Manager', 'Admin']);
 
 // Support Admin viewing specific branch
@@ -216,8 +173,12 @@ if (isset($_POST['update_staff'])) {
 if (isset($_GET['approve_rider'])) {
     $sid = (int)$_GET['approve_rider'];
     $bid = (int)$_SESSION['branch_id'];
-    // Approve and set to Available
-    executeQuery("UPDATE STAFF SET Staff_Status = 'Available' WHERE Staff_ID = $sid AND Staff_Brnch_ID = $bid AND Staff_Role_ID = 4");
+    $staff_res = executeQuery("SELECT Staff_Role_ID FROM STAFF WHERE Staff_ID = $sid");
+    if ($staff_res && $staff_res->num_rows > 0) {
+        $staff = $staff_res->fetch_assoc();
+        $status_to_set = ($staff['Staff_Role_ID'] == 4) ? 'Available' : 'Active';
+        executeQuery("UPDATE STAFF SET Staff_Status = '$status_to_set' WHERE Staff_ID = $sid AND Staff_Brnch_ID = $bid");
+    }
     header("Location: manager_dashboard.php?tab=staff&approved=1");
     exit();
 }
@@ -233,9 +194,13 @@ if (isset($_GET['dismiss_issue'])) {
 // Handle Request Revoke Staff
 if (isset($_GET['revoke_staff'])) {
     $sid = (int)$_GET['revoke_staff'];
-    if ($_SESSION['role'] === 'Admin') {
-        executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid");
-        header("Location: manager_dashboard.php?tab=staff&revoked=1");
+    if ($_SESSION['role'] === 'Admin' || $_SESSION['role'] === 'Branch Manager') {
+        if ($_SESSION['role'] === 'Admin') {
+            executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid");
+        } else {
+            executeQuery("DELETE FROM STAFF WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
+        }
+        header("Location: manager_dashboard.php?tab=staff&deleted=1");
     } else {
         // Instead of deleting, mark for admin review
         executeQuery("UPDATE STAFF SET Staff_Status = 'Pending Deactivation' WHERE Staff_ID = $sid AND Staff_Brnch_ID = " . $_SESSION['branch_id']);
@@ -1022,6 +987,18 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     <span>Personnel updated successfully!</span>
                 </div>
             <?php endif; ?>
+            <?php if(isset($_GET['revoked']) || isset($_GET['deleted'])): ?>
+                <div class="mb-6 bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 text-red-600 text-[10px] font-black uppercase tracking-widest italic animate-pulse">
+                    <span class="bg-red-500 text-white px-2 py-0.5 rounded-lg font-black shrink-0">Success</span>
+                    <span>Personnel deleted successfully!</span>
+                </div>
+            <?php endif; ?>
+            <?php if(isset($_GET['requested'])): ?>
+                <div class="mb-6 bg-amber-50 border border-amber-100 p-4 rounded-2xl flex items-center gap-3 text-amber-600 text-[10px] font-black uppercase tracking-widest italic animate-pulse">
+                    <span class="bg-amber-500 text-white px-2 py-0.5 rounded-lg font-black shrink-0">Review</span>
+                    <span>Deactivation request submitted for Admin review!</span>
+                </div>
+            <?php endif; ?>
 
             <div id="staff-modal" class="hidden mb-8 bg-white p-8 rounded-3xl border border-gray-100 shadow-xl overflow-hidden relative">
                 <button type="button" onclick="document.getElementById('staff-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-[#E4002B] font-bold text-lg cursor-pointer">✕</button>
@@ -1148,8 +1125,8 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                             <td class="px-8 py-5">
                                 <div class="flex items-center gap-4">
                                      <button onclick='editStaff(<?php echo json_encode($s); ?>)' class="text-[#E4002B] text-[10px] font-black uppercase hover:underline italic">Edit</button>
-                                     <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" <?php echo $s['Staff_Status'] === 'Pending Deactivation' ? 'onclick="return false"' : 'onclick="return confirm(\'Request deactivation for this member?\')"'; ?> class="<?php echo $s['Staff_Status'] === 'Pending Deactivation' ? 'text-gray-300' : 'text-gray-400'; ?> text-[10px] font-black uppercase hover:underline">
-                                         <?php echo $s['Staff_Status'] === 'Pending Deactivation' ? 'Revoke Pending' : 'Deactivate'; ?>
+                                     <a href="?tab=staff&revoke_staff=<?php echo $s['Staff_ID']; ?>" onclick="return confirm('Are you sure you want to delete this staff member directly?')" class="text-gray-400 text-[10px] font-black uppercase hover:underline">
+                                         Delete
                                      </a>
                                 </div>
                             </td>

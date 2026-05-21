@@ -371,28 +371,7 @@ $tab = $_GET['tab'] ?? 'menu';
                         $item_name_up = strtoupper($item['Item_Name']);
                         $item_img_val = $item['Display_Image'];
                         
-                        // Priority 1: Database image (if defined)
-                        if (!empty($item_img_val) && (strpos($item_img_val, 'http') === 0 || strpos($item_img_val, 'pics/') === 0 || strpos($item_img_val, 'uploads/') === 0)) {
-                            $item_img = $item_img_val;
-                        } 
-                        elseif (!empty($item_img_val) && file_exists(__DIR__ . '/pics/' . $item_img_val)) {
-                            $item_img = 'pics/' . $item_img_val;
-                        }
-                        elseif (!empty($item_img_val) && file_exists(__DIR__ . '/uploads/' . $item_img_val)) {
-                            $item_img = 'uploads/' . $item_img_val;
-                        }
-                        // Priority 2: Map (User's preferred pictures)
-                        elseif (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                            $item_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                        } 
-                        // Priority 3: Fallback smart mapping
-                        else {
-                            $lower_name = strtolower($item['Item_Name']);
-                            if (strpos($lower_name, 'chicken') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                            elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
-                            elseif (strpos($lower_name, 'bucket') !== false) $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                            else $item_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        }
+                        $item_img = resolveItemImage($item_img_val, $item['Item_Name']);
                         $item['Display_Image'] = $item_img;
                     ?>
                     <div class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group flex flex-col relative cursor-pointer" onclick='openPersonalize(<?php echo json_encode($item); ?>)'>

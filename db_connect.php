@@ -203,10 +203,75 @@ function getLastInsertId() {
 function resolveItemImage($img_val, $item_name_raw = '') {
     $item_name_up = strtoupper(trim((string)$item_name_raw));
     
-    // Priority 1: Check if db image is defined and has valid path/URL
+    // Check if there is an exact or partial name match in root files first for smart fallback
+    $clean_raw_lower = str_replace(' ', '', strtolower((string)$item_name_raw));
+    $root_files = [
+        '10pcs.jpg', '1pc chicken.jpg', '2pcs chicken.jpg', '6pcs bucket.jpg', '8pcs bucket.jpg',
+        'CF-LARGE.jpg', 'FAMBOWL.jpg', 'SUNDAECHOC.jpg', 'bfries.jpg', 'brownie.jpg', 'caramel.jpg',
+        'chicken steak-1.jpg', 'chicken steak.jpg', 'choco cake.jpg', 'egg tart.jpeg', 'fizz.jpg',
+        'fully.jpg', 'hotshots.jpg', 'ice tea.jpg', 'steak meal.jpg', 'strawberry.jpg', 'twister.jpg', 'zinger burger.jpg'
+    ];
+    
+    // Priority 1: Use direct or substring mapping from $ITEM_PICS_MAP
+    if (!empty($item_name_up)) {
+        $mapped_val = null;
+        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+            $mapped_val = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+        } else {
+            foreach ($GLOBALS['ITEM_PICS_MAP'] as $key => $path) {
+                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
+                    $mapped_val = $path;
+                    break;
+                }
+            }
+        }
+        if ($mapped_val !== null) {
+            if (file_exists(__DIR__ . '/' . $mapped_val)) {
+                return $mapped_val;
+            }
+            if (strpos($mapped_val, 'pics/') === 0) {
+                $no_prefix = substr($mapped_val, 5);
+                if (file_exists(__DIR__ . '/' . $no_prefix)) {
+                    return $no_prefix;
+                }
+            }
+            if (strpos($mapped_val, 'uploads/') === 0) {
+                $no_prefix = substr($mapped_val, 8);
+                if (file_exists(__DIR__ . '/' . $no_prefix)) {
+                    return $no_prefix;
+                }
+            }
+            return $mapped_val;
+        }
+    }
+    
+    // Priority 2: Fallback close lookup in actual root files
+    if (!empty($clean_raw_lower)) {
+        foreach ($root_files as $r_file) {
+            $r_clean = str_replace(' ', '', strtolower(pathinfo($r_file, PATHINFO_FILENAME)));
+            if (!empty($r_clean) && (strpos($clean_raw_lower, $r_clean) !== false || strpos($r_clean, $clean_raw_lower) !== false)) {
+                return $r_file;
+            }
+        }
+    }
+    
+    // Priority 3: Check if db image is defined and has valid path/URL
     if (!empty($img_val)) {
         $img_val = (string)$img_val;
         if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
+            // If the prefix starts with pics/ but the actual file is at the root directory
+            if (strpos($img_val, 'pics/') === 0) {
+                $no_prefix = substr($img_val, 5);
+                if (file_exists(__DIR__ . '/' . $no_prefix) && !file_exists(__DIR__ . '/pics/' . $no_prefix)) {
+                    return $no_prefix;
+                }
+            }
+            if (strpos($img_val, 'uploads/') === 0) {
+                $no_prefix = substr($img_val, 8);
+                if (file_exists(__DIR__ . '/' . $no_prefix) && !file_exists(__DIR__ . '/uploads/' . $no_prefix)) {
+                    return $no_prefix;
+                }
+            }
             return $img_val;
         }
         if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
@@ -225,19 +290,7 @@ function resolveItemImage($img_val, $item_name_raw = '') {
         return $img_val;
     }
     
-    // Priority 2: Use direct or substring mapping from $ITEM_PICS_MAP
-    if (!empty($item_name_up)) {
-        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-        }
-        foreach ($GLOBALS['ITEM_PICS_MAP'] as $key => $path) {
-            if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
-                return $path;
-            }
-        }
-    }
-    
-    // Priority 3: Fallback smart mapping
+    // Fallback smart URLs
     if (!empty($item_name_raw)) {
         $lower_name = strtolower((string)$item_name_raw);
         if (strpos($lower_name, 'chicken') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
