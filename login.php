@@ -30,8 +30,11 @@ if (isset($_POST['login'])) {
 
         if ($row && isset($row['pass'])) {
             if (password_verify($password, $row['pass']) || $password === $row['pass']) {
-                if (($row['status'] ?? 'Active') === 'Pending Approval') {
+                $status = $row['status'] ?? 'Active';
+                if ($status === 'Pending Approval') {
                     $error = "Account pending Admin approval.";
+                } elseif (in_array($status, ['Deactivated', 'Inactive', 'Suspended'])) {
+                    $error = "Account has been deactivated. Contact HQ Admin.";
                 } else {
                     $_SESSION['user_id'] = $row['id'];
                     $_SESSION['role'] = $row['role'];

@@ -1,6 +1,49 @@
 <?php
 require_once __DIR__ . '/auth.php';
 global $PAGE_ASSETS, $ITEM_PICS_MAP;
+
+if (!function_exists('resolveItemImage')) {
+    function resolveItemImage($img_val, $item_name_raw = '') {
+        $item_name_up = strtoupper((string)$item_name_raw);
+
+        // Priority 1: Use ITEM_PICS_MAP (same as customer_home.php)
+        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
+            return $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
+        }
+
+        // Priority 2: Database image value (if it's a valid path/URL)
+        if (!empty($img_val)) {
+            $img_val = (string)$img_val;
+            if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
+                return $img_val;
+            }
+            if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
+                return ltrim($img_val, '/');
+            }
+            if (file_exists(__DIR__ . '/pics/' . $img_val)) {
+                return 'pics/' . $img_val;
+            }
+            if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
+                return 'uploads/' . $img_val;
+            }
+            if (file_exists(__DIR__ . '/' . $img_val)) {
+                return $img_val;
+            }
+        }
+
+        // Priority 3: Fallback smart keyword mapping (same as customer_home.php)
+        $lower_name = strtolower($item_name_raw);
+        if (strpos($lower_name, 'chicken') !== false || strpos($lower_name, 'bucket') !== false) {
+            return $GLOBALS['PAGE_ASSETS']['item_chicken'];
+        }
+        if (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) {
+            return $GLOBALS['PAGE_ASSETS']['item_zinger'];
+        }
+
+        return $GLOBALS['PAGE_ASSETS']['item_chicken'];
+    }
+}
+
 checkRole(['Branch Manager', 'Admin']);
 
 // Support Admin viewing specific branch
@@ -56,11 +99,39 @@ if (isset($_GET['update_status']) && isset($_GET['order_id'])) {
 
 // Handle Staff Onboarding
 if (isset($_POST['onboard_staff'])) {
-    $fname = safeEscape($_POST['fname']);
-    $lname = safeEscape($_POST['lname']);
-    $email = safeEscape($_POST['email']);
-    $phone = safeEscape($_POST['phone'] ?? '');
-    if (empty($phone)) $phone = '09' . rand(100000000, 999999999);
+    $fname = trim($_POST['fname']);
+    $lname = trim($_POST['lname']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone'] ?? '');
+    
+    // Server-side validation
+    if (!preg_match("/^[A-Za-z\s\-]+$/", $fname)) {
+        header("Location: manager_dashboard.php?tab=staff&error=invalid_fname");
+        exit();
+    }
+    if (!preg_match("/^[A-Za-z\s\-]+$/", $lname)) {
+        header("Location: manager_dashboard.php?tab=staff&error=invalid_lname");
+        exit();
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        header("Location: manager_dashboard.php?tab=staff&error=invalid_email");
+        exit();
+    }
+    if (!empty($phone)) {
+        $phone_clean = preg_replace("/[^0-9]/", "", $phone);
+        if (strlen($phone_clean) !== 11) {
+            header("Location: manager_dashboard.php?tab=staff&error=invalid_phone");
+            exit();
+        }
+        $phone = $phone_clean;
+    } else {
+        $phone = '09' . rand(100000000, 999999999);
+    }
+    
+    $fname = safeEscape($fname);
+    $lname = safeEscape($lname);
+    $email = safeEscape($email);
+    $phone = safeEscape($phone);
     
     $password_raw = $_POST['password'];
     $pass_hash = password_hash($password_raw, PASSWORD_DEFAULT);
@@ -86,12 +157,46 @@ if (isset($_POST['onboard_staff'])) {
 // Handle Staff Update
 if (isset($_POST['update_staff'])) {
     $id = (int)$_POST['staff_id'];
-    $fname = safeEscape($_POST['fname']);
-    $lname = safeEscape($_POST['lname']);
-    $email = safeEscape($_POST['email']);
-    $phone = safeEscape($_POST['phone']);
+    $fname = trim($_POST['fname']);
+    $lname = trim($_POST['lname']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
     $role_id = (int)$_POST['role_id'];
     $branch_id = $_SESSION['branch_id'];
+    
+    // Server-side validation
+    if (!preg_match("/^[A-Za-z\s\-]+$/", $fname)) {
+        header("Location: manager_dashboard.php?tab=staff&error=invalid_fname");
+        exit();
+    }
+    if (!preg_match("/^[A-Za-z\s\-]+$/", $lname)) {
+        header("Location: manager_dashboard.php?tab=staff&error=invalid_lname");
+        exit();
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        header("Location: manager_dashboard.php?tab=staff&error=invalid_email");
+        exit();
+    }
+    if (!empty($phone)) {
+        $phone_clean = preg_replace("/[^0-9]/", "", $phone);
+        if (strlen($phone_clean) !== 11) {
+            header("Location: manager_dashboard.php?tab=staff&error=invalid_phone");
+            exit();
+        }
+        $phone = $phone_clean;
+    }
+    
+    $fname = safeEscape($fname);
+    $lname = safeEscape($lname);
+    $email = safeEscape($email);
+    $phone = safeEscape($phone);
+    
+    // Check email uniqueness except current staff
+    $check_email = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email' AND Staff_ID != $id");
+    if ($check_email && $check_email->num_rows > 0) {
+        header("Location: manager_dashboard.php?tab=staff&error=exists");
+        exit();
+    }
     
     $sql = "UPDATE STAFF SET Staff_Fname='$fname', Staff_Lname='$lname', Staff_Email='$email', Staff_Phone='$phone', Staff_Role_ID=$role_id WHERE Staff_ID=$id AND Staff_Brnch_ID=$branch_id";
     
@@ -199,7 +304,7 @@ $avg_satisfaction = $satisfaction_q->fetch_assoc()['avg_rating'] ?? 0;
 $orders_q = executeQuery("SELECT * FROM `ORDER` WHERE Order_Brnch_ID = $branch_id ORDER BY Order_DateTime DESC LIMIT 15");
 
 // Fetch staff for branch
-$staff_q = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $branch_id");
+$staff_q = executeQuery("SELECT s.*, r.Role_Name FROM STAFF s JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID WHERE s.Staff_Brnch_ID = $branch_id AND s.Staff_Status != 'Deactivated'");
 
 $tab = $_GET['tab'] ?? 'dashboard';
 global $PAGE_ASSETS, $ITEM_PICS_MAP;
@@ -583,22 +688,7 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
                     $item_name_raw = $item['Item_Name'] ?? '';
                     $item_name_up = strtoupper((string)$item_name_raw);
                     
-                    // Priority 1: Map (User's preferred pictures)
-                    if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-                        $display_img = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-                    }
-                    // Priority 2: Database image (if defined)
-                    elseif (!empty($item_img) && (strpos((string)$item_img, 'http') === 0 || strpos((string)$item_img, 'pics/') === 0 || strpos((string)$item_img, 'uploads/') === 0)) {
-                        $display_img = $item_img;
-                    } 
-                    // Priority 3: Fallback smart mapping
-                    else {
-                        $lower_name = strtolower((string)$item_name_raw);
-                        if (strpos($lower_name, 'chicken') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        elseif (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_zinger'];
-                        elseif (strpos($lower_name, 'bucket') !== false) $display_img = $GLOBALS['PAGE_ASSETS']['item_chicken'];
-                        else $display_img = $GLOBALS['PAGE_ASSETS']['fallback_img'];
-                    }
+                    $display_img = resolveItemImage($item_img, $item_name_raw);
                 ?>
                 <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-gray-100 group transition-all h-full flex flex-col <?php echo $item['Item_IsAvail'] == 'N' ? 'opacity-60 grayscale' : ''; ?>">
                     <div class="h-44 relative bg-zinc-100 flex items-center justify-center overflow-hidden">
@@ -629,12 +719,46 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
              <button onclick="openStaffModal()" class="bg-[#E4002B] text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all">Add Staff</button>
         </header>
         <div class="p-8">
+            <?php if(isset($_GET['error'])): ?>
+                <div class="mb-6 bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 text-[#E4002B] text-[10px] font-black uppercase tracking-widest italic animate-pulse">
+                    <span class="bg-[#E4002B] text-white px-2 py-0.5 rounded-lg font-black shrink-0">Error</span>
+                    <span>
+                        <?php 
+                            switch($_GET['error']) {
+                                case 'exists': echo 'Email already registered.'; break;
+                                case 'invalid_fname': echo 'First name can only contain letters and spaces.'; break;
+                                case 'invalid_lname': echo 'Last name can only contain letters and spaces.'; break;
+                                case 'invalid_email': echo 'Please enter a valid email address.'; break;
+                                case 'invalid_phone': echo 'Contact number must be exactly 11 digits.'; break;
+                                default: echo 'Something went wrong saving the personnel.';
+                            }
+                        ?>
+                    </span>
+                </div>
+            <?php endif; ?>
+            <?php if(isset($_GET['onboarded'])): ?>
+                <div class="mb-6 bg-green-50 border border-green-100 p-4 rounded-2xl flex items-center gap-3 text-green-600 text-[10px] font-black uppercase tracking-widest italic animate-pulse">
+                    <span class="bg-green-500 text-white px-2 py-0.5 rounded-lg font-black shrink-0">Success</span>
+                    <span>Personnel successfully onboarded!</span>
+                </div>
+            <?php endif; ?>
+            <?php if(isset($_GET['updated'])): ?>
+                <div class="mb-6 bg-green-50 border border-green-100 p-4 rounded-2xl flex items-center gap-3 text-green-600 text-[10px] font-black uppercase tracking-widest italic animate-pulse">
+                    <span class="bg-green-500 text-white px-2 py-0.5 rounded-lg font-black shrink-0">Success</span>
+                    <span>Personnel updated successfully!</span>
+                </div>
+            <?php endif; ?>
+
             <div id="staff-modal" class="hidden mb-8 bg-white p-8 rounded-3xl border border-gray-100 shadow-xl overflow-hidden relative">
+                <button type="button" onclick="document.getElementById('staff-modal').classList.add('hidden')" class="absolute top-6 right-8 text-gray-400 hover:text-[#E4002B] font-bold text-lg cursor-pointer">✕</button>
                 <div class="absolute top-0 right-10 w-20 h-2 bg-[#E4002B]"></div>
                 <h3 id="mgr-modal-title" class="kfc-font text-xl mb-6 uppercase italic">onboard new team member</h3>
                 <form method="POST" id="mgr-staff-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <input type="hidden" name="onboard_staff" id="mgr-staff-action" value="1">
                     <input type="hidden" name="staff_id" id="mgr-staff-id">
+                    <div id="mgr-modal-validation-error" class="hidden md:col-span-2 bg-red-100 border border-red-200 text-[#E4002B] p-4 rounded-xl text-[10px] font-black uppercase tracking-widest italic flex items-center gap-2">
+                         <span>⚠️</span> <span id="mgr-modal-validation-error-text"></span>
+                    </div>
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 uppercase mb-2">First Name</label>
                         <input type="text" name="fname" id="mgr-staff-fname" required class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#E4002B]">
@@ -810,6 +934,10 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
         function editStaff(s) {
             document.getElementById('mgr-modal-title').innerText = 'modify team member';
             document.getElementById('mgr-staff-action').name = 'update_staff';
+            
+            const errDiv = document.getElementById('mgr-modal-validation-error');
+            if (errDiv) errDiv.classList.add('hidden');
+            
             document.getElementById('mgr-staff-id').value = s.Staff_ID;
             document.getElementById('mgr-staff-fname').value = s.Staff_Fname;
             document.getElementById('mgr-staff-lname').value = s.Staff_Lname;
@@ -827,6 +955,10 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
         function openStaffModal() {
             document.getElementById('mgr-modal-title').innerText = 'onboard new team member';
             document.getElementById('mgr-staff-action').name = 'onboard_staff';
+            
+            const errDiv = document.getElementById('mgr-modal-validation-error');
+            if (errDiv) errDiv.classList.add('hidden');
+            
             document.getElementById('mgr-staff-id').value = '';
             document.getElementById('mgr-staff-fname').value = '';
             document.getElementById('mgr-staff-lname').value = '';
@@ -838,6 +970,64 @@ global $PAGE_ASSETS, $ITEM_PICS_MAP;
             document.getElementById('mgr-pass-label').innerText = 'System Key';
             document.getElementById('mgr-staff-submit').innerText = 'Verify & Create Account';
             document.getElementById('staff-modal').classList.remove('hidden');
+        }
+
+        // Hook up Client-side Validation Error Trap
+        const mgrStaffForm = document.getElementById('mgr-staff-form');
+        if (mgrStaffForm) {
+            mgrStaffForm.addEventListener('submit', function(e) {
+                const errorDiv = document.getElementById('mgr-modal-validation-error');
+                const errorText = document.getElementById('mgr-modal-validation-error-text');
+                if (errorDiv) errorDiv.classList.add('hidden');
+                
+                const fname = document.getElementById('mgr-staff-fname').value.trim();
+                const lname = document.getElementById('mgr-staff-lname').value.trim();
+                const email = document.getElementById('mgr-staff-email').value.trim();
+                const phone = document.getElementById('mgr-staff-phone').value.trim();
+                
+                // First & Last Name validation: Letters, spaces, hyphens only
+                const nameRegex = /^[A-Za-z\s\-]+$/;
+                if (!nameRegex.test(fname)) {
+                    e.preventDefault();
+                    if (errorDiv && errorText) {
+                        errorText.innerText = "First name can only contain letters and spaces!";
+                        errorDiv.classList.remove('hidden');
+                    }
+                    return false;
+                }
+                if (!nameRegex.test(lname)) {
+                    e.preventDefault();
+                    if (errorDiv && errorText) {
+                        errorText.innerText = "Last name can only contain letters and spaces!";
+                        errorDiv.classList.remove('hidden');
+                    }
+                    return false;
+                }
+                
+                // Email format validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    e.preventDefault();
+                    if (errorDiv && errorText) {
+                        errorText.innerText = "Please enter a valid format for email address!";
+                        errorDiv.classList.remove('hidden');
+                    }
+                    return false;
+                }
+                
+                // Contact Number validation: must be empty OR exactly 11 digits
+                if (phone.length > 0) {
+                    const phoneClean = phone.replace(/[^0-9]/g, '');
+                    if (phoneClean.length !== 11 || phone.length !== 11) {
+                        e.preventDefault();
+                        if (errorDiv && errorText) {
+                            errorText.innerText = "Contact number must contain exactly 11 digits!";
+                            errorDiv.classList.remove('hidden');
+                        }
+                        return false;
+                    }
+                }
+            });
         }
         async function syncManager() {
             try {
