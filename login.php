@@ -1,79 +1,86 @@
 <?php
-require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/db_connect.php';
 global $PAGE_ASSETS;
 
+if (session_status() === PHP_SESSION_NONE) session_start();
+
 if (isset($_SESSION['role'])) {
-    if ($_SESSION['role'] === 'Customer') {
-        header("Location: customer_home.php");
-    } else {
-        header("Location: dashboard_router.php");
-    }
+    header($_SESSION['role'] === 'Customer' ? "Location: customer_home.php" : "Location: dashboard_router.php");
     exit();
 }
 
 if (isset($_POST['login'])) {
-    $email = safeEscape($_POST['email']);
+    $email    = safeEscape($_POST['email']);
     $password = $_POST['password'];
 
-    // For Demo: we check against the STAFF or CUSTOMER table
-    // First check Staff with Role join
+    // Check STAFF collection first (includes Admin, Branch Manager, Staff, Branch Rider)
     try {
-        $staff_sql = "
-            SELECT s.Staff_ID as id, s.Staff_PassHash as pass, r.Role_Name as role, s.Staff_Fname as name, s.Staff_Brnch_ID as branch_id, b.Brnch_Name as branch_name, s.Staff_Status as status
-            FROM STAFF s 
-            JOIN ROLE r ON s.Staff_Role_ID = r.Role_ID 
-            LEFT JOIN BRANCH b ON s.Staff_Brnch_ID = b.Brnch_ID
-            WHERE s.Staff_Email = '$email'
-        ";
-        $result = executeQuery($staff_sql);
-        $row = $result ? $result->fetch_assoc() : null;
+        global $firestore;
+        $staff_docs = $firestore->collection('staff')
+            ->where('email', '=', $email)
+            ->limit(1)
+            ->documents();
 
-        if ($row && isset($row['pass'])) {
-            if (password_verify($password, $row['pass']) || $password === $row['pass']) {
-                $status = $row['status'] ?? 'Active';
-                if ($status === 'Pending Approval') {
+        foreach ($staff_docs as $doc) {
+            if (!$doc->exists()) continue;
+            $row = $doc->data();
+
+            if (password_verify($password, $row['passHash']) || $password === $row['passHash']) {
+                if (($row['accStatus'] ?? 'Active') === 'Pending Approval') {
                     $error = "Account pending Admin approval.";
-                } elseif (in_array($status, ['Deactivated', 'Inactive', 'Suspended'])) {
-                    $error = "Account has been deactivated. Contact HQ Admin.";
                 } else {
-                    $_SESSION['user_id'] = $row['id'];
-                    $_SESSION['role'] = $row['role'];
-                    $_SESSION['name'] = $row['name'];
-                    $_SESSION['branch_id'] = $row['branch_id'];
-                    $_SESSION['branch_name'] = $row['branch_name'];
+                    $_SESSION['user_id']     = $row['staffId'];
+                    $_SESSION['role']        = $row['role'];
+                    $_SESSION['name']        = $row['fname'];
+                    $_SESSION['branch_id']   = $row['branchId'] ?? '';
+                    $_SESSION['branch_name'] = '';
+
+                    // Fetch branch name
+                    $br_docs = $firestore->collection('branches')
+                        ->where('branchId', '=', $row['branchId'])
+                        ->limit(1)->documents();
+                    foreach ($br_docs as $bd) {
+                        if ($bd->exists()) $_SESSION['branch_name'] = $bd->data()['name'] ?? '';
+                    }
+
                     header("Location: dashboard_router.php");
                     exit();
                 }
             }
         }
     } catch (Exception $e) {
-        // Log the error or handle it silently to allow customer login check
-        error_log("Staff login query failed: " . $e->getMessage());
+        error_log("Staff login error: " . $e->getMessage());
     }
 
-    // Then check Customers
+    // Check CUSTOMER collection
     if (!isset($error)) {
         try {
-            $cust_sql = "SELECT Cust_ID as id, Cust_PassHash as pass, 'Customer' as role, Cust_Fname as name FROM CUSTOMER WHERE Cust_Email = '$email'";
-            $result = executeQuery($cust_sql);
-            $row = $result ? $result->fetch_assoc() : null;
+            global $firestore;
+            $cust_docs = $firestore->collection('customers')
+                ->where('email', '=', $email)
+                ->limit(1)
+                ->documents();
 
-            if ($row && isset($row['pass'])) {
-                if (password_verify($password, $row['pass']) || $password === $row['pass']) {
-                    $_SESSION['user_id'] = $row['id'];
-                    $_SESSION['role'] = 'Customer';
-                    $_SESSION['name'] = $row['name'];
+            foreach ($cust_docs as $doc) {
+                if (!$doc->exists()) continue;
+                $row = $doc->data();
+
+                if (password_verify($password, $row['passHash']) || $password === $row['passHash']) {
+                    $_SESSION['user_id'] = $row['custId'];
+                    $_SESSION['role']    = 'Customer';
+                    $_SESSION['name']    = $row['fname'];
                     header("Location: customer_home.php");
                     exit();
                 }
             }
         } catch (Exception $e) {
-            error_log("Customer login query failed: " . $e->getMessage());
+            error_log("Customer login error: " . $e->getMessage());
         }
     }
-    
+
     if (!isset($error)) $error = "Invalid credentials";
 }
+?>
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -2,88 +2,110 @@
 require_once __DIR__ . '/db_connect.php';
 global $PAGE_ASSETS;
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 $errors = [];
 
 if (isset($_POST['register'])) {
-    $fname = safeEscape($_POST['fname']);
-    $lname = safeEscape($_POST['lname']);
-    $email = safeEscape($_POST['email']);
-    $phone = safeEscape($_POST['phone']);
-    $raw_password = $_POST['password'];
+    $fname    = safeEscape($_POST['fname']);
+    $lname    = safeEscape($_POST['lname']);
+    $email    = safeEscape($_POST['email']);
+    $phone    = safeEscape($_POST['phone']);
+    $raw_password     = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
-    $role_type = 'Customer';
-    $branch_id = 0;
 
-
-    // 1. Name validation - STRICT LETTERS ONLY
     $raw_fname = trim($_POST['fname']);
     $raw_lname = trim($_POST['lname']);
 
-    if (empty($raw_fname)) {
-        $errors[] = "First name is required.";
-    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_fname)) {
-        $errors[] = "First name must ONLY contain letters (no numbers or special characters).";
-    }
+    if (empty($raw_fname) || !preg_match("/^[a-zA-Z\s]+$/", $raw_fname))
+        $errors[] = empty($raw_fname) ? "First name is required." : "First name must only contain letters.";
 
-    if (empty($raw_lname)) {
-        $errors[] = "Last name is required.";
-    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $raw_lname)) {
-        $errors[] = "Last name must ONLY contain letters (no numbers or special characters).";
-    }
-    
-    // 2. Email Validation
+    if (empty($raw_lname) || !preg_match("/^[a-zA-Z\s]+$/", $raw_lname))
+        $errors[] = empty($raw_lname) ? "Last name is required." : "Last name must only contain letters.";
+
     $raw_email = trim($_POST['email']);
     if (empty($raw_email)) {
         $errors[] = "Email is required.";
     } elseif (!filter_var($raw_email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Invalid email format.";
     } else {
-        $check_email_cust = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Email = '$email'");
-        $check_email_staff = executeQuery("SELECT * FROM STAFF WHERE Staff_Email = '$email'");
-        if (($check_email_cust && $check_email_cust->num_rows > 0) || ($check_email_staff && $check_email_staff->num_rows > 0)) {
-            $errors[] = "This email is already registered. Please login or use a different one.";
-        }
+        global $firestore;
+        $chk_cust  = $firestore->collection('customers')->where('email','=',$email)->limit(1)->documents();
+        $chk_staff = $firestore->collection('staff')->where('email','=',$email)->limit(1)->documents();
+        $email_taken = false;
+        foreach ($chk_cust  as $d) { if ($d->exists()) { $email_taken = true; break; } }
+        foreach ($chk_staff as $d) { if ($d->exists()) { $email_taken = true; break; } }
+        if ($email_taken) $errors[] = "This email is already registered.";
     }
 
-    // 3. Phone Validation (Strict 11 digits)
     $raw_phone = trim($_POST['phone']);
     if (empty($raw_phone)) {
         $errors[] = "Phone number is required.";
     } elseif (!preg_match('/^[0-9]{11}$/', $raw_phone)) {
-        $errors[] = "Phone number must be exactly 11 digits (e.g., 09171234567).";
+        $errors[] = "Phone number must be exactly 11 digits.";
     } else {
-        $check_phone_cust = executeQuery("SELECT * FROM CUSTOMER WHERE Cust_Phone = '$phone'");
-        $check_phone_staff = executeQuery("SELECT * FROM STAFF WHERE Staff_Phone = '$phone'");
-        if (($check_phone_cust && $check_phone_cust->num_rows > 0) || ($check_phone_staff && $check_phone_staff->num_rows > 0)) {
-            $errors[] = "This phone number is already associated with another account.";
-        }
+        global $firestore;
+        $chk_cust  = $firestore->collection('customers')->where('phone','=',$phone)->limit(1)->documents();
+        $chk_staff = $firestore->collection('staff')->where('phone','=',$phone)->limit(1)->documents();
+        $phone_taken = false;
+        foreach ($chk_cust  as $d) { if ($d->exists()) { $phone_taken = true; break; } }
+        foreach ($chk_staff as $d) { if ($d->exists()) { $phone_taken = true; break; } }
+        if ($phone_taken) $errors[] = "This phone number is already registered.";
     }
 
-    // 4. Password validation
-    if (empty($raw_password)) {
-        $errors[] = "Password is required.";
-    } elseif (strlen($raw_password) < 6) {
-        $errors[] = "Password must be at least 6 characters long.";
-    } elseif ($raw_password !== $confirm_password) {
-        $errors[] = "Passwords do not match.";
-    }
+    if (empty($raw_password))          $errors[] = "Password is required.";
+    elseif (strlen($raw_password) < 6) $errors[] = "Password must be at least 6 characters.";
+    elseif ($raw_password !== $confirm_password) $errors[] = "Passwords do not match.";
+
+    $role      = $_POST['role'] ?? 'Customer';
+    $branch_id = (int)($_POST['branch_id'] ?? 0);
+
+    if ($role === 'Rider' && $branch_id <= 0)
+        $errors[] = "Riders must select a home branch.";
 
     if (empty($errors)) {
-        $password_hash = password_hash($raw_password, PASSWORD_DEFAULT);
-        $date = date('Y-m-d');
-        
-        $sql = "INSERT INTO CUSTOMER (Cust_Fname, Cust_Lname, Cust_Email, Cust_Phone, Cust_PassHash, Cust_RegisDate) 
-                VALUES ('$fname', '$lname', '$email', '$phone', '$password_hash', '$date')";
-        
-        executeQuery($sql);
-        header("Location: login.php?registered=1");
+        global $firestore;
+        $pass_hash = password_hash($raw_password, PASSWORD_DEFAULT);
+        $date      = date('Y-m-d');
+        $newId     = (string)(time() . rand(100,999));
+
+        if ($role === 'Rider') {
+            $firestore->collection('staff')->document($newId)->set([
+                'staffId'   => $newId,
+                'fname'     => $fname,
+                'lname'     => $lname,
+                'email'     => $email,
+                'phone'     => $phone,
+                'passHash'  => $pass_hash,
+                'roleId'    => '4',
+                'role'      => 'Branch Rider',
+                'branchId'  => (string)$branch_id,
+                'status'    => 'Pending Approval',
+                'accStatus' => 'Pending Approval',
+                'regisDate' => $date,
+                'userId'    => '',
+            ]);
+        } else {
+            $firestore->collection('customers')->document($newId)->set([
+                'custId'        => $newId,
+                'fname'         => $fname,
+                'lname'         => $lname,
+                'email'         => $email,
+                'phone'         => $phone,
+                'passHash'      => $pass_hash,
+                'loyaltyPoints' => 0,
+                'regisDate'     => $date,
+                'accStatus'     => 'Active',
+                'userId'        => '',
+                'savedAddresses'=> [],
+            ]);
+        }
+
+        header("Location: login.php?registered=1" . ($role === 'Rider' ? "&rider=1" : ""));
         exit();
     }
 }
+?>
 ?>
 <!DOCTYPE html>
 <html lang="en">

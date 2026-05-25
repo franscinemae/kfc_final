@@ -67,29 +67,41 @@ $riders = [];
 while($r = $riders_q->fetch_assoc()) $riders[] = $r;
 
 function formatDispatchItems($order_id) {
-    global $conn;
-    $items = executeQuery("SELECT oi.*, m.Item_Name FROM ORDER_ITEM oi JOIN MENU_ITEM m ON oi.OItem_Item_ID = m.Item_ID WHERE oi.OItem_Order_ID = $order_id");
-    $html = "";
-    while($i = $items->fetch_assoc()) {
-        $html .= "<div class='mb-4 last:mb-0'>";
-        $html .= "<p class='font-black text-xs text-gray-900 uppercase italic'>" . $i['OItem_Qty'] . "x " . $i['Item_Name'] . "</p>";
-        
-        $opts = json_decode($i['OItem_Options'], true);
-        if($opts) {
-             $html .= "<div class='space-y-0.5 mt-0.5'>";
-             if(isset($opts['recipe']) && $opts['recipe'] != 'Standard') {
-                 $html .= "<p class='text-[#E4002B] text-[8px] font-black uppercase tracking-widest italic'>Recipe: " . $opts['recipe'] . "</p>";
-             }
-             if(!empty($opts['sides'])) {
-                 $html .= "<p class='text-gray-400 text-[8px] font-bold uppercase tracking-widest'>Sides: " . implode(', ', $opts['sides']) . "</p>";
-             }
-             if(!empty($opts['drinks'])) {
-                 $html .= "<p class='text-gray-400 text-[8px] font-bold uppercase tracking-widest'>Drinks: " . implode(', ', $opts['drinks']) . "</p>";
-             }
-             $html .= "</div>";
+    global $firestore;
+    $items_docs = $firestore->collection('orders')
+        ->document((string)$order_id)
+        ->collection('items')
+        ->documents();
+
+    $items = [];
+    foreach ($items_docs as $doc) {
+        if ($doc->exists()) $items[] = $doc->data();
+    }
+
+    if (empty($items)) {
+        $flat = $firestore->collection('orderItems')
+            ->where('orderId', '=', (string)$order_id)
+            ->documents();
+        foreach ($flat as $doc) {
+            if ($doc->exists()) $items[] = $doc->data();
         }
-        if(!empty($i['OItem_Instructions'])) {
-            $html .= "<p class='bg-amber-50 text-amber-600 p-2 rounded-lg text-[8px] font-black uppercase mt-2 border border-amber-100 italic leading-tight'>Rider Note: " . $i['OItem_Instructions'] . "</p>";
+    }
+
+    $html = "";
+    foreach ($items as $i) {
+        $html .= "<div class='mb-4 last:mb-0'>";
+        $html .= "<p class='font-black text-xs text-gray-900 uppercase italic'>"
+               . ($i['qty'] ?? 1) . "x " . ($i['name'] ?? $i['Item_Name'] ?? '') . "</p>";
+        $opts = is_string($i['options'] ?? '') ? json_decode($i['options'] ?? '{}', true) : ($i['options'] ?? []);
+        if ($opts) {
+            $html .= "<div class='space-y-0.5'>";
+            if (!empty($opts['recipe']) && $opts['recipe'] !== 'Standard')
+                $html .= "<p class='text-[#E4002B] text-[10px] font-black uppercase italic'>Recipe: " . $opts['recipe'] . "</p>";
+            if (!empty($opts['sides']))
+                $html .= "<p class='text-gray-500 text-[9px] font-bold uppercase'>Sides: " . implode(', ', (array)$opts['sides']) . "</p>";
+            if (!empty($opts['drinks']))
+                $html .= "<p class='text-gray-500 text-[9px] font-bold uppercase'>Drinks: " . implode(', ', (array)$opts['drinks']) . "</p>";
+            $html .= "</div>";
         }
         $html .= "</div>";
     }

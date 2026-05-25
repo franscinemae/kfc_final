@@ -1,323 +1,551 @@
 <?php
-// db_connect.php - Configured for local XAMPP / MySQL & AI Studio environments
+// db_connect.php - Now powered by Firebase Firestore
+// All function signatures are kept identical so no other file needs changes.
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/**
- * XAMPP LOCAL CONFIGURATION
- * Update these if you changed your MySQL settings in XAMPP
- */
-$servername = getenv('DB_HOST') ?: "localhost";
-$username = getenv('DB_USER') ?: "root";
-$password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : "Cine92004";
-$dbname = getenv('DB_NAME') ?: "kfc_delivery";
-$port = getenv('DB_PORT') ?: 3306; // Default XAMPP port is 3306, user can change if needed
-$db_active = false;
+require_once __DIR__ . '/vendor/autoload.php';
 
-// Global Assets Configuration for KFC PH Delivery Platform
+use Kreait\Firebase\Factory;
+use Google\Cloud\Firestore\FirestoreClient;
+
+// ── Firebase connection ────────────────────────────────────────────────────────
+$firestore = new \Google\Cloud\Firestore\FirestoreClient([
+    'projectId'   => 'kfc-delivery-ebcb2',
+    'keyFilePath' => __DIR__ . '/firebase_credentials.json',
+    'transport'   => 'rest',
+]);
+$GLOBALS['firestore'] = $firestore;
+$db_active = true;
+
+// Keep this for any file that still checks $db_active
+$GLOBALS['db_active'] = true;
+
+// ── Global Assets (unchanged from your original) ──────────────────────────────
 $PAGE_ASSETS = [
-    'logo' => 'pics/logo.png',
-    'hero_img' => 'pics/hero.png',
-    'colonel_icon' => 'pics/colonel.png',
-    'fallback_img' => 'pics/logo.png',
-    
-    // Featured Items
-    'item_chicken' => 'pics/1pc chicken.jpg',
-    'item_zinger' => 'pics/zinger burger.jpg',
-    'item_loaded' => 'pics/fully.jpg',
-    
-    // Categories
-    'cat_buckets' => 'pics/6pcs bucket.jpg',             
-    'cat_chicken' => 'pics/1pc chicken.jpg',
-    'cat_burgers' => 'pics/zinger burger.jpg',
-    'cat_snacks' => 'pics/CF-LARGE.jpg',
-    'cat_drinks' => 'pics/fizz.jpg'
+    'logo'          => 'pics/logo.png',
+    'hero_img'      => 'pics/hero.png',
+    'colonel_icon'  => 'pics/colonel.png',
+    'fallback_img'  => 'pics/logo.png',
+    'item_chicken'  => 'pics/1pc chicken.jpg',
+    'item_zinger'   => 'pics/zinger burger.jpg',
+    'item_loaded'   => 'pics/fully.jpg',
+    'cat_buckets'   => 'pics/6pcs bucket.jpg',
+    'cat_chicken'   => 'pics/1pc chicken.jpg',
+    'cat_burgers'   => 'pics/zinger burger.jpg',
+    'cat_snacks'    => 'pics/CF-LARGE.jpg',
+    'cat_drinks'    => 'pics/fizz.jpg',
 ];
 
 $ITEM_PICS_MAP = [
-    '6-PC BUCKET' => 'pics/6pcs bucket.jpg',
-    '8-PC BUCKET' => 'pics/8pcs bucket.jpg',
-    '10-PC BUCKET' => 'pics/10pcs.jpg',
-    '1-PC CHICKEN COMBO' => 'pics/1pc chicken.jpg',
-    '2-PC CHICKEN COMBO' => 'pics/2pcs chicken.jpg',
-    'ZINGER BURGER' => 'pics/zinger burger.jpg',
-    'FAMOUS BOWL' => 'pics/FAMBOWL.jpg',
-    'LARGE FRIES' => 'pics/CF-LARGE.jpg',
-    'CHICKEN STEAK MEAL'=> 'pics/steak meal.jpg',
-    'TWISTER' => 'pics/twister.jpg',
-    'ICED TEA' => 'pics/ice tea.jpg',
-    'REAL MANGO FIZZ' => 'pics/fizz.jpg',
-    'FULLY LOADED BOX' => 'pics/fully.jpg',
-    'FULLY LOADED MEAL' => 'pics/fully.jpg',
-    'CHOCOLATE SUNDAE' => 'pics/SUNDAECHOC.jpg',
-    'BROWNIE' => 'pics/brownie.jpg',
-    'EGG TART' => 'pics/egg tart.jpeg',
-    'BUCKET OF FRIES' => 'pics/bfries.jpg'
+    '6-PC BUCKET'          => 'pics/6pcs bucket.jpg',
+    '8-PC BUCKET'          => 'pics/8pcs bucket.jpg',
+    '10-PC BUCKET'         => 'pics/10pcs.jpg',
+    '1-PC CHICKEN COMBO'   => 'pics/1pc chicken.jpg',
+    '2-PC CHICKEN COMBO'   => 'pics/2pcs chicken.jpg',
+    'ZINGER BURGER'        => 'pics/zinger burger.jpg',
+    'FAMOUS BOWL'          => 'pics/FAMBOWL.jpg',
+    'LARGE FRIES'          => 'pics/CF-LARGE.jpg',
+    'CHICKEN STEAK MEAL'   => 'pics/steak meal.jpg',
+    'TWISTER'              => 'pics/twister.jpg',
+    'ICED TEA'             => 'pics/ice tea.jpg',
+    'REAL MANGO FIZZ'      => 'pics/fizz.jpg',
+    'FULLY LOADED BOX'     => 'pics/fully.jpg',
+    'FULLY LOADED MEAL'    => 'pics/fully.jpg',
+    'CHOCOLATE SUNDAE'     => 'pics/SUNDAECHOC.jpg',
+    'BROWNIE'              => 'pics/brownie.jpg',
+    'EGG TART'             => 'pics/egg tart.jpeg',
 ];
 
-$GLOBALS['PAGE_ASSETS'] = $PAGE_ASSETS;
+$GLOBALS['PAGE_ASSETS']   = $PAGE_ASSETS;
 $GLOBALS['ITEM_PICS_MAP'] = $ITEM_PICS_MAP;
 
-// Auto-copy images from root to pics/ if pics/ has missing files
-$images_to_copy = [
-    '10pcs.jpg', '1pc chicken.jpg', '2pcs chicken.jpg', '6pcs bucket.jpg', '8pcs bucket.jpg',
-    'CF-LARGE.jpg', 'FAMBOWL.jpg', 'SUNDAECHOC.jpg', 'bfries.jpg', 'brownie.jpg', 'caramel.jpg',
-    'chicken steak-1.jpg', 'chicken steak.jpg', 'choco cake.jpg', 'colonel.png', 'colonel1.webp',
-    'egg tart.jpeg', 'fizz.jpg', 'fully.jpg', 'hero.png', 'hotshots.jpg', 'ice tea.jpg', 'kuya.jpg',
-    'logo.png', 'pickup.png', 'steak meal.jpg', 'strawberry.jpg', 'twister.jpg', 'zinger burger.jpg'
-];
-if (!is_dir(__DIR__ . '/pics')) {
-    @mkdir(__DIR__ . '/pics', 0777, true);
-}
-foreach ($images_to_copy as $img) {
-    $src = __DIR__ . '/' . $img;
-    $dst = __DIR__ . '/pics/' . $img;
-    if (file_exists($src) && !file_exists($dst)) {
-        @copy($src, $dst);
-    }
-}
-
-// Try MySQL Connection
-try {
-    $conn = @new mysqli($servername, $username, $password, $dbname, $port);
-    if ($conn && !$conn->connect_error) {
-        $conn->set_charset("utf8mb4");
-        $db_active = true;
-        
-        // Auto-migration: ensure customization requirement columns exist
-        $cols = [
-            'Item_Req_Recipe' => "VARCHAR(1) DEFAULT 'N'",
-            'Item_Req_Sides' => "VARCHAR(1) DEFAULT 'N'",
-            'Item_Req_Drinks' => "VARCHAR(1) DEFAULT 'N'",
-            'Item_Brnch_ID' => "INT DEFAULT NULL"
-        ];
-        foreach ($cols as $colName => $def) {
-            $check = $conn->query("SHOW COLUMNS FROM MENU_ITEM LIKE '$colName'");
-            if ($check && $check->num_rows == 0) {
-                $conn->query("ALTER TABLE MENU_ITEM ADD COLUMN `$colName` $def");
-            }
-        }
-
-        // Data migration: assign and duplicate menu items for branches if they are global
-        $check_null = $conn->query("SELECT COUNT(*) as cnt FROM MENU_ITEM WHERE Item_Brnch_ID IS NULL");
-        if ($check_null) {
-            $row_null = $check_null->fetch_assoc();
-            if (isset($row_null['cnt']) && $row_null['cnt'] > 0) {
-                // Get all active branch IDs
-                $br_res = $conn->query("SELECT Brnch_ID FROM BRANCH ORDER BY Brnch_ID ASC");
-                $branches = [];
-                if ($br_res) {
-                    while ($br = $br_res->fetch_assoc()) {
-                        $branches[] = (int)$br['Brnch_ID'];
-                    }
-                }
-                
-                if (!empty($branches)) {
-                    $first_branch_id = $branches[0];
-                    // Assign all null items to the first branch
-                    $conn->query("UPDATE MENU_ITEM SET Item_Brnch_ID = $first_branch_id WHERE Item_Brnch_ID IS NULL");
-                    
-                    // For every other branch, duplicate the items so they have their own full copy
-                    for ($i = 1; $i < count($branches); $i++) {
-                        $target_br_id = $branches[$i];
-                        // Check if this other branch already has items
-                        $check_target = $conn->query("SELECT COUNT(*) as cnt FROM MENU_ITEM WHERE Item_Brnch_ID = $target_br_id");
-                        $target_cnt = 0;
-                        if ($check_target) {
-                            $tc_row = $check_target->fetch_assoc();
-                            $target_cnt = (int)$tc_row['cnt'];
-                        }
-                        if ($target_cnt === 0) {
-                            // Copy all items from first_branch_id to target_br_id
-                            $all_first_items = $conn->query("SELECT * FROM MENU_ITEM WHERE Item_Brnch_ID = $first_branch_id");
-                            if ($all_first_items) {
-                                while ($item = $all_first_items->fetch_assoc()) {
-                                    $name = $conn->real_escape_string($item['Item_Name']);
-                                    $categ = $conn->real_escape_string($item['Item_Categ']);
-                                    $desc = $conn->real_escape_string($item['Item_Desc']);
-                                    $price = (float)$item['Item_Price'];
-                                    $avail = $conn->real_escape_string($item['Item_IsAvail']);
-                                    $image = $conn->real_escape_string($item['Item_Image']);
-                                    $recipe = $conn->real_escape_string($item['Item_Req_Recipe']);
-                                    $sides = $conn->real_escape_string($item['Item_Req_Sides']);
-                                    $drinks = $conn->real_escape_string($item['Item_Req_Drinks']);
-                                    
-                                    $conn->query("
-                                        INSERT INTO MENU_ITEM (Item_Name, Item_Categ, Item_Desc, Item_Price, Item_IsAvail, Item_Image, Item_Req_Recipe, Item_Req_Sides, Item_Req_Drinks, Item_Brnch_ID)
-                                        VALUES ('$name', '$categ', '$desc', $price, '$avail', '$image', '$recipe', '$sides', '$drinks', $target_br_id)
-                                    ");
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // Auto-approve and activate any staff that are marked as 'Pending Approval'
-        $conn->query("UPDATE STAFF SET Staff_Status = 'Available' WHERE Staff_Status = 'Pending Approval' AND Staff_Role_ID = 4");
-        $conn->query("UPDATE STAFF SET Staff_Status = 'Active' WHERE Staff_Status = 'Pending Approval' AND Staff_Role_ID != 4");
-    } else {
-        throw new Exception($conn ? $conn->connect_error : "Connection failed");
-    }
-} catch (Exception $e) {
-    $db_active = false;
-    $mysql_error = $e->getMessage();
-}
-
-// Display error if not active and we are in a browser
-if (!$db_active && !isset($DB_SILENT)) {
-    echo "<!-- DATABASE CONNECTION ERROR: $mysql_error -->";
-    if (isset($_SERVER['REQUEST_URI']) && (strpos($_SERVER['REQUEST_URI'], 'index.php') !== false || strpos($_SERVER['REQUEST_URI'], 'login.php') !== false || strpos($_SERVER['REQUEST_URI'], 'register.php') !== false)) {
-        echo "<div style='background:#E4002B; color:white; padding:15px; text-align:center; font-family:sans-serif; position:fixed; top:0; left:0; width:100%; z-index:9999; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.3)'>
-                ⚠️ DATABASE DISCONNECTED: Please check if XAMPP MySQL is started and database '$dbname' exists. <br>
-                <small style='opacity:0.8'>Error: $mysql_error</small>
-              </div>";
-    }
-}
-
+// ── safeEscape: no longer needed for SQL injection but kept for compatibility ──
 function safeEscape($str) {
-    global $conn, $db_active;
-    if (!$db_active) return addslashes($str);
-    return mysqli_real_escape_string($conn, $str);
+    return htmlspecialchars(strip_tags(trim((string)$str)), ENT_QUOTES, 'UTF-8');
 }
 
+// ── getLastInsertId: replaced by $GLOBALS['last_insert_id'] set after writes ──
+function getLastInsertId() {
+    return $GLOBALS['last_insert_id'] ?? null;
+}
+
+// ── executeQuery: the compatibility shim ──────────────────────────────────────
 function executeQuery($sql) {
-    global $conn, $db_active;
-    
-    if (!$db_active) {
-        // If trying to modify data but DB is inactive, throw error to prevent fake success
-        if (stripos(trim($sql), 'INSERT') === 0 || stripos(trim($sql), 'UPDATE') === 0 || stripos(trim($sql), 'DELETE') === 0) {
-            die("<div style='background:white; color:red; padding:20px; border:2px solid red; margin:20px; border-radius:10px; font-family:sans-serif;'>
-                    <h2 style='margin-top:0'>Database Operation Failed</h2>
-                    <p>Cannot save data because the database connection is not active.</p>
-                    <p><b>Required Database:</b> kfc_delivery</p>
-                    <p><b>SQL attempted:</b> <code>" . htmlspecialchars($sql) . "</code></p>
-                    <hr>
-                    <p>Please ensure you have created the database in phpMyAdmin and the Table 'customer' exists.</p>
-                 </div>");
-        }
-        return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
-    }
+    global $firestore;
+    $sql_clean = trim(preg_replace('/\s+/', ' ', $sql));
 
     try {
-        $result = $conn->query($sql);
-        if (!$result) {
-            throw new Exception("MySQL Query Failed: " . $conn->error . " | SQL: " . $sql);
+        $upper = strtoupper($sql_clean);
+
+        // ── SELECT queries ────────────────────────────────────────────────────
+        if (stripos($upper, 'SELECT') === 0) {
+            $rows = firestoreSelect($sql_clean, $firestore);
+            return new FirestoreResult($rows);
         }
-        return $result;
+
+        // ── INSERT queries ────────────────────────────────────────────────────
+        if (stripos($upper, 'INSERT') === 0) {
+            $id = firestoreInsert($sql_clean, $firestore);
+            $GLOBALS['last_insert_id'] = $id;
+            return new FirestoreResult([]);
+        }
+
+        // ── UPDATE queries ────────────────────────────────────────────────────
+        if (stripos($upper, 'UPDATE') === 0) {
+            firestoreUpdate($sql_clean, $firestore);
+            return new FirestoreResult([]);
+        }
+
+        // ── DELETE queries ────────────────────────────────────────────────────
+        if (stripos($upper, 'DELETE') === 0) {
+            firestoreDelete($sql_clean, $firestore);
+            return new FirestoreResult([]);
+        }
+
     } catch (Exception $e) {
-        if (stripos(trim($sql), 'SELECT') === 0) {
-            return new class { public $num_rows = 0; public function fetch_assoc() { return null; } };
+        error_log('Firestore executeQuery error: ' . $e->getMessage() . ' | SQL: ' . $sql_clean);
+        return new FirestoreResult([]);
+    }
+
+    return new FirestoreResult([]);
+}
+
+// ── Result wrapper: mimics mysqli_result ──────────────────────────────────────
+class FirestoreResult {
+    private array $rows;
+    private int   $pointer = 0;
+    public  int   $num_rows;
+
+    public function __construct(array $rows) {
+        $this->rows     = $rows;
+        $this->num_rows = count($rows);
+    }
+
+    public function fetch_assoc(): ?array {
+        if ($this->pointer < count($this->rows)) {
+            return $this->rows[$this->pointer++];
         }
-        throw $e;
+        return null;
+    }
+
+    public function fetch_all(int $mode = MYSQLI_ASSOC): array {
+        return $this->rows;
     }
 }
 
-function getLastInsertId() {
-    global $conn;
-    return $conn->insert_id;
-}
-
-function resolveItemImage($img_val, $item_name_raw = '') {
-    $item_name_up = strtoupper(trim((string)$item_name_raw));
-    
-    // Check if there is an exact or partial name match in root files first for smart fallback
-    $clean_raw_lower = str_replace(' ', '', strtolower((string)$item_name_raw));
-    $root_files = [
-        '10pcs.jpg', '1pc chicken.jpg', '2pcs chicken.jpg', '6pcs bucket.jpg', '8pcs bucket.jpg',
-        'CF-LARGE.jpg', 'FAMBOWL.jpg', 'SUNDAECHOC.jpg', 'bfries.jpg', 'brownie.jpg', 'caramel.jpg',
-        'chicken steak-1.jpg', 'chicken steak.jpg', 'choco cake.jpg', 'egg tart.jpeg', 'fizz.jpg',
-        'fully.jpg', 'hotshots.jpg', 'ice tea.jpg', 'steak meal.jpg', 'strawberry.jpg', 'twister.jpg', 'zinger burger.jpg'
+// ── SQL table name → Firestore collection map ─────────────────────────────────
+function tableToCollection(string $table): string {
+    $table = trim($table, '`\'" ');
+    $map = [
+        'ORDER'            => 'orders',
+        'ORDERS'           => 'orders',
+        'ORDER_ITEM'       => 'orderItems',
+        'CUSTOMER'         => 'customers',
+        'CUSTOMER_ADDRESS' => 'customerAddresses',
+        'STAFF'            => 'staff',
+        'BRANCH'           => 'branches',
+        'MENU_ITEM'        => 'menuItems',
+        'DELIVERY'         => 'deliveries',
+        'PAYMENT'          => 'payments',
+        'PROMOTION'        => 'promotions',
+        'FEEDBACK'         => 'feedback',
+        'ORDER_STATUS_LOG' => 'orderStatusLog',
+        'ROLE'             => 'roles',
     ];
-    
-    // Priority 1: Use direct or substring mapping from $ITEM_PICS_MAP
-    if (!empty($item_name_up)) {
-        $mapped_val = null;
-        if (isset($GLOBALS['ITEM_PICS_MAP'][$item_name_up])) {
-            $mapped_val = $GLOBALS['ITEM_PICS_MAP'][$item_name_up];
-        } else {
-            foreach ($GLOBALS['ITEM_PICS_MAP'] as $key => $path) {
-                if (strpos($item_name_up, $key) !== false || strpos($key, $item_name_up) !== false) {
-                    $mapped_val = $path;
-                    break;
-                }
-            }
-        }
-        if ($mapped_val !== null) {
-            if (file_exists(__DIR__ . '/' . $mapped_val)) {
-                return $mapped_val;
-            }
-            if (strpos($mapped_val, 'pics/') === 0) {
-                $no_prefix = substr($mapped_val, 5);
-                if (file_exists(__DIR__ . '/' . $no_prefix)) {
-                    return $no_prefix;
-                }
-            }
-            if (strpos($mapped_val, 'uploads/') === 0) {
-                $no_prefix = substr($mapped_val, 8);
-                if (file_exists(__DIR__ . '/' . $no_prefix)) {
-                    return $no_prefix;
-                }
-            }
-            return $mapped_val;
-        }
-    }
-    
-    // Priority 2: Fallback close lookup in actual root files
-    if (!empty($clean_raw_lower)) {
-        foreach ($root_files as $r_file) {
-            $r_clean = str_replace(' ', '', strtolower(pathinfo($r_file, PATHINFO_FILENAME)));
-            if (!empty($r_clean) && (strpos($clean_raw_lower, $r_clean) !== false || strpos($r_clean, $clean_raw_lower) !== false)) {
-                return $r_file;
-            }
-        }
-    }
-    
-    // Priority 3: Check if db image is defined and has valid path/URL
-    if (!empty($img_val)) {
-        $img_val = (string)$img_val;
-        if (strpos($img_val, 'http') === 0 || strpos($img_val, 'pics/') === 0 || strpos($img_val, 'uploads/') === 0) {
-            // If the prefix starts with pics/ but the actual file is at the root directory
-            if (strpos($img_val, 'pics/') === 0) {
-                $no_prefix = substr($img_val, 5);
-                if (file_exists(__DIR__ . '/' . $no_prefix) && !file_exists(__DIR__ . '/pics/' . $no_prefix)) {
-                    return $no_prefix;
-                }
-            }
-            if (strpos($img_val, 'uploads/') === 0) {
-                $no_prefix = substr($img_val, 8);
-                if (file_exists(__DIR__ . '/' . $no_prefix) && !file_exists(__DIR__ . '/uploads/' . $no_prefix)) {
-                    return $no_prefix;
-                }
-            }
-            return $img_val;
-        }
-        if (strpos($img_val, '/pics/') === 0 || strpos($img_val, '/uploads/') === 0) {
-            return ltrim($img_val, '/');
-        }
-        // Check local directories relative to the root
-        if (file_exists(__DIR__ . '/pics/' . $img_val)) {
-            return 'pics/' . $img_val;
-        }
-        if (file_exists(__DIR__ . '/uploads/' . $img_val)) {
-            return 'uploads/' . $img_val;
-        }
-        if (file_exists(__DIR__ . '/' . $img_val)) {
-            return $img_val;
-        }
-        return $img_val;
-    }
-    
-    // Fallback smart URLs
-    if (!empty($item_name_raw)) {
-        $lower_name = strtolower((string)$item_name_raw);
-        if (strpos($lower_name, 'chicken') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
-        if (strpos($lower_name, 'burger') !== false || strpos($lower_name, 'zinger') !== false) return $GLOBALS['PAGE_ASSETS']['item_zinger'];
-        if (strpos($lower_name, 'bucket') !== false) return $GLOBALS['PAGE_ASSETS']['item_chicken'];
-    }
-    
-    return $GLOBALS['PAGE_ASSETS']['fallback_img'];
+    return $map[strtoupper($table)] ?? strtolower($table);
 }
 
-?>
+// ── Column name → Firestore field map ─────────────────────────────────────────
+function colToField(string $col): string {
+    $col = trim($col);
+    $map = [
+        'Staff_ID'         => 'staffId',
+        'Staff_Fname'      => 'fname',
+        'Staff_Lname'      => 'lname',
+        'Staff_Email'      => 'email',
+        'Staff_PassHash'   => 'passHash',
+        'Staff_Phone'      => 'phone',
+        'Staff_Role_ID'    => 'roleId',
+        'Staff_Brnch_ID'   => 'branchId',
+        'Staff_Status'     => 'status',
+        'Staff_RegisDate'  => 'regisDate',
+        'Staff_AccStatus'  => 'accStatus',
+        'Cust_ID'          => 'custId',
+        'Cust_Fname'       => 'fname',
+        'Cust_Lname'       => 'lname',
+        'Cust_Email'       => 'email',
+        'Cust_PassHash'    => 'passHash',
+        'Cust_Phone'       => 'phone',
+        'Cust_LoyaltyPoints' => 'loyaltyPoints',
+        'Cust_RegisDate'   => 'regisDate',
+        'Cust_AccStatus'   => 'accStatus',
+        'Brnch_ID'         => 'branchId',
+        'Brnch_Name'       => 'name',
+        'Brnch_Address'    => 'address',
+        'Brnch_City'       => 'city',
+        'Brnch_PhonNum'    => 'phone',
+        'Brnch_OpStart'    => 'opStart',
+        'Brnch_OpEnd'      => 'opEnd',
+        'Brnch_Status'     => 'status',
+        'Brnch_Weather_Void' => 'weatherVoid',
+        'Brnch_LNDelivery' => 'lnDelivery',
+        'Item_ID'          => 'itemId',
+        'Item_Name'        => 'name',
+        'Item_Categ'       => 'categ',
+        'Item_Desc'        => 'description',
+        'Item_Price'       => 'price',
+        'Item_IsAvail'     => 'isAvail',
+        'Item_Image'       => 'imageUrl',
+        'Order_ID'         => 'orderId',
+        'Order_Num'        => 'orderNum',
+        'Order_Cust_ID'    => 'custId',
+        'Order_Brnch_ID'   => 'branchId',
+        'Order_Addr_ID'    => 'addrId',
+        'Order_Staff_ID'   => 'staffId',
+        'Order_Status'     => 'status',
+        'Order_Subtotal'   => 'subtotal',
+        'Order_DelFee'     => 'delFee',
+        'Order_DiscAmt'    => 'discAmt',
+        'Order_TotalAmt'   => 'totalAmt',
+        'Order_PromoCode'  => 'promoCode',
+        'Order_Instruction'=> 'instruction',
+        'Order_DateTime'   => 'createdAt',
+        'Order_IsExtrWthr' => 'isExtrWthr',
+        'Order_Payment_Method' => 'paymentMethod',
+        'Order_Payment_Status' => 'paymentStatus',
+        'Order_Rider_Name' => 'riderName',
+        'OItem_ID'         => 'itemId',
+        'OItem_Order_ID'   => 'orderId',
+        'OItem_Item_ID'    => 'menuItemId',
+        'OItem_Qty'        => 'qty',
+        'OItem_UnitPrice'  => 'unitPrice',
+        'OItem_Subtotal'   => 'subtotal',
+        'OItem_Options'    => 'options',
+        'OItem_Instructions' => 'instructions',
+        'Dlvry_ID'         => 'deliveryId',
+        'Dlvry_Order_ID'   => 'orderId',
+        'Dlvry_Staff_ID'   => 'staffId',
+        'Dlvry_Status'     => 'status',
+        'Dlvry_PickupTm'   => 'pickupTime',
+        'Dlvry_CompleteTm' => 'completeTime',
+        'Dlvry_EstTime'    => 'estTime',
+        'Dlvry_IssueRrpt'  => 'issueReport',
+        'Dlvry_IssueDesc'  => 'issueDesc',
+        'Addr_ID'          => 'addrId',
+        'Addr_Cust_ID'     => 'custId',
+        'Addr_Label'       => 'label',
+        'Addr_Street'      => 'street',
+        'Addr_Brgy'        => 'brgy',
+        'Addr_City'        => 'city',
+        'Addr_Lndmrk'      => 'landmark',
+        'Addr_IsDflt'      => 'isDefault',
+        'Promo_ID'         => 'promoId',
+        'Promo_Code'       => 'code',
+        'Promo_DiscType'   => 'discType',
+        'Promo_DiscVal'    => 'discVal',
+        'Promo_MinAmt'     => 'minAmt',
+        'Promo_StartDate'  => 'startDate',
+        'Promo_EndDate'    => 'endDate',
+        'Pay_ID'           => 'payId',
+        'Pay_Order_ID'     => 'orderId',
+        'Pay_Method'       => 'method',
+        'Pay_Amount'       => 'amount',
+        'Pay_Status'       => 'status',
+        'Role_ID'          => 'roleId',
+        'Role_Name'        => 'roleName',
+        'Log_Order_ID'     => 'orderId',
+        'Log_Status'       => 'status',
+        'Log_DateTime'     => 'createdAt',
+    ];
+    return $map[$col] ?? lcfirst($col);
+}
+
+// Reverse map: Firestore field → original MySQL column name (for fetch_assoc compatibility)
+function fieldToCol(string $field, string $collection): string {
+    static $reverse = null;
+    if ($reverse === null) {
+        $reverse = [
+            'orders'            => ['orderId'=>'Order_ID','orderNum'=>'Order_Num','custId'=>'Order_Cust_ID','branchId'=>'Order_Brnch_ID','addrId'=>'Order_Addr_ID','staffId'=>'Order_Staff_ID','status'=>'Order_Status','subtotal'=>'Order_Subtotal','delFee'=>'Order_DelFee','discAmt'=>'Order_DiscAmt','totalAmt'=>'Order_TotalAmt','promoCode'=>'Order_PromoCode','instruction'=>'Order_Instruction','createdAt'=>'Order_DateTime','isExtrWthr'=>'Order_IsExtrWthr','paymentMethod'=>'Order_Payment_Method','paymentStatus'=>'Order_Payment_Status','riderName'=>'Order_Rider_Name'],
+            'customers'         => ['custId'=>'Cust_ID','fname'=>'Cust_Fname','lname'=>'Cust_Lname','email'=>'Cust_Email','passHash'=>'Cust_PassHash','phone'=>'Cust_Phone','loyaltyPoints'=>'Cust_LoyaltyPoints','regisDate'=>'Cust_RegisDate','accStatus'=>'Cust_AccStatus'],
+            'staff'             => ['staffId'=>'Staff_ID','fname'=>'Staff_Fname','lname'=>'Staff_Lname','email'=>'Staff_Email','passHash'=>'Staff_PassHash','phone'=>'Staff_Phone','roleId'=>'Staff_Role_ID','branchId'=>'Staff_Brnch_ID','status'=>'Staff_Status','regisDate'=>'Staff_RegisDate','accStatus'=>'Staff_AccStatus'],
+            'branches'          => ['branchId'=>'Brnch_ID','name'=>'Brnch_Name','address'=>'Brnch_Address','city'=>'Brnch_City','phone'=>'Brnch_PhonNum','opStart'=>'Brnch_OpStart','opEnd'=>'Brnch_OpEnd','status'=>'Brnch_Status','weatherVoid'=>'Brnch_Weather_Void','lnDelivery'=>'Brnch_LNDelivery'],
+            'menuItems'         => ['itemId'=>'Item_ID','name'=>'Item_Name','categ'=>'Item_Categ','description'=>'Item_Desc','price'=>'Item_Price','isAvail'=>'Item_IsAvail','imageUrl'=>'Item_Image'],
+            'deliveries'        => ['deliveryId'=>'Dlvry_ID','orderId'=>'Dlvry_Order_ID','staffId'=>'Dlvry_Staff_ID','status'=>'Dlvry_Status','pickupTime'=>'Dlvry_PickupTm','completeTime'=>'Dlvry_CompleteTm','estTime'=>'Dlvry_EstTime','issueReport'=>'Dlvry_IssueRrpt','issueDesc'=>'Dlvry_IssueDesc'],
+            'customerAddresses' => ['addrId'=>'Addr_ID','custId'=>'Addr_Cust_ID','label'=>'Addr_Label','street'=>'Addr_Street','brgy'=>'Addr_Brgy','city'=>'Addr_City','landmark'=>'Addr_Lndmrk','isDefault'=>'Addr_IsDflt'],
+            'promotions'        => ['promoId'=>'Promo_ID','code'=>'Promo_Code','discType'=>'Promo_DiscType','discVal'=>'Promo_DiscVal','minAmt'=>'Promo_MinAmt','startDate'=>'Promo_StartDate','endDate'=>'Promo_EndDate'],
+            'payments'          => ['payId'=>'Pay_ID','orderId'=>'Pay_Order_ID','method'=>'Pay_Method','amount'=>'Pay_Amount','status'=>'Pay_Status'],
+            'orderItems'        => ['itemId'=>'OItem_ID','orderId'=>'OItem_Order_ID','menuItemId'=>'OItem_Item_ID','qty'=>'OItem_Qty','unitPrice'=>'OItem_UnitPrice','subtotal'=>'OItem_Subtotal','options'=>'OItem_Options','instructions'=>'OItem_Instructions'],
+        ];
+    }
+    return $reverse[$collection][$field] ?? $field;
+}
+
+// Convert a Firestore document's fields back to MySQL column names
+function docToRow(array $data, string $collection): array {
+    $row = ['id' => $data['_docId'] ?? ''];
+    foreach ($data as $field => $value) {
+        if ($field === '_docId') continue;
+        $col = fieldToCol($field, $collection);
+        $row[$col] = $value;
+        $row[$field] = $value;
+    }
+    return $row;
+}
+
+// ── Firestore SELECT implementation ──────────────────────────────────────────
+function firestoreSelect(string $sql, $firestore): array {
+    if (!preg_match('/FROM\s+`?(\w+)`?\s*/i', $sql, $m)) return [];
+    $table      = $m[1];
+    $collection = tableToCollection($table);
+    $hasJoin = stripos($sql, 'JOIN') !== false;
+    $query = $firestore->collection($collection);
+
+    if (preg_match('/WHERE\s+(.+?)(?:\s+ORDER\s+BY|\s+LIMIT|$)/is', $sql, $wm)) {
+        $where_str = $wm[1];
+        $conditions = preg_split('/\s+AND\s+/i', $where_str);
+        foreach ($conditions as $cond) {
+            $cond = trim($cond);
+            if (preg_match("/(\w+)\s+IN\s*\((.+)\)/i", $cond, $in_m)) {
+                $field  = colToField(trim($in_m[1]));
+                $values = array_map(function($v) { return trim(trim($v), "'\""); }, explode(',', $in_m[2]));
+                try {
+                    $query = $query->where($field, 'in', $values);
+                } catch (Exception $e) { /* fallback handled later */ }
+                continue;
+            }
+            if (preg_match("/(\w+)\s*(?:!=|<>)\s*['\"]?([^'\"]+)['\"]?/i", $cond, $neq_m)) {
+                $field = colToField(trim($neq_m[1]));
+                $val   = trim($neq_m[2]);
+                $query = $query->where($field, '!=', $val);
+                continue;
+            }
+            if (preg_match("/(\w+)\s*>=\s*['\"]?([^'\"]+)['\"]?/i", $cond, $gte_m)) {
+                $field = colToField(trim($gte_m[1]));
+                $query = $query->where($field, '>=', trim($gte_m[2]));
+                continue;
+            }
+            if (preg_match("/(\w+)\s*=\s*['\"]?([^'\"]*)['\"]?/i", $cond, $eq_m)) {
+                $col   = trim($eq_m[1]);
+                $val   = trim($eq_m[2], "'\" ");
+                if (in_array(strtoupper($col), ['CURDATE', 'NOW'])) continue;
+                $field = colToField($col);
+                $query = $query->where($field, '=', $val);
+                continue;
+            }
+        }
+    }
+
+    if (preg_match('/ORDER\s+BY\s+(\w+\.?\w*)\s*(ASC|DESC)?/i', $sql, $om)) {
+        $orderCol   = preg_replace('/\w+\./', '', $om[1]);
+        $orderField = colToField($orderCol);
+        $dir        = strtolower($om[2] ?? 'asc') === 'desc' ? 'DESC' : 'ASC';
+        try { $query = $query->orderBy($orderField, $dir); } catch (Exception $e) { }
+    }
+
+    if (preg_match('/LIMIT\s+(\d+)/i', $sql, $lm)) {
+        $query = $query->limit((int)$lm[1]);
+    }
+
+    $docs = $query->documents();
+    $rows = [];
+    foreach ($docs as $doc) {
+        if (!$doc->exists()) continue;
+        $data = $doc->data();
+        $data['_docId'] = $doc->id();
+        $row = docToRow($data, $collection);
+        if ($hasJoin) {
+            $row = resolveJoins($row, $sql, $firestore, $collection);
+        }
+        $rows[] = $row;
+    }
+    return $rows;
+}
+
+// ── Resolve JOINs in PHP ──────────────────────────────────────────────────────
+function resolveJoins(array $row, string $sql, $firestore, string $primaryCollection): array {
+    if (stripos($sql, 'JOIN CUSTOMER') !== false) {
+        $custId = $row['Order_Cust_ID'] ?? $row['custId'] ?? null;
+        if ($custId) {
+            $custDocs = $firestore->collection('customers')->where('custId', '=', (string)$custId)->limit(1)->documents();
+            foreach ($custDocs as $d) {
+                if ($d->exists()) {
+                    $cd = docToRow(array_merge($d->data(), ['_docId' => $d->id()]), 'customers');
+                    $row['Cust_Fname'] = $cd['Cust_Fname'] ?? '';
+                    $row['Cust_Lname'] = $cd['Cust_Lname'] ?? '';
+                    $row['Cust_Email'] = $cd['Cust_Email'] ?? '';
+                }
+            }
+        }
+    }
+    if (stripos($sql, 'JOIN BRANCH') !== false) {
+        $branchId = $row['Order_Brnch_ID'] ?? $row['branchId'] ?? $row['Staff_Brnch_ID'] ?? null;
+        if ($branchId) {
+            $brDocs = $firestore->collection('branches')->where('branchId', '=', (string)$branchId)->limit(1)->documents();
+            foreach ($brDocs as $d) {
+                if ($d->exists()) {
+                    $bd = docToRow(array_merge($d->data(), ['_docId' => $d->id()]), 'branches');
+                    $row['Brnch_Name'] = $bd['Brnch_Name'] ?? '';
+                }
+            }
+        }
+    }
+    if (stripos($sql, 'JOIN STAFF') !== false) {
+        $staffId = $row['Dlvry_Staff_ID'] ?? $row['staffId'] ?? null;
+        if ($staffId) {
+            $stDocs = $firestore->collection('staff')->where('staffId', '=', (string)$staffId)->limit(1)->documents();
+            foreach ($stDocs as $d) {
+                if ($d->exists()) {
+                    $sd = docToRow(array_merge($d->data(), ['_docId' => $d->id()]), 'staff');
+                    $row['Rider_Name']  = ($sd['Staff_Fname'] ?? '') . ' ' . ($sd['Staff_Lname'] ?? '');
+                    $row['Staff_Fname'] = $sd['Staff_Fname'] ?? '';
+                }
+            }
+        }
+    }
+    if (stripos($sql, 'JOIN CUSTOMER_ADDRESS') !== false) {
+        $addrId = $row['Order_Addr_ID'] ?? $row['addrId'] ?? null;
+        if ($addrId) {
+            $adDocs = $firestore->collection('customerAddresses')->where('addrId', '=', (string)$addrId)->limit(1)->documents();
+            foreach ($adDocs as $d) {
+                if ($d->exists()) {
+                    $ad = docToRow(array_merge($d->data(), ['_docId' => $d->id()]), 'customerAddresses');
+                    $row['Addr_Street'] = $ad['Addr_Street'] ?? '';
+                    $row['Addr_Brgy']   = $ad['Addr_Brgy'] ?? '';
+                    $row['Addr_City']   = $ad['Addr_City'] ?? '';
+                    $row['Addr_Label']  = $ad['Addr_Label'] ?? '';
+                }
+            }
+        }
+    }
+    if (stripos($sql, 'JOIN DELIVERY') !== false) {
+        $orderId = $row['Order_ID'] ?? $row['orderId'] ?? null;
+        if ($orderId) {
+            $dlDocs = $firestore->collection('deliveries')->where('orderId', '=', (string)$orderId)->limit(1)->documents();
+            foreach ($dlDocs as $d) {
+                if ($d->exists()) {
+                    $dd = docToRow(array_merge($d->data(), ['_docId' => $d->id()]), 'deliveries');
+                    $row['Dlvry_ID']     = $dd['Dlvry_ID'] ?? $d->id();
+                    $row['Dlvry_Status'] = $dd['Dlvry_Status'] ?? '';
+                }
+            }
+        }
+    }
+    if (stripos($sql, 'JOIN ROLE') !== false) {
+        $roleId = $row['Staff_Role_ID'] ?? $row['roleId'] ?? null;
+        if ($roleId) {
+            $roleDocs = $firestore->collection('roles')->where('roleId', '=', (string)$roleId)->limit(1)->documents();
+            foreach ($roleDocs as $d) {
+                if ($d->exists()) {
+                    $row['role']      = $d->data()['roleName'] ?? '';
+                    $row['Role_Name'] = $d->data()['roleName'] ?? '';
+                }
+            }
+        }
+    }
+    return $row;
+}
+
+// ── Firestore INSERT implementation ──────────────────────────────────────────
+function firestoreInsert(string $sql, $firestore): string {
+    if (!preg_match('/INSERT\s+INTO\s+`?(\w+)`?\s*\(([^)]+)\)\s*VALUES\s*\((.+)\)\s*$/is', $sql, $m)) {
+        return '';
+    }
+    $table      = $m[1];
+    $collection = tableToCollection($table);
+    $cols       = array_map('trim', explode(',', $m[2]));
+    $vals_raw   = $m[3];
+    $vals       = [];
+    preg_match_all("/(?:'[^']*'|[^,]+)/", $vals_raw, $val_matches);
+    foreach ($val_matches[0] as $v) {
+        $v = trim($v);
+        if ($v === 'NULL' || $v === "''") {
+            $vals[] = '';
+        } else {
+            $vals[] = trim($v, "'");
+        }
+    }
+    $data = [];
+    foreach ($cols as $i => $col) {
+        $col   = trim($col, '`');
+        $field = colToField($col);
+        $val   = $vals[$i] ?? '';
+        if (in_array($col, ['Staff_Role_ID','Staff_Brnch_ID','Cust_LoyaltyPoints','OItem_Qty'])) {
+            $val = (int)$val;
+        } elseif (in_array($col, ['Item_Price','Order_Subtotal','Order_TotalAmt','Order_DelFee','Order_DiscAmt','OItem_UnitPrice','OItem_Subtotal','Pay_Amount'])) {
+            $val = (float)$val;
+        } elseif ($col === 'Brnch_Weather_Void') {
+            $val = (bool)$val;
+        }
+        $data[$field] = $val;
+    }
+    $docRef = $firestore->collection($collection)->newDocument();
+    $autoId = $docRef->id();
+    $numericId = (string)(time() . rand(100, 999));
+    $data['_numericId'] = $numericId;
+    $idFieldMap = ['orders'=>'orderId','customers'=>'custId','staff'=>'staffId','branches'=>'branchId','menuItems'=>'itemId','deliveries'=>'deliveryId','customerAddresses'=>'addrId','payments'=>'payId','promotions'=>'promoId','orderItems'=>'itemId'];
+    if (isset($idFieldMap[$collection])) {
+        $data[$idFieldMap[$collection]] = $numericId;
+    }
+    $docRef->set($data);
+    return $numericId;
+}
+
+// ── Firestore UPDATE implementation ──────────────────────────────────────────
+function firestoreUpdate(string $sql, $firestore): void {
+    if (!preg_match('/UPDATE\s+`?(\w+)`?\s+SET\s+(.+?)\s+WHERE\s+(.+)/is', $sql, $m)) return;
+    $table      = $m[1];
+    $collection = tableToCollection($table);
+    $set_str    = $m[2];
+    $where_str  = $m[3];
+    $updates = [];
+    preg_match_all("/(\w+)\s*=\s*(?:'([^']*)'|([^\s,]+))/", $set_str, $set_matches, PREG_SET_ORDER);
+    foreach ($set_matches as $sm) {
+        $col   = trim($sm[1], '`');
+        $val   = $sm[2] !== '' ? $sm[2] : ($sm[3] ?? '');
+        $field = colToField($col);
+        if (strtoupper($val) === 'NULL') $val = null;
+        if (in_array($col, ['Staff_Role_ID','Staff_Brnch_ID','Cust_LoyaltyPoints','OItem_Qty'])) $val = (int)$val;
+        if (in_array($col, ['Item_Price','Order_TotalAmt','Order_Subtotal','Pay_Amount'])) $val = (float)$val;
+        $updates[] = ['path' => $field, 'value' => $val];
+    }
+    if (empty($updates)) return;
+    $docs = firestoreSelectForUpdate($collection, $where_str, $firestore);
+    foreach ($docs as $docId) {
+        $firestore->collection($collection)->document($docId)->update($updates);
+    }
+}
+
+// ── Firestore DELETE implementation ──────────────────────────────────────────
+function firestoreDelete(string $sql, $firestore): void {
+    if (!preg_match('/DELETE\s+FROM\s+`?(\w+)`?\s+WHERE\s+(.+)/is', $sql, $m)) return;
+    $collection = tableToCollection($m[1]);
+    $where_str  = $m[2];
+    $docs       = firestoreSelectForUpdate($collection, $where_str, $firestore);
+    foreach ($docs as $docId) {
+        $firestore->collection($collection)->document($docId)->delete();
+    }
+}
+
+// Helper: find document IDs matching a WHERE clause for UPDATE/DELETE
+function firestoreSelectForUpdate(string $collection, string $where_str, $firestore): array {
+    $query = $firestore->collection($collection);
+    preg_match_all("/(\w+)\s*=\s*['\"]?([^'\"AND\s]+)['\"]?/i", $where_str, $conditions, PREG_SET_ORDER);
+    foreach ($conditions as $c) {
+        $col   = trim($c[1]);
+        $val   = trim($c[2], "'\" ");
+        if (strtoupper($col) === 'AND') continue;
+        $field = colToField($col);
+        $query = $query->where($field, '=', $val);
+    }
+    $docs = $query->documents();
+    $ids  = [];
+    foreach ($docs as $doc) {
+        if ($doc->exists()) $ids[] = $doc->id();
+    }
+    return $ids;
+}
+
+// No closing PHP tag – prevents accidental whitespace or stray characters

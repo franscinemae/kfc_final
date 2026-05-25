@@ -18,7 +18,17 @@ if (!$branch_id) {
 }
 
 $addresses = executeQuery("SELECT * FROM CUSTOMER_ADDRESS WHERE Addr_Cust_ID = $cust_id");
-$promos = executeQuery("SELECT * FROM PROMOTION WHERE Promo_EndDate >= CURDATE()");
+$today  = date('Y-m-d');
+$all_promos = executeQuery("SELECT * FROM PROMOTION");
+$promos_arr = [];
+while ($p = $all_promos->fetch_assoc()) {
+    if (isset($p['Promo_EndDate']) && $p['Promo_EndDate'] >= $today) {
+        $promos_arr[] = $p;
+    }
+}
+// Re-wrap in a compatible result object
+$promos = new FirestoreResult($promos_arr);
+
 
 // Fetch Branch Weather Status
 $br_status_q = executeQuery("SELECT Brnch_Weather_Void FROM BRANCH WHERE Brnch_ID = $branch_id");
